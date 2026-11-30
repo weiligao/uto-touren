@@ -23,8 +23,12 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 
 ### Sharing, Caching & Automation
 - All filters and view state are persisted in the URL for easy sharing
-- Results cached in Redis for 7 days and in memory for the lifetime of a server instance, for instant repeat filtering
+- Results cached in Redis for 7 days and in server memory (1 hour for the current and next year, 7 days for past years), for instant repeat filtering
 - Automated backend job (cron) fetches and updates tours with resumable backfill strategy
+
+### MCP Server for AI Assistants
+- Public [MCP](https://modelcontextprotocol.io) endpoint so assistants like Claude can search the cached tour data
+- See [MCP Server](#mcp-server) below
 
 ### Analytics & Monitoring
 - Vercel Analytics and Speed Insights for performance monitoring
@@ -75,6 +79,31 @@ When the calendar year rolls over, the previous current-year entry is rewritten 
 ### Cron Schedule
 Configured in `vercel.json`. See that file for the exact schedule.
 
+## MCP Server
+
+The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions (German) are at [`/mcp`](https://uto-touren.vercel.app/mcp).
+
+```bash
+# Claude Code
+claude mcp add --transport http uto-touren https://uto-touren.vercel.app/api/mcp
+
+# Local testing with the MCP Inspector
+npm run dev
+npx @modelcontextprotocol/inspector   # connect to http://localhost:3000/api/mcp
+```
+
+| Tool | Description |
+|---|---|
+| `search_tours` | Filter by date range or years, tour type, event type, group, status, exact difficulty or difficulty range (within one scale), duration, weekdays, and title/leader substring (case- and accent-insensitive). Upcoming tours only by default. Paged: default 25, max 100. |
+| `get_tour_details` | Route, equipment, travel route, accommodation, costs and registration start for one tour, by its `detail_url`. Only URLs present in the cached tour data are fetched. |
+| `get_reference_data` | Valid tour types, event types, groups, statuses, difficulty scales and the year range. |
+
+Design notes:
+- **Cache-only lists.** `search_tours` reads only from the memory/Redis cache (`getCachedToursOnly`) and never scrapes sac-uto.ch. Uncached years are reported in `unavailable_years`.
+- **Details** use the same cached fetch as `/api/tour-detail`, so a cache miss makes one request to sac-uto.ch. Failed fetches are not cached, so a temporary SAC outage is retried.
+- **`/api/tour-detail`** (used by the website's calendar export) has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN (`s-maxage=86400`).
+- **Rate limiting** per client via `@upstash/ratelimit`: 60 requests/min overall, 10/min for `get_tour_details`. Clients are keyed by a truncated HMAC-SHA-256 of their IP (keyed with the Redis token), so raw IPs are never stored. Without Redis, limits are disabled.
+
 ## Environment Variables
 
 | Variable | Required | Description |
@@ -92,7 +121,8 @@ Without Upstash env vars the app falls back to an in-process cache that is lost 
 - [React](https://react.dev) 19
 - [Tailwind CSS](https://tailwindcss.com) v4
 - [cheerio](https://cheerio.js.org) for HTML parsing
-- [Upstash Redis](https://upstash.com) for persistent serverless cache
+- [Upstash Redis](https://upstash.com) for persistent serverless cache and rate limiting
+- [mcp-handler](https://github.com/vercel/mcp-handler) and the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) for the MCP endpoint
 - [Vitest](https://vitest.dev) for unit tests
 - [Vercel Analytics](https://vercel.com/docs/analytics) for usage analytics
 - [Vercel Speed Insights](https://vercel.com/docs/speed-insights) for performance monitoring

@@ -12,6 +12,9 @@ export function Footer() {
             <Link href="/legal" className="hover:text-gray-700 hover:underline">
               Impressum
             </Link>
+            <Link href="/mcp" className="hover:text-gray-700 hover:underline">
+              MCP-Schnittstelle
+            </Link>
             <a
               href="https://github.com/weiligao/uto-touren"
               target="_blank"

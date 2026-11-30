@@ -45,16 +45,42 @@ const inFlight = new Map<string, Promise<Tour[]>>();
 // Module-level short-circuit cache: avoids Redis round-trips within a single instance lifetime.
 // On serverless (Vercel), instances are recycled after inactivity, so entries rarely survive long.
 // Bounded to valid years only, so memory usage is negligible (~15 entries max).
+// Expired entries are kept (not deleted) so they can serve as a stale fallback; see getStaleTours.
 const scrapeResultCache = new Map<string, { tours: Tour[]; ts: number }>();
 
-/** Check if tours are cached in memory and have not exceeded TTL. */
+/**
+ * Memory TTL for years the cron refreshes daily (current and next year). Short enough
+ * that a warm instance picks up the nightly Redis refresh within an hour, so statuses
+ * (open / full) are at most about a day old. An expiry costs one Redis read, not a scrape.
+ */
+export const LIVE_YEAR_MEMORY_TTL_MS = 60 * 60 * 1000;
+
+/**
+ * Memory TTL for a year: LIVE_YEAR_MEMORY_TTL_MS for current/next year (and unparseable
+ * years), CACHE_REVALIDATE_MS for historical years, whose data never changes.
+ */
+function getMemoryTTLForYear(year: string): number {
+  return getCacheTTLForYear(year, new Date().getFullYear()) === undefined
+    ? CACHE_REVALIDATE_MS
+    : LIVE_YEAR_MEMORY_TTL_MS;
+}
+
+/** Check if tours are cached in memory and have not exceeded the year's memory TTL. */
 function getCachedTours(year: string): Tour[] | null {
   const entry = scrapeResultCache.get(year);
   if (!entry) { return null; }
-  if (Date.now() - entry.ts > CACHE_REVALIDATE_MS) {
-    scrapeResultCache.delete(year);
-    return null;
-  }
+  if (Date.now() - entry.ts > getMemoryTTLForYear(year)) { return null; }
+  return entry.tours;
+}
+
+/**
+ * Tours held in memory for a year that are past their memory TTL but younger than
+ * CACHE_REVALIDATE_MS. Used only when Redis has no entry (e.g. a Redis outage), so the
+ * short live-year TTL never causes more SAC scrapes than the previous 7-day memory TTL did.
+ */
+function getStaleTours(year: string): Tour[] | null {
+  const entry = scrapeResultCache.get(year);
+  if (!entry || Date.now() - entry.ts > CACHE_REVALIDATE_MS) { return null; }
   return entry.tours;
 }
 
@@ -143,14 +169,30 @@ function persistToCache(year: string, tours: Tour[]): void {
 }
 
 /**
+ * Read tours for a year from the memory or Redis cache only. Never scrapes SAC,
+ * so callers (e.g. the public MCP endpoint) cannot cause upstream load.
+ * Returns null when the year is not cached.
+ */
+export async function getCachedToursOnly(year: string): Promise<Tour[] | null> {
+  const cached = getCachedTours(year);
+  if (cached !== null) { return cached; }
+  const redisTours = await getRedisCache(year);
+  if (redisTours === null) { return getStaleTours(year); }
+  scrapeResultCache.set(year, { tours: redisTours, ts: Date.now() });
+  return redisTours;
+}
+
+/**
  * Resolve tours for a given year, with three-tier caching and in-flight deduplication.
  * Prevents duplicate concurrent scrapes by tracking promises in-flight.
  *
  * Cache strategy:
- * 1. Memory cache (instance lifetime, short-circuits Redis round-trip)
+ * 1. Memory cache (current/next year: 1 hour, so the nightly refresh is picked up;
+ *    historical years: 7 days)
  * 2. Redis cache (current/next year: 7-day TTL for fallback if a scrape fails;
  *    historical years: no TTL since past tour data is immutable)
- * 3. Fresh scrape from SAC
+ * 3. Expired memory entry younger than 7 days, if Redis has nothing (e.g. outage)
+ * 4. Fresh scrape from SAC
  */
 export async function resolveTours(year: string): Promise<Tour[]> {
   const existingFlight = inFlight.get(year);
@@ -173,6 +215,12 @@ export async function resolveTours(year: string): Promise<Tour[]> {
       scrapeResultCache.set(year, { tours: redisTours, ts: Date.now() });
       resolveFlight(redisTours);
       return redisTours;
+    }
+
+    const stale = getStaleTours(year);
+    if (stale !== null) {
+      resolveFlight(stale);
+      return stale;
     }
 
     const tours = await scrapeTours({ year });

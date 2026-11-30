@@ -9,5 +9,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily",
       priority: 1,
     },
+    {
+      url: `${BASE_URL}/mcp`,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
   ];
 }

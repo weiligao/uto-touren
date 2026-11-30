@@ -1,119 +1,49 @@
-import type { TourDetail } from "@/lib/types";
-import * as cheerio from "cheerio";
-import { unstable_cache } from "next/cache";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/lib/tour-detail";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "../_shared";
-
-const ALLOWED_HOSTNAME = "sac-uto.ch";
-
-function validateDetailUrl(raw: string): URL | null {
-  try {
-    const url = new URL(raw);
-    if (url.protocol !== "https:") { return null; }
-    if (url.hostname !== ALLOWED_HOSTNAME && !url.hostname.endsWith(`.${ALLOWED_HOSTNAME}`)) {
-      return null;
-    }
-    return url;
-  } catch {
-    return null;
-  }
-}
-
-const REGISTRATION_MONTHS: Record<string, number> = {
-  Jan: 1, Feb: 2, März: 3, Apr: 4, Mai: 5,
-  Jun: 6, Jul: 7, Juli: 7, Aug: 8, Sep: 9, Sept: 9,
-  Okt: 10, Nov: 11, Dez: 12,
-};
 
 /**
- * Parse the registration start date from the "Anmeldung" cell text.
- * Expects a string like "Online von Do 1. Jan. 2026 bis ..."
- * Returns a YYYY-MM-DD string or null.
+ * Successful responses are cached on Vercel's CDN, so repeat requests for the same
+ * tour skip this function, Redis and SAC entirely. Errors are never cached.
  */
-function parseRegistrationStart(text: string): string | null {
-  const match = text.match(
-    /von\s+(?:Mo|Di|Mi|Do|Fr|Sa|So)\s+(\d{1,2})\.\s+([A-Za-zÄäÖöÜüß]+)\.?\s+(\d{4})/,
-  );
-  if (!match) { return null; }
-  const day = parseInt(match[1], 10);
-  const month = REGISTRATION_MONTHS[match[2]];
-  const year = parseInt(match[3], 10);
-  if (!month) { return null; }
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
+const CDN_CACHE_CONTROL = "public, s-maxage=86400, stale-while-revalidate=604800";
+const NO_STORE = { "Cache-Control": "no-store" };
 
 /**
- * Extract the text of the table cell that follows the label cell matching `label`
- * in the #droptours-detail table. Converts <br> tags to newlines.
+ * GET /api/tour-detail?url=<detail_url>
+ *
+ * Returns parsed details for one tour. Requests are rate limited per client, and URLs
+ * that the cached tour data shows are not real tours are rejected. When the data for
+ * the URL's year is not cached (no Redis, or an outage), the request is allowed so the
+ * website's calendar export keeps working; the rate limit still applies.
+ *
+ * @success 200 - TourDetail (all fields null if SAC could not be reached)
+ * @error 400 - Not an https URL on sac-uto.ch
+ * @error 404 - Not the detail URL of a cached tour
+ * @error 429 - Rate limit exceeded (Retry-After header set)
  */
-function extractLabelValue($: cheerio.CheerioAPI, label: string): string | null {
-  let result: string | null = null;
-  $("#droptours-detail td.touren_bold").each((_, el) => {
-    if ($(el).text().trim() !== label) { return; }
-    const td = $(el).next("td");
-    // Replace <br> with newline before extracting text (cheerio .text() ignores <br>).
-    const html = (td.html() ?? "").replace(/<br\s*\/?>/gi, "\n");
-    const text = cheerio.load(html)("body")
-      .text()
-      .replace(/[ \t]{2,}/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-    if (text) { result = text; }
-    return false; // stop iterating
-  });
-  return result;
-}
-
-const EMPTY_DETAIL: TourDetail = {
-  route_details: null,
-  additional_info: null,
-  equipment: null,
-  travel_route: null,
-  accommodation: null,
-  costs: null,
-  registration_start: null,
-};
-
-async function fetchDetailUncached(url: string): Promise<TourDetail> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  const resp = await fetch(url, {
-    signal: controller.signal,
-    headers: SAC_FETCH_HEADERS,
-  }).catch(() => null);
-  clearTimeout(timeoutId);
-
-  if (!resp?.ok) { return EMPTY_DETAIL; }
-
-  const html = await resp.text();
-  const $ = cheerio.load(html);
-  const anmeldungRaw = extractLabelValue($, "Anmeldung");
-  return {
-    route_details: extractLabelValue($, "Route / Details"),
-    additional_info: extractLabelValue($, "Zusatzinfo"),
-    equipment: extractLabelValue($, "Ausrüstung"),
-    travel_route: extractLabelValue($, "Reiseroute"),
-    accommodation: extractLabelValue($, "Unterkunft / Verpflegung"),
-    costs: extractLabelValue($, "Kosten"),
-    registration_start: anmeldungRaw ? parseRegistrationStart(anmeldungRaw) : null,
-  };
-}
-
-const cachedFetchDetail = unstable_cache(
-  fetchDetailUncached,
-  ["tour-detail"],
-  { revalidate: CACHE_REVALIDATE_SECONDS },
-);
-
 export async function GET(request: NextRequest) {
   const rawUrl = request.nextUrl.searchParams.get("url") ?? "";
   const url = validateDetailUrl(rawUrl);
   if (!url) {
-    return NextResponse.json({ error: "Invalid URL" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid URL" }, { status: 400, headers: NO_STORE });
+  }
+
+  const limit = await checkRateLimit(request, ["tourDetailApi"]);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      { status: 429, headers: { ...NO_STORE, "Retry-After": String(limit.retryAfterSeconds) } },
+    );
+  }
+
+  if ((await checkDetailUrl(url)) === "unknown") {
+    return NextResponse.json({ error: "Unknown tour" }, { status: 404, headers: NO_STORE });
   }
 
   const result = await cachedFetchDetail(url.href).catch(() => EMPTY_DETAIL);
-
-  return NextResponse.json(result);
+  // All-null means SAC was unreachable (or the page is empty): don't let the CDN keep it.
+  const isEmpty = Object.values(result).every((v) => v === null);
+  return NextResponse.json(result, { headers: isEmpty ? NO_STORE : { "Cache-Control": CDN_CACHE_CONTROL } });
 }

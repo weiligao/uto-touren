@@ -39,6 +39,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Don't generate AGENTS.md in the repo root on `next dev`.
+  agentRules: false,
   env: {
     NEXT_PUBLIC_APP_VERSION: `v${version}`,
   },

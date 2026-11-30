@@ -103,32 +103,48 @@ export const STATUS_ARIA_LABELS: Record<TourStatus, string> = {
   unknown: "Unbekannt",
 };
 
+/**
+ * Known difficulty scales, each listing its values in ascending order.
+ * Range comparisons (e.g. "WS to ZS") are only meaningful within one scale.
+ */
+export const DIFFICULTY_SCALES = [
+  { id: "alpine", label: "SAC-Hochtourenskala", values: ["L", "WS-", "WS", "WS+", "ZS-", "ZS", "ZS+", "S-", "S", "S+", "SS"] },
+  { id: "hiking", label: "SAC-Wanderskala", values: ["T1", "T2", "T3", "T4", "T5", "T6"] },
+  { id: "uiaa", label: "UIAA-Kletterskala", values: ["I", "II", "III", "IV", "V", "VI"] },
+  {
+    id: "french",
+    label: "Französische Kletterskala",
+    values: ["3a", "3b", "3c", "4a", "4b", "4c", "5a", "5b", "5c", "6a", "6a+", "6b", "6b+", "6c", "6c+", "7a"],
+  },
+  { id: "via_ferrata", label: "Klettersteigskala", values: ["K1", "K2", "K3", "K4", "K5", "K6"] },
+  { id: "course", label: "Kursschwierigkeit", values: ["KSI", "KSII", "KSIII", "KSIV", "KSV"] },
+  { id: "snowshoe", label: "SAC-Schneeschuhskala", values: ["WT1", "WT2", "WT3", "WT4", "WT5"] },
+  { id: "mountainbike", label: "Singletrail-Skala", values: ["S0", "S1", "S2", "S3"] },
+  {
+    id: "ice",
+    label: "Eiskletterskala",
+    values: [
+      "Wi1-I", "Wi1-II", "Wi1-III", "Wi1-IV",
+      "Wi2-I", "Wi2-II", "Wi2-III", "Wi2-IV",
+      "Wi3-I", "Wi3-II", "Wi3-III", "Wi3-IV",
+      "Wi4-I", "Wi4-II", "Wi4-III", "Wi4-IV",
+      "Wi5-I", "Wi5-II", "Wi5-III", "Wi5-IV",
+    ],
+  },
+] as const satisfies ReadonlyArray<{ id: string; label: string; values: readonly string[] }>;
+
 /** Known difficulty values in ascending order, grouped by scale. */
-export const DIFFICULTY_ORDER: readonly string[] = [
-  // Alpine SAC scale (L = Leicht … SS = Sehr Schwierig)
-  "L", "WS-", "WS", "WS+", "ZS-", "ZS", "ZS+", "S-", "S", "S+", "SS",
-  // Hiking SAC/CAS T scale
-  "T1", "T2", "T3", "T4", "T5", "T6",
-  // UIAA rock climbing (Roman numerals)
-  "I", "II", "III", "IV", "V", "VI",
-  // French sport climbing grades
-  "3a", "3b", "3c",
-  "4a", "4b", "4c",
-  "5a", "5b", "5c",
-  "6a", "6a+", "6b", "6b+", "6c", "6c+",
-  "7a",
-  // Klettersteig (K1–K6)
-  "K1", "K2", "K3", "K4", "K5", "K6",
-  // Kursschwierigkeit (KSI–KSV)
-  "KSI", "KSII", "KSIII", "KSIV", "KSV",
-  // Schneeschuh SAC (WT1–WT5)
-  "WT1", "WT2", "WT3", "WT4", "WT5",
-  // Mountainbike Singletrail scale (S0–S3)
-  "S0", "S1", "S2", "S3",
-  // Ice climbing (Wi1-I … Wi5-IV)
-  "Wi1-I", "Wi1-II", "Wi1-III", "Wi1-IV",
-  "Wi2-I", "Wi2-II", "Wi2-III", "Wi2-IV",
-  "Wi3-I", "Wi3-II", "Wi3-III", "Wi3-IV",
-  "Wi4-I", "Wi4-II", "Wi4-III", "Wi4-IV",
-  "Wi5-I", "Wi5-II", "Wi5-III", "Wi5-IV",
-];
+export const DIFFICULTY_ORDER: readonly string[] = DIFFICULTY_SCALES.flatMap((scale) => scale.values);
+
+/**
+ * Rate limits in requests per minute per client.
+ * - mcp: any MCP tool call.
+ * - mcpDetails: get_tour_details, stricter because a cache miss fetches from sac-uto.ch.
+ * - tourDetailApi: the website's /api/tour-detail route. Generous for people opening
+ *   export menus; only meant to stop scripts.
+ */
+export const RATE_LIMITS = {
+  mcp: 60,
+  mcpDetails: 10,
+  tourDetailApi: 30,
+} as const;
