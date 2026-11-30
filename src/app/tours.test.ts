@@ -1,16 +1,18 @@
+import type { Tour } from "@/lib/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   redisGet: vi.fn(),
+  redisSet: vi.fn(),
   scrapeTours: vi.fn(),
 }));
 
-vi.mock("@/lib/redis", () => ({ redis: { get: mocks.redisGet, set: vi.fn() } }));
+vi.mock("@/lib/redis", () => ({ redis: { get: mocks.redisGet, set: mocks.redisSet } }));
 vi.mock("@/app/api/scrape/_scraper", () => ({ scrapeTours: mocks.scrapeTours }));
 
-import { LIVE_YEAR_MEMORY_TTL_MS, getCachedToursOnly, resolveTours } from "./tours";
+import { getCachedToursOnly, isImplausibleShrink, LIVE_YEAR_MEMORY_TTL_MS, replaceCachedTours, resolveTours } from "./tours";
 
-const TOUR = {
+const TOUR: Tour = {
   date: "Sa 6. Juni",
   start_date: "2026-06-06",
   duration_days: 1,
@@ -31,6 +33,7 @@ afterEach(() => {
 
 beforeEach(() => {
   mocks.redisGet.mockReset();
+  mocks.redisSet.mockReset().mockResolvedValue("OK");
   mocks.scrapeTours.mockReset();
 });
 
@@ -103,5 +106,48 @@ describe("memory cache expiry", () => {
     await expect(getCachedToursOnly("2030")).resolves.toBeNull();
     await expect(resolveTours("2030")).resolves.toEqual([fresh]);
     expect(mocks.scrapeTours).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isImplausibleShrink", () => {
+  it("flags losing more than half of a year's tours", () => {
+    expect(isImplausibleShrink(1400, 0)).toBe(true);
+    expect(isImplausibleShrink(1400, 600)).toBe(true);
+    expect(isImplausibleShrink(1400, 700)).toBe(false);
+    expect(isImplausibleShrink(1400, 1500)).toBe(false);
+  });
+
+  it("ignores years with too few cached tours to judge", () => {
+    expect(isImplausibleShrink(0, 0)).toBe(false);
+    expect(isImplausibleShrink(10, 0)).toBe(false);
+  });
+});
+
+describe("replaceCachedTours", () => {
+  const many = (n: number) => Array.from({ length: n }, () => TOUR);
+
+  it("writes when the new list is not much smaller", async () => {
+    mocks.redisGet.mockResolvedValue(many(100));
+    await expect(replaceCachedTours("2026", many(95))).resolves.toEqual({ written: true });
+    expect(mocks.redisSet).toHaveBeenCalledWith("2026", many(95), expect.anything());
+  });
+
+  it("keeps the cached year when the scrape lost most tours", async () => {
+    mocks.redisGet.mockResolvedValue(many(100));
+    const result = await replaceCachedTours("2026", []);
+    expect(result).toEqual({ written: false, reason: "scraped 0 tours, cached 100" });
+    expect(mocks.redisSet).not.toHaveBeenCalled();
+  });
+
+  it("writes a first scrape when nothing is cached", async () => {
+    mocks.redisGet.mockResolvedValue(null);
+    await expect(replaceCachedTours("2026", many(3))).resolves.toEqual({ written: true });
+  });
+
+  it("refuses to write when the cached year cannot be read", async () => {
+    mocks.redisGet.mockRejectedValue(new Error("redis down"));
+    const result = await replaceCachedTours("2026", many(3));
+    expect(result.written).toBe(false);
+    expect(mocks.redisSet).not.toHaveBeenCalled();
   });
 });

@@ -4,7 +4,11 @@ import { getTotalCount, parseTourRows } from "./_parser";
 
 const BASE_URL = "https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/";
 const PAGE_SIZE = 50;
-const MAX_OFFSET = 2000;
+/**
+ * Safety cap on pagination (5,000 tours per year). Busy years already exceed 1,400
+ * tours, so the previous cap of 2,000 would soon have cut years off silently.
+ */
+const MAX_OFFSET = 5000;
 const DELAY_BETWEEN_PAGES_MS = 1000;
 const EMPTY_PAGE_RETRIES = 2;
 const RETRY_DELAY_MS = 3000;
@@ -13,6 +17,15 @@ export class UpstreamError extends Error {
   constructor(message: string, public readonly httpStatus: number) {
     super(message);
   }
+}
+
+/**
+ * How many tours a scrape may fall short of SAC's reported total and still count as
+ * complete. Allows for rows the parser skips (e.g. an unparseable date) without
+ * accepting a scrape that stopped early.
+ */
+export function allowedShortfall(total: number): number {
+  return Math.max(3, Math.ceil(total * 0.02));
 }
 
 function sleep(ms: number) {
@@ -108,6 +121,13 @@ export async function scrapeTours(
     if (offset > MAX_OFFSET) { break; }
 
     await sleep(DELAY_BETWEEN_PAGES_MS);
+  }
+
+  // A page that stays empty after retries ends the loop early. Returning that partial
+  // list would let callers overwrite complete cached data (permanently for past years),
+  // so fail instead and keep whatever is cached.
+  if (total !== null && total - allTours.length > allowedShortfall(total)) {
+    throw new UpstreamError(`Incomplete scrape for ${year}: got ${allTours.length} of ${total} tours`, 502);
   }
 
   return allTours;

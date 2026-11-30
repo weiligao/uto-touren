@@ -163,6 +163,45 @@ export async function writeToursToRedis(year: string, tours: Tour[]): Promise<vo
   }
 }
 
+/** Below this many cached tours, a year is too small for the shrink check to be meaningful. */
+const MIN_TOURS_FOR_SHRINK_CHECK = 20;
+
+/**
+ * True if replacing `previousCount` cached tours with `nextCount` looks like a broken
+ * scrape rather than real data: more than half the tours disappearing at once. Tours
+ * are rarely removed from SAC's listing (cancelled ones stay with a status), so this
+ * catches truncated scrapes and markup changes that make the parser find nothing.
+ */
+export function isImplausibleShrink(previousCount: number, nextCount: number): boolean {
+  return previousCount >= MIN_TOURS_FOR_SHRINK_CHECK && nextCount < previousCount * 0.5;
+}
+
+export type ReplaceResult = { written: true } | { written: false; reason: string };
+
+/**
+ * Write freshly scraped tours over the cached year, unless the result is implausibly
+ * smaller than what is cached (see isImplausibleShrink). Used by the cron job, which
+ * replaces existing data; keeping the old data is safer than publishing a broken year.
+ */
+export async function replaceCachedTours(year: string, tours: Tour[]): Promise<ReplaceResult> {
+  if (redis) {
+    let previousCount = 0;
+    try {
+      const previous = await redis.get<unknown>(year);
+      previousCount = Array.isArray(previous) ? previous.length : 0;
+    } catch (err) {
+      // Can't compare: refuse rather than risk overwriting good data blindly.
+      return { written: false, reason: `could not read cached year: ${err instanceof Error ? err.message : String(err)}` };
+    }
+    if (isImplausibleShrink(previousCount, tours.length)) {
+      return { written: false, reason: `scraped ${tours.length} tours, cached ${previousCount}` };
+    }
+  }
+  await writeToursToRedis(year, tours);
+  scrapeResultCache.set(year, { tours, ts: Date.now() });
+  return { written: true };
+}
+
 function persistToCache(year: string, tours: Tour[]): void {
   scrapeResultCache.set(year, { tours, ts: Date.now() });
   void writeToursToRedis(year, tours);

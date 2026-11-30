@@ -1,0 +1,105 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { UpstreamError, allowedShortfall, scrapeTours } from "./_scraper";
+
+/** One SAC result row with the cell layout the parser expects (11 cells). */
+function row(n: number): string {
+  const day = (n % 28) + 1;
+  return `<tr>
+    <td class="status_1">Sa ${day}. Jun</td><td>Ht</td><td></td><td>WS</td><td>1 Tag</td>
+    <td>Alle</td><td></td><td><a href="/de/x?touren_nummer=${n}">Tour ${n}</a></td><td></td><td></td><td>Leiter ${n}</td>
+  </tr>`;
+}
+
+/** A SAC result page with `count` rows starting at `from`, and the pagination indicator for `total`. */
+function page(from: number, count: number, total: number): string {
+  const rows = Array.from({ length: count }, (_, i) => row(from + i)).join("");
+  return `<div>${from + 1} - ${from + count} / ${total}</div><table>${rows}</table>`;
+}
+
+/** Mock fetch serving pages by offset; `pages` maps offset to HTML. */
+function serve(pages: Record<number, string>) {
+  const fetchMock = vi.fn(async (url: string) => {
+    const offset = Number(new URL(url).searchParams.get("offset") ?? 0);
+    return new Response(pages[offset] ?? "<table></table>", { status: 200 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+/** Run a scrape to completion, fast-forwarding the delays between pages and retries. */
+async function run(year = "2026") {
+  const promise = scrapeTours({ year });
+  const settled = promise.then(
+    (tours) => ({ tours, error: null }),
+    (error: unknown) => ({ tours: null, error }),
+  );
+  await vi.runAllTimersAsync();
+  return settled;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.spyOn(console, "log").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("allowedShortfall", () => {
+  it("allows at least 3 and otherwise 2% of the total", () => {
+    expect(allowedShortfall(10)).toBe(3);
+    expect(allowedShortfall(1400)).toBe(28);
+  });
+});
+
+describe("scrapeTours", () => {
+  it("collects all pages up to the reported total", async () => {
+    serve({ 0: page(0, 50, 120), 50: page(50, 50, 120), 100: page(100, 20, 120) });
+    const { tours, error } = await run();
+    expect(error).toBeNull();
+    expect(tours).toHaveLength(120);
+  });
+
+  it("fails instead of returning a partial list when a page stays empty", async () => {
+    // Offset 50 is empty on every attempt (including retries): the old code returned 50 of 120.
+    const fetchMock = serve({ 0: page(0, 50, 120), 100: page(100, 20, 120) });
+    const { tours, error } = await run();
+    expect(tours).toBeNull();
+    expect(error).toBeInstanceOf(UpstreamError);
+    expect((error as Error).message).toContain("got 50 of 120");
+    // First page, plus the empty page and its two retries.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("accepts a small shortfall from rows the parser skips", async () => {
+    // SAC reports 52, but two rows are unparseable and dropped.
+    const html = page(0, 50, 52).replace("</table>", "<tr><td>kaputt</td></tr></table>");
+    serve({ 0: html });
+    const { tours, error } = await run();
+    expect(error).toBeNull();
+    expect(tours).toHaveLength(50);
+  });
+
+  it("recovers when a retry of an empty page succeeds", async () => {
+    let attempts = 0;
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+      const offset = Number(new URL(url).searchParams.get("offset") ?? 0);
+      if (offset === 0) { return new Response(page(0, 50, 80), { status: 200 }); }
+      attempts++;
+      return new Response(attempts === 1 ? "<table></table>" : page(50, 30, 80), { status: 200 });
+    }));
+    const { tours, error } = await run();
+    expect(error).toBeNull();
+    expect(tours).toHaveLength(80);
+  });
+
+  it("returns an empty list for a year without tours", async () => {
+    serve({});
+    const { tours, error } = await run("2030");
+    expect(error).toBeNull();
+    expect(tours).toEqual([]);
+  });
+});

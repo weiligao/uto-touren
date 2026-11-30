@@ -1,7 +1,7 @@
 import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/lib/constants";
 import { redis } from "@/lib/redis";
 import { NextResponse } from "next/server";
-import { writeToursToRedis } from "../../../tours";
+import { replaceCachedTours } from "../../../tours";
 import { UpstreamError, scrapeTours } from "../../scrape/_scraper";
 
 export const maxDuration = 300;
@@ -214,7 +214,11 @@ export async function GET(request: Request) {
     }
     try {
       const tours = await scrapeTours(task);
-      await writeToursToRedis(task.year, tours);
+      const write = await replaceCachedTours(task.year, tours);
+      if (!write.written) {
+        // Keep the cached data and report the year as failed, so it is retried next run.
+        throw new Error(`Refused to overwrite cached tours for ${task.year}: ${write.reason}`);
+      }
       results.push({ year: task.year, count: tours.length });
       // Only mark per-year completion during backfill; regular updates re-run every cron.
       if (isFullScrape) {
