@@ -1,4 +1,5 @@
 import type { Tour } from "@/lib/types";
+import { DynamicServerError } from "next/dist/client/components/hooks-server-context";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -149,5 +150,17 @@ describe("replaceCachedTours", () => {
     const result = await replaceCachedTours("2026", many(3));
     expect(result.written).toBe(false);
     expect(mocks.redisSet).not.toHaveBeenCalled();
+  });
+});
+
+describe("Next.js dynamic rendering signals", () => {
+  // During a static prerender, Next throws DynamicServerError from no-store fetches
+  // (which Upstash uses). Treating it as a Redis failure used to make every build
+  // scrape the current year from sac-uto.ch.
+  it("propagates Next's dynamic-rendering error instead of treating it as a cache miss", async () => {
+    mocks.redisGet.mockRejectedValue(new DynamicServerError("Route / used no-store fetch"));
+    await expect(getCachedToursOnly("2017")).rejects.toBeInstanceOf(DynamicServerError);
+    await expect(resolveTours("2018")).rejects.toBeInstanceOf(DynamicServerError);
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
   });
 });

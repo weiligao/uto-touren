@@ -7,6 +7,7 @@ import { CACHE_REVALIDATE_SECONDS } from "@/app/api/_shared";
 import { scrapeTours } from "@/app/api/scrape/_scraper";
 import { redis } from "@/lib/redis";
 import type { Tour, TourStatus } from "@/lib/types";
+import { unstable_rethrow } from "next/navigation";
 
 /** Cache TTL in milliseconds. Derived from CACHE_REVALIDATE_SECONDS to avoid repeating the unit conversion at call sites. */
 const CACHE_REVALIDATE_MS = CACHE_REVALIDATE_SECONDS * 1000;
@@ -139,6 +140,10 @@ async function getRedisCache(year: string): Promise<Tour[] | null> {
     }
     return data;
   } catch (err) {
+    // Next signals dynamic rendering by throwing from fetch (Upstash uses no-store).
+    // Swallowing it here would make a build-time render look like a cache miss and
+    // trigger a full SAC scrape, so let Next's internal errors through.
+    unstable_rethrow(err);
     // eslint-disable-next-line no-console
     console.warn("Redis get failed:", err instanceof Error ? err.message : err);
     return null;
@@ -158,6 +163,7 @@ export async function writeToursToRedis(year: string, tours: Tour[]): Promise<vo
     const options = ttl ? { ex: ttl } : {};
     await redis.set(year, tours, options);
   } catch (err) {
+    unstable_rethrow(err);
     // eslint-disable-next-line no-console
     console.warn("Redis set failed:", err instanceof Error ? err.message : err);
   }

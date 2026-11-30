@@ -1,10 +1,16 @@
 import HomeClient from "@/app/HomeClient";
 import { resolveTours } from "@/app/tours";
 import type { Tour } from "@/lib/types";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 // Allow up to 60s for the server-side cache/scrape call on cold starts.
 export const maxDuration = 60;
+
+// Render on every request. Without this, Next prerenders the page at build time:
+// the tours in the initial HTML would be frozen until the next deploy, and every build
+// would try to load (and, failing that, scrape) the current year from sac-uto.ch.
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const currentYear = String(new Date().getFullYear());
@@ -12,7 +18,9 @@ export default async function Home() {
   let initialTours: Tour[] = [];
   try {
     initialTours = await resolveTours(currentYear);
-  } catch {
+  } catch (err) {
+    // Let Next handle its own control-flow errors (e.g. dynamic rendering bailouts).
+    unstable_rethrow(err);
     // Cache miss and scrape failed — client will fetch on mount.
   }
 
