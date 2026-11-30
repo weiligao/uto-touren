@@ -1,0 +1,96 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({ getCachedToursOnly: vi.fn() }));
+
+vi.mock("@/app/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+
+import { cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "./tour-detail";
+
+const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2024&touren_nummer=7";
+
+beforeEach(() => {
+  mocks.getCachedToursOnly.mockReset();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("validateDetailUrl", () => {
+  it("accepts https URLs on sac-uto.ch and subdomains only", () => {
+    expect(validateDetailUrl(DETAIL_URL)).not.toBeNull();
+    expect(validateDetailUrl("https://www.sac-uto.ch/x")).not.toBeNull();
+    expect(validateDetailUrl("http://sac-uto.ch/x")).toBeNull();
+    expect(validateDetailUrl("https://sac-uto.ch.evil.com/x")).toBeNull();
+    expect(validateDetailUrl("https://evilsac-uto.ch/x")).toBeNull();
+    expect(validateDetailUrl("not a url")).toBeNull();
+  });
+});
+
+describe("checkDetailUrl", () => {
+  it("matches a URL from the cached tours, loading only the year in the URL", async () => {
+    mocks.getCachedToursOnly.mockResolvedValue([{ detail_url: DETAIL_URL }]);
+    await expect(checkDetailUrl(new URL(DETAIL_URL))).resolves.toBe("known");
+    expect(mocks.getCachedToursOnly.mock.calls.map((c) => c[0])).toEqual(["2024"]);
+  });
+
+  it("rejects the same URL with extra query parameters", async () => {
+    mocks.getCachedToursOnly.mockResolvedValue([{ detail_url: DETAIL_URL }]);
+    await expect(checkDetailUrl(new URL(`${DETAIL_URL}&x=1`))).resolves.toBe("unknown");
+  });
+
+  it("searches all years when the URL names no known year", async () => {
+    mocks.getCachedToursOnly.mockResolvedValue([]);
+    await expect(checkDetailUrl(new URL("https://sac-uto.ch/?page=detail&touren_nummer=7"))).resolves.toBe("unknown");
+    expect(mocks.getCachedToursOnly.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it("reports unverifiable when a candidate year is not cached", async () => {
+    mocks.getCachedToursOnly.mockResolvedValue(null);
+    await expect(checkDetailUrl(new URL(DETAIL_URL))).resolves.toBe("unverifiable");
+  });
+});
+
+describe("cachedFetchDetail", () => {
+  it("rejects on an upstream error so the failure is not cached", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("down", { status: 503 })));
+    await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow("503");
+  });
+
+  it("aborts when the response body stalls past the timeout", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
+      // Headers arrive at once; the body never finishes until the request is aborted.
+      const body = new ReadableStream({
+        start(controller) {
+          init.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+        },
+      });
+      return Promise.resolve(new Response(body, { status: 200 }));
+    }));
+    const pending = cachedFetchDetail(DETAIL_URL);
+    const assertion = expect(pending).rejects.toThrow("aborted");
+    await vi.advanceTimersByTimeAsync(10_000);
+    await assertion;
+    vi.useRealTimers();
+  });
+
+  it("rejects on a network error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+    await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow();
+  });
+
+  it("parses labelled cells from the detail page", async () => {
+    const html = `<table id="droptours-detail">
+      <tr><td class="touren_bold">Kosten</td><td>CHF 50.-<br>inkl. Hütte</td></tr>
+      <tr><td class="touren_bold">Anmeldung</td><td>Online von Do 1. Jan. 2026 bis Fr 2. Jan. 2026</td></tr>
+    </table>`;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(html, { status: 200 })));
+    await expect(cachedFetchDetail(DETAIL_URL)).resolves.toMatchObject({
+      costs: "CHF 50.-\ninkl. Hütte",
+      registration_start: "2026-01-01",
+      route_details: null,
+    });
+  });
+});

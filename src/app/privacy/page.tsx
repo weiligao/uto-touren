@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
-  description: "Datenschutzerklärung für UtoTouren. Wir erheben keine personenbezogenen Daten. Gehostet auf Vercel mit anonymisierten Analysen.",
+  description: "Datenschutzerklärung für UtoTouren. Keine Nutzerkonten, minimale Datenerhebung. Gehostet auf Vercel mit anonymisierten Analysen.",
   robots: { index: false },
 };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Datenschutzerklärung</h1>
-        <p className="text-sm text-gray-500 mb-8">Stand: März 2026</p>
+        <p className="text-sm text-gray-500 mb-8">Stand: November 2026</p>
 
         <div className="prose prose-sm prose-gray max-w-none space-y-6 text-gray-700">
           <section>
@@ -24,7 +24,8 @@ export default function PrivacyPage() {
             <p>
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
-              Nutzer. Diese Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über den Datenschutz
+              Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen
+              (siehe «Anfragebegrenzung und MCP-Schnittstelle»). Diese Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über den Datenschutz
               (nDSG / revDSG), in Kraft seit 1. September 2023.
             </p>
           </section>
@@ -106,11 +107,38 @@ export default function PrivacyPage() {
           </section>
 
           <section>
+            <h2 className="text-base font-semibold text-gray-900 mb-2">Anfragebegrenzung und MCP-Schnittstelle</h2>
+            <p>
+              Über die öffentliche{" "}
+              <Link href="/mcp" className="text-blue-600 hover:underline">MCP-Schnittstelle</Link>{" "}
+              können KI-Assistenten die Tourendaten abfragen. Dabei werden keine Suchanfragen gespeichert.
+              Um Missbrauch zu verhindern, ist die Anzahl Anfragen pro Client an die MCP-Schnittstelle und an
+              die Abfrage von Tourendetails (z. B. beim Kalenderexport) begrenzt. Dazu speichern wir
+              einen mit einem geheimen Schlüssel gebildeten Hashwert (HMAC-SHA-256) der IP-Adresse – nie die
+              IP-Adresse selbst – zusammen mit einem Anfragezähler für höchstens etwa zwei Minuten in unserer
+              Datenbank bei{" "}
+              <a
+                href="https://upstash.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                Upstash
+                <span className="sr-only"> (öffnet neuen Tab)</span>
+              </a>
+              . Diese Verarbeitung stützt sich auf unser berechtigtes Interesse am Schutz des Dienstes
+              (Art. 31 nDSG). Welche Daten der verwendete KI-Assistent selbst verarbeitet, richtet sich nach
+              den Bestimmungen seines Anbieters.
+            </p>
+          </section>
+
+          <section>
             <h2 className="text-base font-semibold text-gray-900 mb-2">Internationale Datenübermittlung</h2>
             <p>
               Da UtoTouren auf Vercel gehostet wird, werden Server-Logdaten in den USA verarbeitet.
-              Die Schweiz hat für die USA keinen Angemessenheitsbeschluss erlassen. Vercel stützt sich
-              auf Standardvertragsklauseln (SCC) als rechtliche Schutzgarantie für diese Übermittlungen.
+              Vercel ist nach dem Swiss-U.S. Data Privacy Framework zertifiziert; die Schweiz anerkennt für
+              Unternehmen mit dieser Zertifizierung seit dem 15. September 2024 einen angemessenen
+              Datenschutz. Ergänzend setzt Vercel Standardvertragsklauseln (SCC) ein.
               Einzelheiten finden Sie in der{" "}
               <a
                 href="https://vercel.com/legal/privacy-policy"
@@ -119,6 +147,22 @@ export default function PrivacyPage() {
                 className="text-blue-600 hover:underline"
               >
                 Datenschutzerklärung von Vercel
+                <span className="sr-only"> (öffnet neuen Tab)</span>
+              </a>
+              .
+            </p>
+            <p className="mt-2">
+              Die Datenbank für den Zwischenspeicher und die Anfragebegrenzung wird
+              von Upstash in einem Rechenzentrum in Frankfurt am Main (Deutschland) betrieben. Deutschland
+              verfügt gemäss Schweizer Datenschutzrecht über einen angemessenen Datenschutz (Anhang 1 der
+              Datenschutzverordnung, DSV). Einzelheiten finden Sie in der{" "}
+              <a
+                href="https://upstash.com/trust/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:underline"
+              >
+                Datenschutzerklärung von Upstash
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>
               .
@@ -138,9 +182,11 @@ export default function PrivacyPage() {
                 sac-uto.ch
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>
-              , der Website der SAC-Sektion Uto, abgerufen werden. Es werden keine personenbezogenen
-              Daten dieser Website erhoben oder gespeichert — es werden ausschliesslich öffentlich
-              zugängliche Tourenlisten abgerufen und in Ihrem Browser angezeigt.
+              , der Website der SAC-Sektion Uto, abgerufen werden. Es werden ausschliesslich öffentlich
+              zugängliche Tourenlisten abgerufen, zwischengespeichert und auf dieser Website sowie über
+              die MCP-Schnittstelle angezeigt. Diese enthalten die Namen der Tourenleiterinnen und
+              Tourenleiter, wie sie auf sac-uto.ch veröffentlicht sind. Wünschen Sie als Tourenleitung
+              eine Korrektur oder Entfernung, wenden Sie sich bitte über den GitHub Issue Tracker an uns.
             </p>
           </section>
 
