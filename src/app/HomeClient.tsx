@@ -3,6 +3,7 @@
 import { TableView } from "@/app/components/TableView";
 import type { SelectedFilters } from "@/app/components/useFilterState";
 import { YEARS } from "@/lib/constants";
+import { decodeList, encodeList } from "@/lib/url-list";
 import type { Tour, TourStatus } from "@/lib/types";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
@@ -15,9 +16,9 @@ const CalendarView = dynamic(() => import("@/app/components/CalendarView").then(
   loading: () => <div className="p-8 text-center text-gray-500">Kalender wird geladen...</div>,
 });
 
-/** Parse a comma-separated URL param into a Set of strings. */
+/** Parse a URL param written by encodeList into a Set of strings. */
 function parseStringSet(v: string | null): Set<string> {
-  return v ? new Set(v.split(",")) : new Set();
+  return new Set(decodeList(v));
 }
 
 /** Parse a comma-separated URL param into a Set of numbers. */
@@ -154,17 +155,17 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
   // Sync filter state → URL without triggering navigation.
   useEffect(() => {
     const params = new URLSearchParams();
-    if (selectedYears.size > 0) { params.set("years", [...selectedYears].join(",")); }
-    if (selectedTourTypes.size > 0) { params.set("types", [...selectedTourTypes].join(",")); }
+    if (selectedYears.size > 0) { params.set("years", encodeList(selectedYears)); }
+    if (selectedTourTypes.size > 0) { params.set("types", encodeList(selectedTourTypes)); }
     if (viewMode !== "table") { params.set("view", viewMode); }
-    if (selectedStatuses.size > 0) { params.set("statuses", [...selectedStatuses].join(",")); }
+    if (selectedStatuses.size > 0) { params.set("statuses", encodeList(selectedStatuses)); }
     if (selectedWeekdays.size > 0) { params.set("weekdays", [...selectedWeekdays].join(",")); }
     if (selectedDurations.size > 0) { params.set("durations", [...selectedDurations].join(",")); }
-    if (selectedDifficulties.size > 0) { params.set("difficulties", [...selectedDifficulties].join(",")); }
-    if (selectedEventTypes.size > 0) { params.set("eventTypes", [...selectedEventTypes].join(",")); }
-    if (selectedGroups.size > 0) { params.set("groups", [...selectedGroups].join(",")); }
-    if (selectedLeaders.size > 0) { params.set("leaders", [...selectedLeaders].join(",")); }
-    if (selectedTitles.size > 0) { params.set("titles", [...selectedTitles].join(",")); }
+    if (selectedDifficulties.size > 0) { params.set("difficulties", encodeList(selectedDifficulties)); }
+    if (selectedEventTypes.size > 0) { params.set("eventTypes", encodeList(selectedEventTypes)); }
+    if (selectedGroups.size > 0) { params.set("groups", encodeList(selectedGroups)); }
+    if (selectedLeaders.size > 0) { params.set("leaders", encodeList(selectedLeaders)); }
+    if (selectedTitles.size > 0) { params.set("titles", encodeList(selectedTitles)); }
     if (showPastTours) { params.set("showPast", "true"); }
     window.history.replaceState(null, "", `?${params.toString()}`);
   }, [selectedYears, selectedTourTypes, viewMode, selectedStatuses, selectedWeekdays, selectedDurations, selectedDifficulties, selectedEventTypes, selectedGroups, selectedLeaders, selectedTitles, showPastTours]);
