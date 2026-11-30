@@ -18,6 +18,7 @@ const VALID_YEARS = new Set<string>(YEARS);
  * @success 200 - { year, tours: Tour[] }
  * @error 400 - Invalid year parameter
  * @error 429 - SAC rate-limited us
+ * @error 503 - Year not cached and an on-demand scrape ran recently (Retry-After set)
  * @error 502 - Failed to fetch from SAC (any other upstream error)
  * @error 500 - Internal error
  */
@@ -39,6 +40,14 @@ export async function GET(request: NextRequest) {
       // (SAC URLs, internal error details, etc.).
       // Map all non-429 upstream errors to 502 Bad Gateway so clients can
       // distinguish "upstream down" from "our server failed" (500).
+      if (err.httpStatus === 503) {
+        // Another request scraped this year moments ago (on-demand scrape lock);
+        // its result will be in the cache shortly.
+        return NextResponse.json(
+          { error: "Tour data is being refreshed, please try again shortly" },
+          { status: 503, headers: { "Retry-After": "60", "Cache-Control": "no-store" } },
+        );
+      }
       if (err.httpStatus === 429) {
         return NextResponse.json(
           { error: "Service temporarily unavailable, please try again later" },

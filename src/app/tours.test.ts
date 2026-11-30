@@ -9,9 +9,21 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/redis", () => ({ redis: { get: mocks.redisGet, set: mocks.redisSet } }));
-vi.mock("@/app/api/scrape/_scraper", () => ({ scrapeTours: mocks.scrapeTours }));
+vi.mock("@/app/api/scrape/_scraper", async (importOriginal) => ({
+  ...(await importOriginal<typeof ScraperModule>()),
+  scrapeTours: mocks.scrapeTours,
+}));
 
-import { getCachedToursOnly, isImplausibleShrink, LIVE_YEAR_MEMORY_TTL_MS, replaceCachedTours, resolveTours } from "./tours";
+import type * as ScraperModule from "@/app/api/scrape/_scraper";
+import { UpstreamError } from "@/app/api/scrape/_scraper";
+import {
+  getCachedToursOnly,
+  isImplausibleShrink,
+  LIVE_YEAR_MEMORY_TTL_MS,
+  ON_DEMAND_SCRAPE_LOCK_SECONDS,
+  replaceCachedTours,
+  resolveTours,
+} from "./tours";
 
 const TOUR: Tour = {
   date: "Sa 6. Juni",
@@ -162,5 +174,42 @@ describe("Next.js dynamic rendering signals", () => {
     await expect(getCachedToursOnly("2017")).rejects.toBeInstanceOf(DynamicServerError);
     await expect(resolveTours("2018")).rejects.toBeInstanceOf(DynamicServerError);
     expect(mocks.scrapeTours).not.toHaveBeenCalled();
+  });
+});
+
+describe("on-demand scrape lock", () => {
+  it("takes a per-year lock in Redis before scraping", async () => {
+    mocks.redisGet.mockResolvedValue(null);
+    mocks.scrapeTours.mockResolvedValue([TOUR]);
+    await expect(resolveTours("2014")).resolves.toEqual([TOUR]);
+    expect(mocks.redisSet).toHaveBeenCalledWith(
+      "scrape-lock:2014",
+      expect.any(String),
+      { nx: true, ex: ON_DEMAND_SCRAPE_LOCK_SECONDS },
+    );
+    expect(mocks.scrapeTours).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not scrape when another request holds the lock", async () => {
+    mocks.redisGet.mockResolvedValue(null);
+    mocks.redisSet.mockResolvedValue(null); // SET NX: key already exists
+    const error = await resolveTours("2015").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UpstreamError);
+    expect((error as UpstreamError).httpStatus).toBe(503);
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
+  });
+
+  it("still scrapes when the lock cannot be taken because Redis fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.redisGet.mockResolvedValue(null);
+    mocks.redisSet.mockRejectedValue(new Error("redis down"));
+    mocks.scrapeTours.mockResolvedValue([TOUR]);
+    await expect(resolveTours("2019")).resolves.toEqual([TOUR]);
+  });
+
+  it("is not needed when the year is cached", async () => {
+    mocks.redisGet.mockResolvedValue([TOUR]);
+    await resolveTours("2012");
+    expect(mocks.redisSet).not.toHaveBeenCalled();
   });
 });
