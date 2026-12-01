@@ -7,7 +7,7 @@ const MCP_URL = `${BASE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
   title: "MCP-Schnittstelle",
-  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 };
 
 const inlineCodeClass = "bg-gray-100 rounded px-1 py-0.5 text-xs";
@@ -15,23 +15,31 @@ const linkClass = "text-blue-600 underline underline-offset-2 hover:text-blue-80
 
 /**
  * Official help pages on adding a custom MCP server ("connector"), in German where
- * the provider offers one. Checked 2026-12-01; menu names change often, which is why
- * the page links here instead of describing each app's menus.
+ * the provider offers one, with the plans and restrictions each page states.
+ * Checked 2026-12-01; menu names change often, which is why the page links here
+ * instead of describing each app's menus.
  */
-const ASSISTANT_HELP: { name: string; href: string; note?: string }[] = [
+const ASSISTANT_HELP: { name: string; href: string; note: string }[] = [
   {
     name: "Claude",
     href: "https://support.claude.com/de/articles/11175166-erste-schritte-mit-benutzerdefinierten-connectoren-mit-remote-mcp",
+    note:
+      "mit allen Abos; im kostenlosen Abo ist ein benutzerdefinierter Konnektor möglich; bei Team und Enterprise fügen Inhaber oder Admins ihn hinzu",
   },
   {
     name: "ChatGPT",
     href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-    note: "nur mit bestimmten Abos",
+    note: "mit Business, Enterprise und Edu sowie eingeschränkt (nur Lesen) mit Pro; nur im Browser",
+  },
+  {
+    name: "Gemini",
+    href: "https://support.google.com/gemini/answer/17209137?hl=de",
+    note: "auf Englisch; laut Google derzeit nur in den USA, ab 18 Jahren und mit privatem Google-Konto",
   },
   {
     name: "Grok",
     href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
-    note: "auf Englisch",
+    note: "auf Englisch; mit allen Abos; bei Business und Enterprise muss ein Admin den Konnektor zuerst freigeben",
   },
 ];
 
@@ -62,7 +70,7 @@ export default function McpPage() {
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-gray-500 mb-8">
-          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Grok oder anderen KI-Assistenten
+          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok oder anderen KI-Assistenten
           durchsuchen.
         </p>
 
@@ -106,10 +114,10 @@ export default function McpPage() {
               {ASSISTANT_HELP.map(({ name, href, note }) => (
                 <li key={name}>
                   <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                    Hilfe für {name}
+                    {name}
                     <span className="sr-only"> (öffnet neuen Tab)</span>
                   </a>
-                  {note ? ` (${note})` : null}
+                  {` – ${note}`}
                 </li>
               ))}
             </ul>
