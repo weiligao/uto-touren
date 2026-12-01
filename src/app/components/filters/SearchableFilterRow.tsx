@@ -1,15 +1,18 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { memo, useEffect, useId, useMemo, useState } from "react";
 import { chipActive, chipBase, toggleSet } from "./chips";
 import { ResetButton } from "./FilterRow";
 
-const SEARCHABLE_FILTER_BLUR_DELAY_MS = 200;
-
 /**
- * Reusable searchable filter dropdown for multi-select filtering.
- * Features case-insensitive search, keyboard support (Escape), and accessible dropdown.
- * Memoized for performance since it receives many props and renders frequently.
+ * Searchable multi-select filter: a text input with a list of matching items.
+ *
+ * Follows the WAI-ARIA combobox pattern with aria-activedescendant: focus always
+ * stays in the input, and the arrow keys only move a highlight through the options.
+ * Enter selects the highlighted option, Escape clears the search, and the list closes
+ * when focus leaves the input. Options are pressed with the mouse without taking
+ * focus (mousedown is prevented), so a click doesn't blur the input either.
  */
 export const SearchableFilterRow = memo(function SearchableFilterRow({
   labelId,
@@ -20,7 +23,6 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
   onItemsChange,
   notFoundMessage,
   resetLabel,
-  dropdownId,
 }: {
   labelId: string;
   label: string;
@@ -30,158 +32,79 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
   onItemsChange?: (v: Set<string>) => void;
   notFoundMessage: string;
   resetLabel: string;
-  dropdownId: string;
 }) {
   const [searchText, setSearchText] = useState("");
-  const [showDropdown, setShowDropdown] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
-  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const searchTextRef = useRef("");
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const dropdownButtonsRef = useRef(new Map<number, HTMLButtonElement>());
+  const [open, setOpen] = useState(false);
+  // Index into availableItems of the highlighted option, or -1 for none.
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const listboxId = useId();
+  const optionIdPrefix = useId();
+  const optionId = (index: number) => `${optionIdPrefix}-${index}`;
 
-  // Clear blur timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (blurTimeoutRef.current) {
-        clearTimeout(blurTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  // Keep searchTextRef in sync with searchText state for use in callbacks
-  useEffect(() => {
-    searchTextRef.current = searchText;
-  }, [searchText]);
-
-  const filteredItems = useMemo(
-    () => items.filter((item) => item.toLowerCase().includes(searchText.toLowerCase())),
-    [items, searchText],
-  );
-
-  const hasActive = !!selected?.size;
+  const availableItems = useMemo(() => {
+    const query = searchText.toLowerCase();
+    return items.filter((item) => item.toLowerCase().includes(query) && !selected?.has(item));
+  }, [items, searchText, selected]);
   const selectedList = useMemo(() => Array.from(selected ?? []), [selected]);
-  const availableItems = useMemo(
-    () => filteredItems.filter((item) => !selected?.has(item)),
-    [filteredItems, selected],
-  );
-  const isDropdownVisible = showDropdown && searchText;
 
-  // Clear button refs when available items change
+  const isListVisible = open && searchText.length > 0;
+  const hasOptions = availableItems.length > 0;
+  // The list can shrink while an option is highlighted (other filters changed).
+  const activeItem = isListVisible ? availableItems[activeIndex] : undefined;
+
+  // Keep the highlighted option visible when the list scrolls.
   useEffect(() => {
-    dropdownButtonsRef.current.clear();
-  }, [availableItems]);
+    if (activeIndex < 0) { return; }
+    document.getElementById(`${optionIdPrefix}-${activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [activeIndex, optionIdPrefix]);
 
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchText(value);
-    setShowDropdown(value.length > 0);
-    setFocusedIndex(-1);
-  }, []);
+  const closeList = () => {
+    setOpen(false);
+    setActiveIndex(-1);
+  };
 
-  const handleItemSelect = useCallback(
-    (item: string) => {
-      onItemsChange?.(toggleSet(selected, item));
-      setSearchText("");
-      setShowDropdown(false);
-      inputRef.current?.blur();
-    },
-    [selected, onItemsChange],
-  );
-
-  const handleReset = useCallback(() => {
-    onItemsChange?.(new Set());
+  const selectItem = (item: string) => {
+    onItemsChange?.(toggleSet(selected, item));
     setSearchText("");
-    setShowDropdown(false);
-  }, [onItemsChange]);
+    closeList();
+  };
 
-  const handleInputFocus = useCallback(() => {
-    // Use ref to check current search text without creating dependency on searchText
-    // This prevents callback recreation on every keystroke
-    if (searchTextRef.current.length > 0) {
-      setShowDropdown(true);
-    }
-  }, []);
-
-  const handleInputBlur = useCallback((e: React.FocusEvent<HTMLInputElement>) => {
-    const relatedTarget = e.relatedTarget as HTMLElement;
-    // If focus is moving to a dropdown option, keep dropdown open for keyboard navigation
-    if (relatedTarget?.getAttribute('role') === 'option') {
-      return;
-    }
-    
-    // Otherwise close dropdown with delay (allows time to click items with mouse)
-    if (blurTimeoutRef.current) {
-      clearTimeout(blurTimeoutRef.current);
-    }
-    blurTimeoutRef.current = setTimeout(
-      () => setShowDropdown(false),
-      SEARCHABLE_FILTER_BLUR_DELAY_MS,
-    );
-  }, []);
-
-  const handleInputKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Escape") {
-      setShowDropdown(false);
-      setSearchText("");
-      setFocusedIndex(-1);
-      return;
-    }
-
-    // Keyboard navigation for listbox
-    if (!isDropdownVisible) {
-      return;
-    }
-
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setFocusedIndex((prev) => {
-        const newIndex = prev + 1;
-        if (newIndex < availableItems.length) {
-          setTimeout(() => {
-            dropdownButtonsRef.current.get(newIndex)?.focus();
-          }, 0);
-          return newIndex;
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    switch (e.key) {
+      case "Escape":
+        if (searchText || open) {
+          e.preventDefault();
+          setSearchText("");
+          closeList();
         }
-        return prev;
-      });
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setFocusedIndex((prev) => {
-        if (prev > 0) {
-          const newIndex = prev - 1;
-          setTimeout(() => {
-            dropdownButtonsRef.current.get(newIndex)?.focus();
-          }, 0);
-          return newIndex;
-        } else if (prev === 0) {
-          // Move focus back to input
-          const inputElement = e.currentTarget as HTMLInputElement;
-          inputElement.focus();
-          return -1;
-        }
-        return prev;
-      });
-    } else if (e.key === "Enter" && focusedIndex >= 0) {
-      e.preventDefault();
-      // The list can shrink while an item is highlighted; never select a missing item.
-      const item = availableItems[focusedIndex];
-      if (item !== undefined) { handleItemSelect(item); }
-      setFocusedIndex(-1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      setFocusedIndex(0);
-      setTimeout(() => {
-        dropdownButtonsRef.current.get(0)?.focus();
-      }, 0);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      const lastIndex = availableItems.length - 1;
-      setFocusedIndex(lastIndex);
-      setTimeout(() => {
-        dropdownButtonsRef.current.get(lastIndex)?.focus();
-      }, 0);
+        break;
+      case "ArrowDown":
+        if (!searchText) { return; }
+        e.preventDefault();
+        setOpen(true);
+        setActiveIndex((i) => Math.min(i + 1, availableItems.length - 1));
+        break;
+      case "ArrowUp":
+        if (!isListVisible) { return; }
+        e.preventDefault();
+        setActiveIndex((i) => Math.max(i - 1, -1));
+        break;
+      case "Home":
+      case "End":
+        // Only while an option is highlighted; otherwise Home/End move the caret.
+        if (activeIndex < 0 || !hasOptions) { return; }
+        e.preventDefault();
+        setActiveIndex(e.key === "Home" ? 0 : availableItems.length - 1);
+        break;
+      case "Enter":
+        if (!activeItem) { return; }
+        e.preventDefault();
+        selectItem(activeItem);
+        break;
+      default:
+        break;
     }
-  }, [isDropdownVisible, availableItems, focusedIndex, handleItemSelect]);
+  };
 
   return (
     <div
@@ -198,64 +121,72 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
         </span>
         <ResetButton
           label={resetLabel}
-          onReset={handleReset}
-          visible={hasActive}
+          onReset={() => {
+            onItemsChange?.(new Set());
+            setSearchText("");
+            closeList();
+          }}
+          visible={!!selected?.size}
         />
       </div>
 
       <div className="flex flex-col gap-1.5">
         <div className="relative">
           <input
-            ref={inputRef}
             type="text"
             placeholder={placeholder}
             value={searchText}
-            onChange={(e) => handleSearchChange(e.target.value)}
-            onFocus={handleInputFocus}
-            onBlur={handleInputBlur}
-            onKeyDown={handleInputKeyDown}
+            onChange={(e) => {
+              setSearchText(e.target.value);
+              setOpen(e.target.value.length > 0);
+              setActiveIndex(-1);
+            }}
+            onFocus={() => { if (searchText) { setOpen(true); } }}
+            onBlur={closeList}
+            onKeyDown={handleKeyDown}
             className="w-full sm:max-w-sm px-3 py-2 bg-gray-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={isDropdownVisible ? "true" : "false"}
-            aria-haspopup="listbox"
+            aria-expanded={isListVisible && hasOptions}
+            aria-controls={isListVisible && hasOptions ? listboxId : undefined}
+            aria-activedescendant={activeItem !== undefined ? optionId(activeIndex) : undefined}
             aria-labelledby={labelId}
-            aria-controls={dropdownId}
           />
 
-          {isDropdownVisible && (
+          {isListVisible && hasOptions && (
             <div
-              id={dropdownId}
+              id={listboxId}
               role="listbox"
+              aria-labelledby={labelId}
               className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-md z-20 max-h-48 overflow-y-auto"
             >
-              {availableItems.length > 0 ? (
-                availableItems.map((item, idx) => (
-                  <button
-                    key={item}
-                    ref={(el) => {
-                      if (el) {
-                        dropdownButtonsRef.current.set(idx, el);
-                      }
-                    }}
-                    type="button"
-                    role="option"
-                    aria-selected={selected?.has(item) ?? false}
-                    onFocus={() => setFocusedIndex(idx)}
-                    onClick={() => handleItemSelect(item)}
-                    onMouseDown={(e) => e.preventDefault()}
-                    className={`w-full text-left px-3 py-2 text-sm border-b border-gray-100 last:border-b-0 cursor-pointer transition-colors ${
-                      focusedIndex === idx ? "bg-blue-100" : "hover:bg-blue-50"
-                    } text-gray-700`}
-                  >
-                    {item}
-                  </button>
-                ))
-              ) : (
-                <div role="status" className="px-3 py-2 text-sm text-gray-500 italic">
-                  {notFoundMessage}
+              {availableItems.map((item, idx) => (
+                // Keyboard use goes through the combobox input (aria-activedescendant),
+                // so the options themselves are not focusable and handle only the mouse.
+                // eslint-disable-next-line jsx-a11y/click-events-have-key-events
+                <div
+                  key={item}
+                  id={optionId(idx)}
+                  role="option"
+                  tabIndex={-1}
+                  aria-selected={idx === activeIndex}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => selectItem(item)}
+                  className={`px-3 py-2 text-sm border-b border-gray-100 last:border-b-0 cursor-pointer transition-colors text-gray-700 ${
+                    idx === activeIndex ? "bg-blue-100" : "hover:bg-blue-50"
+                  }`}
+                >
+                  {item}
                 </div>
-              )}
+              ))}
+            </div>
+          )}
+          {isListVisible && !hasOptions && (
+            <div
+              role="status"
+              className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-md z-20 px-3 py-2 text-sm text-gray-500 italic"
+            >
+              {notFoundMessage}
             </div>
           )}
         </div>
@@ -268,7 +199,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
                 type="button"
                 aria-pressed={true}
                 aria-label={`${item} entfernen`}
-                onClick={() => handleItemSelect(item)}
+                onClick={() => onItemsChange?.(toggleSet(selected, item))}
                 className={`${chipBase} ${chipActive}`}
               >
                 {item}
