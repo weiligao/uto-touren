@@ -36,7 +36,7 @@ function toIsoDate(date: Date): string {
   ].join("-");
 }
 
-export function parseStatus(className: string): TourStatus {
+function parseStatus(className: string): TourStatus {
   if (className.includes("status_2") || className.includes("status_3")) {
     return "full_or_cancelled";
   }
@@ -49,7 +49,7 @@ export function parseStatus(className: string): TourStatus {
   return "unknown";
 }
 
-export function parseDetailUrl($cell: cheerio.Cheerio<Element>): string | null {
+function parseDetailUrl($cell: cheerio.Cheerio<Element>): string | null {
   const href = $cell.find("a").attr("href");
   if (!href) { return null; }
   const url = href.startsWith("/") ? `${SAC_BASE}${href}` : href;

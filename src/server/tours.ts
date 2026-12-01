@@ -158,7 +158,7 @@ async function getRedisCache(year: string): Promise<Tour[] | null> {
  * are stored without expiration. No-op when Redis is not configured.
  * Errors are swallowed (logged) since a failed cache write is not fatal.
  */
-export async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
+async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
   if (!redis) { return; }
   try {
     const ttl = getCacheTTLForYear(year, new Date().getFullYear());

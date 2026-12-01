@@ -9,6 +9,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Dev server | `npm run dev` (http://localhost:3000) |
 | Lint | `npm run lint` |
 | Architecture rules | `npm run lint:architecture` |
+| Unused code | `npm run lint:unused` (knip: unused files, exports, dependencies) |
 | Type check | `npm run typecheck` |
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
 | Production build | `npm run build` |

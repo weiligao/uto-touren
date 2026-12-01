@@ -41,6 +41,9 @@ jobs:
       - name: Architecture rules
         run: npm run lint:architecture
 
+      - name: Unused code
+        run: npm run lint:unused
+
       - name: Test
         run: npm run test
 

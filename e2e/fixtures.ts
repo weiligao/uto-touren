@@ -20,7 +20,7 @@ function todayInZurich(): string {
  * against today, like the real scraper does, so the default (upcoming) view always
  * has some tours. The next year also contains a title with a comma.
  */
-export function toursForYear(year: number): Tour[] {
+function toursForYear(year: number): Tour[] {
   const today = todayInZurich();
   const nextYear = new Date().getFullYear() + 1;
   return Array.from({ length: 12 }, (_, i) => {

@@ -100,11 +100,15 @@ export function CalendarExportButtons({
   const handleIcsDownload = useCallback(async () => {
     setOpen(false);
     setIcsLoading(true);
-    // Awaits the same in-flight fetch that started when the dropdown opened.
-    const d = await loadDetail();
-    downloadIcs(tour as Tour & { start_date: string }, buildDescription(d), d?.registration_start ?? undefined);
-    setIcsLoading(false);
-    onAfterDownload?.();
+    try {
+      // Awaits the same in-flight fetch that started when the dropdown opened.
+      const d = await loadDetail();
+      downloadIcs(tour as Tour & { start_date: string }, buildDescription(d), d?.registration_start ?? undefined);
+      onAfterDownload?.();
+    } finally {
+      // Always re-enable the button, even if creating the file fails.
+      setIcsLoading(false);
+    }
   }, [loadDetail, tour, onAfterDownload]);
 
   if (!tour.start_date) { return null; }
@@ -169,6 +173,7 @@ export function CalendarExportButtons({
         <div
           ref={menuRef}
           role="menu"
+          tabIndex={-1}
           aria-labelledby={buttonId}
           aria-busy={detailLoading}
           onKeyDown={(e) => {
@@ -248,7 +253,7 @@ export function CalendarExportButtons({
                 role="menuitem"
                 tabIndex={-1}
                 type="button"
-                onClick={handleIcsDownload}
+                onClick={() => { void handleIcsDownload(); }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
               >
                 <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

@@ -34,7 +34,7 @@ export interface TourQuery {
 }
 
 /** A tour as returned to MCP clients. */
-export interface TourResult {
+interface TourResult {
   start_date: string;
   end_date: string;
   date_label: string;
