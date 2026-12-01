@@ -1,3 +1,4 @@
+import { withCurrentIsPast } from "@/lib/tour-query";
 import type { Tour } from "@/lib/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -60,7 +61,8 @@ export function useTourData(years: readonly string[], initialTours: Tour[]): Tou
   const tours = useMemo(() => {
     const loaded = Object.values(toursByYear).flat();
     const fallback = initialTours.filter((tour) => !(tour.start_date.slice(0, 4) in toursByYear));
-    return fallback.length > 0 ? [...fallback, ...loaded] : loaded;
+    // The stored isPast flag can be a day old; recalculate it for today.
+    return withCurrentIsPast(fallback.length > 0 ? [...fallback, ...loaded] : loaded);
   }, [toursByYear, initialTours]);
 
   const pending = years.some((year) => !(year in toursByYear) && !failedYears.includes(year));

@@ -1,5 +1,6 @@
 import HomeClient from "@/app/HomeClient";
 import { resolveTours } from "@/server/tours";
+import { withCurrentIsPast } from "@/lib/tour-query";
 import { yearsToLoad } from "@/lib/tour-years";
 import type { Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
@@ -30,7 +31,7 @@ export default async function Home() {
   // mostly next year's tours) without sending past tours the view hides anyway.
   const years = yearsToLoad({ showPastTours: false, selectedYears: new Set() });
   const perYear = await Promise.all(years.map(toursOrEmpty));
-  const initialTours = perYear.flat().filter((tour) => !tour.isPast);
+  const initialTours = withCurrentIsPast(perYear.flat()).filter((tour) => !tour.isPast);
 
   return (
     <div className="bg-gray-50 flex-1">

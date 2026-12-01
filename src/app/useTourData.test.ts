@@ -99,6 +99,15 @@ describe("useTourData", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("recalculates a stale isPast flag for today", async () => {
+    // Scraped as upcoming, but its start date has passed since.
+    serve({ "2020": [{ ...tour("2020-07-01"), isPast: false }] });
+    const years = ["2020"];
+    const { result } = renderHook(() => useTourData(years, []));
+    await waitFor(() => expect(result.current.tours).toHaveLength(1));
+    expect(result.current.tours[0].isPast).toBe(true);
+  });
+
   it("reports loading while nothing can be shown yet", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     const years = ["2026"];
