@@ -15,32 +15,25 @@ const linkClass = "text-blue-600 underline underline-offset-2 hover:text-blue-80
 
 /**
  * Official help pages on adding a custom MCP server ("connector"), in German where
- * the provider offers one, with the plans and restrictions each page states.
- * Checked 2026-12-01; menu names change often, which is why the page links here
- * instead of describing each app's menus.
+ * the provider offers one. Checked 2026-12-01; menu names and plan rules change often,
+ * which is why the page links here instead of describing them.
  */
-const ASSISTANT_HELP: { name: string; href: string; note: string }[] = [
+const ASSISTANT_HELP: { name: string; href: string }[] = [
   {
     name: "Claude",
     href: "https://support.claude.com/de/articles/11175166-erste-schritte-mit-benutzerdefinierten-connectoren-mit-remote-mcp",
-    note:
-      "mit allen Abos; im kostenlosen Abo ist ein benutzerdefinierter Konnektor möglich; bei Team und Enterprise fügen Inhaber oder Admins ihn hinzu",
   },
   {
     name: "ChatGPT",
     href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-    note:
-      "mit Business, Enterprise und Edu; mit Plus und Pro eingeschränkt; nicht mit Free und Go; nur im Browser",
   },
   {
     name: "Gemini",
     href: "https://support.google.com/gemini/answer/17209137?hl=de",
-    note: "ohne Abo-Voraussetzung, aber derzeit nur in den USA, ab 18 Jahren und mit privatem Google-Konto",
   },
   {
     name: "Grok",
     href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
-    note: "mit allen Abos, auch kostenlos; bei Business und Enterprise muss ein Admin den Konnektor zuerst freigeben",
   },
 ];
 
@@ -112,13 +105,12 @@ export default function McpPage() {
               das genau geht, erklären die offiziellen Hilfeseiten:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
-              {ASSISTANT_HELP.map(({ name, href, note }) => (
+              {ASSISTANT_HELP.map(({ name, href }) => (
                 <li key={name}>
                   <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {name}
                     <span className="sr-only"> (öffnet neuen Tab)</span>
                   </a>
-                  {` – ${note}`}
                 </li>
               ))}
             </ul>
