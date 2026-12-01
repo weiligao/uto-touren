@@ -39,7 +39,7 @@ module.exports = {
       comment:
         "Browser code must not import server modules (Redis, scraping, secrets). " +
         "Fetch from an API route instead, or move pure logic to src/lib.",
-      from: { path: "^src/app/(components/|HomeClient\\.tsx$|useTourData\\.ts$)" },
+      from: { path: "^src/app/(components/|HomeClient\\.tsx$|use[A-Z][A-Za-z]*\\.ts$)" },
       to: { path: "^src/server/" },
     },
     {

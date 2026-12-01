@@ -1,14 +1,12 @@
 "use client";
 
 import { TableView } from "@/app/components/TableView";
-import type { SelectedFilters } from "@/app/components/useFilterState";
 import { useTourData } from "@/app/useTourData";
-import { YEARS } from "@/lib/constants";
+import { useUrlFilterState } from "@/app/useUrlFilterState";
+import type { ViewMode } from "@/lib/filter-url";
 import { yearsToLoad } from "@/lib/tour-years";
-import { decodeList, encodeList } from "@/lib/url-list";
-import type { Tour, TourStatus } from "@/lib/types";
+import type { Tour } from "@/lib/types";
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
 import type { KeyboardEvent } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -18,82 +16,14 @@ const CalendarView = dynamic(() => import("@/app/components/CalendarView").then(
   loading: () => <div className="p-8 text-center text-gray-500">Kalender wird geladen...</div>,
 });
 
-/** Parse a URL param written by encodeList into a Set of strings. */
-function parseStringSet(v: string | null): Set<string> {
-  return new Set(decodeList(v));
-}
-
-/** Parse a comma-separated URL param into a Set of numbers. */
-function parseNumberSet(v: string | null): Set<number> {
-  return v ? new Set(v.split(",").map(Number)) : new Set();
-}
-
-type ViewMode = "table" | "calendar";
-
 interface HomeClientProps {
   /** Current-year tours pre-fetched by the server component. Empty if cache miss or scrape failed. */
   initialTours: Tour[];
 }
 
 export default function HomeClient({ initialTours }: HomeClientProps) {
-  const searchParams = useSearchParams();
-
-  const [selectedYears, setSelectedYears] = useState<Set<string>>(() => {
-    const v = parseStringSet(searchParams.get("years"));
-    return v.size > 0 && [...v].every((y) => YEARS.includes(y)) ? v : new Set();
-  });
-  const [selectedTourTypes, setSelectedTourTypes] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("types")),
-  );
-  const [viewMode, setViewMode] = useState<ViewMode>(() =>
-    searchParams.get("view") === "calendar" ? "calendar" : "table",
-  );
-
-  const [selectedStatuses, setSelectedStatuses] = useState<Set<TourStatus>>(() =>
-    parseStringSet(searchParams.get("statuses")) as Set<TourStatus>,
-  );
-  const [selectedWeekdays, setSelectedWeekdays] = useState<Set<number>>(() =>
-    parseNumberSet(searchParams.get("weekdays")),
-  );
-  const [selectedDurations, setSelectedDurations] = useState<Set<number>>(() =>
-    parseNumberSet(searchParams.get("durations")),
-  );
-  const [selectedDifficulties, setSelectedDifficulties] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("difficulties")),
-  );
-  const [selectedEventTypes, setSelectedEventTypes] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("eventTypes")),
-  );
-  const [selectedGroups, setSelectedGroups] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("groups")),
-  );
-  const [selectedLeaders, setSelectedLeaders] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("leaders")),
-  );
-  const [selectedTitles, setSelectedTitles] = useState<Set<string>>(() =>
-    parseStringSet(searchParams.get("titles")),
-  );
-  const [showPastTours, setShowPastTours] = useState<boolean>(() =>
-    searchParams.get("showPast") === "true",
-  );
-
-  const selectedFilters: SelectedFilters = useMemo(() => ({
-    selectedYears, setSelectedYears,
-    selectedTourTypes, setSelectedTourTypes,
-    selectedStatuses, setSelectedStatuses,
-    selectedWeekdays, setSelectedWeekdays,
-    selectedDurations, setSelectedDurations,
-    selectedDifficulties, setSelectedDifficulties,
-    selectedEventTypes, setSelectedEventTypes,
-    selectedGroups, setSelectedGroups,
-    selectedLeaders, setSelectedLeaders,
-    selectedTitles, setSelectedTitles,
-    showPastTours, setShowPastTours,
-  }), [
-    selectedYears, selectedTourTypes, selectedStatuses, selectedWeekdays,
-    selectedDurations, selectedDifficulties, selectedEventTypes, selectedGroups,
-    selectedLeaders, selectedTitles, showPastTours,
-  ]);
+  const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
+  const { selectedYears, showPastTours } = selectedFilters;
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
   // upcoming tours are shown until their years have loaded.
@@ -125,24 +55,6 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
     }
     return String(new Date().getFullYear());
   }, [selectedYears, allTours]);
-
-  // Sync filter state → URL without triggering navigation.
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (selectedYears.size > 0) { params.set("years", encodeList(selectedYears)); }
-    if (selectedTourTypes.size > 0) { params.set("types", encodeList(selectedTourTypes)); }
-    if (viewMode !== "table") { params.set("view", viewMode); }
-    if (selectedStatuses.size > 0) { params.set("statuses", encodeList(selectedStatuses)); }
-    if (selectedWeekdays.size > 0) { params.set("weekdays", [...selectedWeekdays].join(",")); }
-    if (selectedDurations.size > 0) { params.set("durations", [...selectedDurations].join(",")); }
-    if (selectedDifficulties.size > 0) { params.set("difficulties", encodeList(selectedDifficulties)); }
-    if (selectedEventTypes.size > 0) { params.set("eventTypes", encodeList(selectedEventTypes)); }
-    if (selectedGroups.size > 0) { params.set("groups", encodeList(selectedGroups)); }
-    if (selectedLeaders.size > 0) { params.set("leaders", encodeList(selectedLeaders)); }
-    if (selectedTitles.size > 0) { params.set("titles", encodeList(selectedTitles)); }
-    if (showPastTours) { params.set("showPast", "true"); }
-    window.history.replaceState(null, "", `?${params.toString()}`);
-  }, [selectedYears, selectedTourTypes, viewMode, selectedStatuses, selectedWeekdays, selectedDurations, selectedDifficulties, selectedEventTypes, selectedGroups, selectedLeaders, selectedTitles, showPastTours]);
 
   /**
    * Keyboard support for the view tabs (WAI-ARIA tabs pattern): arrow keys move to the
