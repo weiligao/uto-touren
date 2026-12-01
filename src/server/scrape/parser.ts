@@ -1,3 +1,4 @@
+import "server-only";
 import { GROUP_DELIMITER } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
 import { parseDuration, parseGermanDate } from "@/lib/utils";

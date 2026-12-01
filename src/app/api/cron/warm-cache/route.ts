@@ -1,8 +1,8 @@
 import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/lib/constants";
-import { redis } from "@/lib/redis";
+import { redis } from "@/server/redis";
 import { NextResponse } from "next/server";
-import { replaceCachedTours } from "../../../tours";
-import { UpstreamError, scrapeTours } from "../../scrape/_scraper";
+import { replaceCachedTours } from "@/server/tours";
+import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
 
 export const maxDuration = 300;
 

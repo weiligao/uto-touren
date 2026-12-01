@@ -1,5 +1,5 @@
 import HomeClient from "@/app/HomeClient";
-import { resolveTours } from "@/app/tours";
+import { resolveTours } from "@/server/tours";
 import { yearsToLoad } from "@/lib/tour-years";
 import type { Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";

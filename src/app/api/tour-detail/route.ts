@@ -1,5 +1,5 @@
-import { checkRateLimit } from "@/lib/rate-limit";
-import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/lib/tour-detail";
+import { checkRateLimit } from "@/server/rate-limit";
+import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/server/tour-detail";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 

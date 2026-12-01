@@ -8,14 +8,14 @@ const mocks = vi.hoisted(() => ({
   scrapeTours: vi.fn(),
 }));
 
-vi.mock("@/lib/redis", () => ({ redis: { get: mocks.redisGet, set: mocks.redisSet } }));
-vi.mock("@/app/api/scrape/_scraper", async (importOriginal) => ({
+vi.mock("@/server/redis", () => ({ redis: { get: mocks.redisGet, set: mocks.redisSet } }));
+vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
   scrapeTours: mocks.scrapeTours,
 }));
 
-import type * as ScraperModule from "@/app/api/scrape/_scraper";
-import { UpstreamError } from "@/app/api/scrape/_scraper";
+import type * as ScraperModule from "@/server/scrape/scraper";
+import { UpstreamError } from "@/server/scrape/scraper";
 import {
   getCachedToursOnly,
   isImplausibleShrink,

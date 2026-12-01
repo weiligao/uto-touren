@@ -7,7 +7,7 @@ vi.mock("next/server", () => ({
   NextRequest: class {},
 }));
 
-import { getTotalCount } from "./_parser";
+import { getTotalCount } from "./parser";
 
 describe("getTotalCount", () => {
   it("extracts count from plain-space pagination string", () => {

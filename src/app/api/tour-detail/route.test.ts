@@ -7,15 +7,15 @@ const mocks = vi.hoisted(() => ({
   cachedFetchDetail: vi.fn(),
 }));
 
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
-vi.mock("@/lib/tour-detail", async (importOriginal) => ({
+vi.mock("@/server/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
+vi.mock("@/server/tour-detail", async (importOriginal) => ({
   ...(await importOriginal<typeof TourDetailModule>()),
   checkDetailUrl: mocks.checkDetailUrl,
   cachedFetchDetail: mocks.cachedFetchDetail,
 }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
-import type * as TourDetailModule from "@/lib/tour-detail";
+import type * as TourDetailModule from "@/server/tour-detail";
 import { GET } from "./route";
 
 const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";

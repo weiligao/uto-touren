@@ -1,6 +1,7 @@
+import "server-only";
 import type { Tour } from "@/lib/types";
-import { FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "../_shared";
-import { getTotalCount, parseTourRows } from "./_parser";
+import { FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
+import { getTotalCount, parseTourRows } from "./parser";
 
 const BASE_URL = "https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/";
 const PAGE_SIZE = 50;

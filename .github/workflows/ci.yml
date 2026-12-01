@@ -38,6 +38,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Architecture rules
+        run: npm run lint:architecture
+
       - name: Test
         run: npm run test
 
