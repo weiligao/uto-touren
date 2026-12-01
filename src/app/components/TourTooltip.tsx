@@ -72,12 +72,6 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
       }
     };
 
-    // Save initial focus to restore later
-    const initialFocus = document.activeElement as HTMLElement;
-
-    // Focus close button on open
-    closeButtonRef.current?.focus();
-
     // Set initial position
     updatePosition();
     const timeoutId = setTimeout(updatePosition, POSITION_UPDATE_DELAY_MS);
@@ -96,12 +90,39 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
       window.removeEventListener("scroll", onScrollOrResize);
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
-      // Restore focus to the opening button when dialog closes
-      if (initialFocus && initialFocus !== document.body) {
-        initialFocus.focus();
-      }
     };
   }, [anchorRef, onClose]);
+
+  // Return focus to whatever opened the dialog when it closes. This lives in its own
+  // effect: in the effect above, the cleanup also ran whenever onClose changed identity,
+  // pulling focus out of the open dialog.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener && opener !== document.body) { opener.focus(); }
+    };
+  }, []);
+
+  // Move focus into the dialog once it has rendered. It renders nothing until it has
+  // been positioned, so focusing in the effect above was too early: the close button
+  // didn't exist yet, focus stayed outside, and Escape (handled on the dialog) did
+  // nothing, e.g. after a tap on a phone.
+  const hasFocusedRef = useRef(false);
+  useEffect(() => {
+    if (dialogStyle && !hasFocusedRef.current) {
+      hasFocusedRef.current = true;
+      closeButtonRef.current?.focus();
+    }
+  }, [dialogStyle]);
+
+  // Escape closes the dialog wherever focus is, as a safety net for the above.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   if (!dialogStyle) { return null; }
 
@@ -113,7 +134,6 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
       aria-labelledby={titleId}
       aria-describedby="tour-details"
       onKeyDown={(e) => {
-        if (e.key === "Escape") { onClose(); return; }
         if (e.key === "Tab" && dialogRef.current) {
           const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
             'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
