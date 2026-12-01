@@ -131,7 +131,7 @@ const TourRow = memo(function TourRow({
           <button
             type="button"
             onClick={() => onToggle(i)}
-            className="flex items-center justify-center min-h-11 w-11 rounded text-gray-400 hover:text-gray-600 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 transition-colors"
+            className="flex items-center justify-center min-h-11 w-11 rounded text-gray-500 hover:text-gray-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 transition-colors"
             aria-expanded={expanded}
             aria-controls={`tour-detail-${i}`}
             aria-label={expanded ? `${tour.title} zuklappen` : `${tour.title} aufklappen`}
