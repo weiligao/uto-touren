@@ -35,7 +35,7 @@ const ASSISTANT_HELP: { name: string; href: string; note?: string }[] = [
   },
   {
     name: "Grok",
-    href: "https://docs.grok.com/grok/connectors",
+    href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
     note: "auf Englisch",
   },
 ];
