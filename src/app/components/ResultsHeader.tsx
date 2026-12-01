@@ -339,16 +339,16 @@ export const ResultsHeader = memo(function ResultsHeader({
 
             <div hidden={!advancedOpen} aria-hidden={!advancedOpen} className="mt-4 flex flex-col gap-4">
               <div className="flex items-center gap-3">
+                {/* An on/off switch named by its visible text (WCAG 2.5.3). */}
                 <button
                   type="button"
-                  aria-pressed={showPastTours}
+                  role="switch"
+                  aria-checked={showPastTours}
                   onClick={() => onShowPastToursChange(!showPastTours)}
-                  aria-label="Abgelaufene Touren anzeigen oder verbergen"
-                  className="inline-flex items-center gap-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0"
+                  className="inline-flex items-center gap-2 rounded-full text-sm text-gray-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
                 >
-                  <span className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 ${showPastTours ? "bg-blue-600" : "bg-gray-200"}`}>
+                  <span aria-hidden="true" className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${showPastTours ? "bg-blue-600" : "bg-gray-200"}`}>
                     <span
-                      aria-hidden="true"
                       className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${showPastTours ? "translate-x-5" : "translate-x-0"}`}
                     />
                   </span>

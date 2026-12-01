@@ -17,7 +17,7 @@ test.describe("home page data loading", () => {
     await expect(resultCount(page)).toBeVisible();
 
     await page.getByRole("button", { name: "Erweiterte Filter" }).click();
-    await page.getByRole("button", { name: "Abgelaufene Touren anzeigen oder verbergen" }).click();
+    await page.getByRole("switch", { name: "Vergangene Touren anzeigen" }).click();
 
     await expect.poll(() => new Set(tourApi.requestedYears).size).toBe(allYears.length);
     expect([...new Set(tourApi.requestedYears)].sort()).toEqual(allYears);
@@ -117,5 +117,32 @@ test.describe("calendar view", () => {
     // can render several elements per entry, so a re-resolved locator may not be the
     // node that was clicked.
     await expect(page.locator(":focus")).toHaveAttribute("aria-label", label);
+  });
+});
+
+test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
+  test("the past-tours switch is named by its label and reports its state", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+
+    const pastTours = page.getByRole("switch", { name: "Vergangene Touren anzeigen" });
+    await expect(pastTours).toHaveAttribute("aria-checked", "false");
+    await pastTours.click();
+    await expect(pastTours).toHaveAttribute("aria-checked", "true");
+  });
+
+  test("'Mehr anzeigen' is named by its text and keeps keyboard focus", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/?showPast=true");
+    const total = allYears.length * 12;
+    await expect(resultCount(page)).toHaveAttribute("title", `${total} von ${total} Touren angezeigt`);
+
+    const showMore = page.getByRole("button", { name: `Mehr anzeigen (20 von ${total})`, exact: true });
+    await showMore.focus();
+    await page.keyboard.press("Enter");
+
+    const after = page.getByRole("button", { name: `Mehr anzeigen (40 von ${total})`, exact: true });
+    await expect(after).toBeVisible();
+    await expect(after).toBeFocused();
   });
 });

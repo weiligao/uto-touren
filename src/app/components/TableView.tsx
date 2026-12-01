@@ -205,7 +205,6 @@ export function TableView({
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [itemsToShow, setItemsToShow] = useState(TABLE_ROWS_PER_PAGE);
   const [, startTransition] = useTransition();
-  const showMoreButtonRef = useRef<HTMLButtonElement>(null);
   const previousTourLengthRef = useRef(tours.length);
   const previousVisibleCountRef = useRef<number | null>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
@@ -414,17 +413,13 @@ export function TableView({
       </div>
       {itemsToShow < visibleTours.length && (
         <div className="px-4 py-4 border-t border-gray-200 bg-gray-50 text-center">
+          {/* The visible text is the accessible name (WCAG 2.5.3). Focus stays on the
+              button after a click, so keyboard users can keep loading more; the ring
+              only shows for keyboard focus. */}
           <button
-            ref={showMoreButtonRef}
             type="button"
-            onClick={() => {
-              startTransition(() => setItemsToShow((prev) => prev + TABLE_ROWS_PER_PAGE));
-              // Blur removes focus ring after click, allowing visual feedback to show
-              showMoreButtonRef.current?.blur();
-            }}
-            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 transition-colors cursor-pointer"
-            aria-label={`Zeige ${Math.min(itemsToShow + TABLE_ROWS_PER_PAGE, visibleTours.length)} von ${visibleTours.length} Touren`}
-            aria-live="polite"
+            onClick={() => startTransition(() => setItemsToShow((prev) => prev + TABLE_ROWS_PER_PAGE))}
+            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
             Mehr anzeigen ({itemsToShow} von {visibleTours.length})
           </button>
