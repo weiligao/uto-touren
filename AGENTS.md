@@ -25,7 +25,7 @@ Three layers, enforced by `npm run lint:architecture` (dependency-cruiser, `.dep
   - `tours.ts`: the tour cache. Memory → Redis → scrape from SAC. `resolveTours` may scrape (behind a per-year lock); `getCachedToursOnly` never does; `replaceCachedTours` is the guarded write used by the cron job.
   - `scrape/scraper.ts` fetches SAC result pages, `scrape/parser.ts` parses them with cheerio. `SCRAPE_DISABLED=1` turns scraping off.
   - `tour-detail.ts` (one tour's detail page, restricted to known tours), `rate-limit.ts`, `redis.ts`, `sac-fetch.ts` (timeouts, headers), `mcp/tools.ts` (MCP tools).
-- **`src/app/`**: routes, pages and components. Browser code (`components/`, `HomeClient.tsx`, `useTourData.ts`) must not import `src/server/`; it fetches from API routes.
+- **`src/app/`**: routes, pages and components. Browser code (`components/`, `HomeClient.tsx`, and hooks named `use*.ts` such as `useTourData.ts` and `useUrlFilterState.ts`) must not import `src/server/`; it fetches from API routes.
   - `page.tsx`: home page (server, `force-dynamic`). Renders the upcoming tours of the current and next year. `HomeClient.tsx` owns filter state, syncs it to the URL, and loads only the years the view needs from `/api/scrape` via `useTourData.ts` (a failed year doesn't hide the others).
   - `api/scrape/` (`GET /api/scrape?year=YYYY`), `api/tour-detail/`, `api/mcp/` (public MCP endpoint, cache-only for tour lists), `api/cron/warm-cache/` (nightly job, schedule in `vercel.json`, auth via `CRON_SECRET`; backfills 2013 → next year once, then refreshes the current and next year).
   - `components/`: UI (table, calendar, filters, export menu). `/mcp`, `/privacy`, `/legal` are static German pages.
