@@ -470,7 +470,6 @@ export const ResultsHeader = memo(function ResultsHeader({
                   onItemsChange={onLeadersChange}
                   notFoundMessage="Keine Leiter/innen gefunden"
                   resetLabel="Leiter/in-Filter zurücksetzen"
-                  dropdownId="leader-dropdown"
                 />
               )}
 
@@ -484,7 +483,6 @@ export const ResultsHeader = memo(function ResultsHeader({
                   onItemsChange={onTitlesChange}
                   notFoundMessage="Keine Titel gefunden"
                   resetLabel="Titel-Filter zurücksetzen"
-                  dropdownId="title-dropdown"
                 />
               )}
             </div>

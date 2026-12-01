@@ -120,6 +120,41 @@ test.describe("calendar view", () => {
   });
 });
 
+test.describe("searchable filters", () => {
+  test("the title search is usable with the keyboard alone", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+
+    const titleSearch = page.getByRole("combobox", { name: "Titel" });
+    await titleSearch.fill("Testtour");
+    const listbox = page.getByRole("listbox");
+    await expect(listbox).toBeVisible();
+    const options = listbox.getByRole("option");
+    expect(await options.count()).toBeGreaterThan(2);
+    const third = (await options.nth(2).textContent()) ?? "";
+    expect(third).not.toBe("");
+
+    // Focus stays in the input; the arrow keys move the highlight.
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await expect(titleSearch).toBeFocused();
+    await expect(titleSearch).toHaveAttribute("aria-activedescendant", (await options.nth(2).getAttribute("id")) ?? "missing");
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: `${third} entfernen` })).toBeVisible();
+    await expect(resultCount(page)).toHaveAttribute("title", /^1 von /);
+    await expect(titleSearch).toBeFocused();
+
+    // Leaving the field closes the list.
+    await titleSearch.fill("Testtour");
+    await expect(listbox).toBeVisible();
+    await page.keyboard.press("Tab");
+    await expect(listbox).toBeHidden();
+  });
+});
+
 test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
   test("the past-tours switch is named by its label and reports its state", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/");
