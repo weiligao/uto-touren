@@ -643,7 +643,8 @@ export const ResultsHeader = memo(function ResultsHeader({
                     key={key}
                     type="button"
                     aria-pressed={active}
-                    aria-label={fullName}
+                    // Visible text first (WCAG 2.5.3 label in name), full day for screen readers.
+                    aria-label={`${label} (${fullName})`}
                     onClick={() => onWeekdaysChange(toggleSet(selectedWeekdays, key))}
                     className={`${chipBase} ${active ? chipActive : chipInactive}`}
                   >

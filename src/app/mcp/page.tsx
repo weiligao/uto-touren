@@ -51,7 +51,7 @@ export default function McpPage() {
                 href="https://modelcontextprotocol.io"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Model Context Protocol (MCP)
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -127,7 +127,7 @@ export default function McpPage() {
                   href="https://www.sac-uto.ch"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-blue-600 hover:underline"
+                  className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
                 >
                   sac-uto.ch
                   <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -142,7 +142,7 @@ export default function McpPage() {
               <li>Suchergebnisse werden seitenweise geliefert (höchstens 100 Touren pro Anfrage).</li>
               <li>
                 Hinweise zum Datenschutz finden Sie in der{" "}
-                <Link href="/privacy" className="text-blue-600 hover:underline">Datenschutzerklärung</Link>.
+                <Link href="/privacy" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">Datenschutzerklärung</Link>.
               </li>
             </ul>
           </section>
