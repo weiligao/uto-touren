@@ -29,7 +29,7 @@ export default function LegalPage() {
                 href="https://github.com/weiligao/uto-touren"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 github.com/weiligao/uto-touren
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -56,7 +56,7 @@ export default function LegalPage() {
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 sac-uto.ch
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -71,7 +71,7 @@ export default function LegalPage() {
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 offiziellen SAC-Uto-Website
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -130,7 +130,7 @@ export default function LegalPage() {
                 href="https://github.com/weiligao/uto-touren/blob/main/LICENSE"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 MIT-Lizenz
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -156,7 +156,7 @@ export default function LegalPage() {
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 GitHub-Repository
                 <span className="sr-only"> (öffnet neuen Tab)</span>

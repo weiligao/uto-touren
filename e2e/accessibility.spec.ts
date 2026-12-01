@@ -1,0 +1,32 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, resultCount, test } from "./fixtures";
+
+/** WCAG 2.2 A and AA rules, the project's accessibility target. */
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const PAGES = [
+  { path: "/", ready: (page: Page) => expect(resultCount(page)).toBeVisible() },
+  { path: "/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+  { path: "/privacy", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+  { path: "/legal", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+];
+
+for (const { path, ready } of PAGES) {
+  test.describe(`page ${path}`, () => {
+    test("has no WCAG 2.2 AA violations detected by axe", async ({ page, tourApi: _tourApi }) => {
+      await page.goto(path);
+      await ready(page);
+      const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const summary = violations.map((v) => `${v.id} (${v.impact}): ${v.help} — ${v.nodes.length} element(s)`);
+      expect(summary).toEqual([]);
+    });
+
+    test("has no horizontal page scroll", async ({ page, tourApi: _tourApi }) => {
+      await page.goto(path);
+      await ready(page);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  });
+}

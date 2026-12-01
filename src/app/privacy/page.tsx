@@ -39,7 +39,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 github.com/weiligao
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 GitHub Issue Tracker
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -76,7 +76,7 @@ export default function PrivacyPage() {
                 href="https://vercel.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Vercel Inc.
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
                 href="https://vercel.com/legal/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Datenschutzerklärung von Vercel
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -110,7 +110,7 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-gray-900 mb-2">Anfragebegrenzung und MCP-Schnittstelle</h2>
             <p>
               Über die öffentliche{" "}
-              <Link href="/mcp" className="text-blue-600 hover:underline">MCP-Schnittstelle</Link>{" "}
+              <Link href="/mcp" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">MCP-Schnittstelle</Link>{" "}
               können KI-Assistenten die Tourendaten abfragen. Dabei werden keine Suchanfragen gespeichert.
               Um Missbrauch zu verhindern, ist die Anzahl Anfragen pro Client an die MCP-Schnittstelle und an
               die Abfrage von Tourendetails (z. B. beim Kalenderexport) begrenzt. Dazu speichern wir
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
                 href="https://upstash.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Upstash
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
                 href="https://vercel.com/legal/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Datenschutzerklärung von Vercel
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
                 href="https://upstash.com/trust/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Datenschutzerklärung von Upstash
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -177,7 +177,7 @@ export default function PrivacyPage() {
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 sac-uto.ch
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -211,7 +211,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 GitHub Issue Tracker
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -221,7 +221,7 @@ export default function PrivacyPage() {
                 href="https://www.edoeb.admin.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 hover:underline"
+                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
               >
                 Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)
                 <span className="sr-only"> (öffnet neuen Tab)</span>

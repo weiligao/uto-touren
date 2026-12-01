@@ -11,8 +11,9 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Type check | `npm run typecheck` |
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
 | Production build | `npm run build` |
+| Browser tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`) |
 
-Before saying a change is done, run lint, typecheck and tests; also run the build when you touched pages, routes, config or caching. Git hooks (lefthook) run lint and typecheck on commit and tests on push.
+Before saying a change is done, run lint, typecheck and tests; also run the build when you touched pages, routes, config or caching, and the browser tests when you touched UI or client-side data loading. Git hooks (lefthook) run lint and typecheck on commit and tests on push.
 
 ## Architecture
 
@@ -40,7 +41,8 @@ Past years are cached in Redis permanently; current and next year expire after 7
 - TypeScript strict, no `any`, `import type` for type-only imports, braces on every `if`.
 - Functional React components with named exports (Next's `page`/`layout`/route files are the exceptions); `"use client"` only where hooks or browser APIs are needed.
 - Tailwind for styling. Accessibility target is WCAG 2.2 AA: keyboard support, visible focus, ARIA only where native semantics aren't enough, layouts that work at phone width.
-- Tests live next to the code as `*.test.ts` (Vitest). Keep them deterministic: fake timers for dates and delays, mocks for Redis and `fetch`. When fixing a bug, add a test that fails without the fix.
+- Unit tests live next to the code as `*.test.ts` (Vitest). Keep them deterministic: fake timers for dates and delays, mocks for Redis and `fetch`. When fixing a bug, add a test that fails without the fix.
+- Browser tests live in `e2e/` (Playwright, desktop and phone). The app server runs without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures in `e2e/fixtures.ts`. Every page also gets an axe WCAG 2.2 AA scan and a no-horizontal-scroll check, so new pages belong in `e2e/accessibility.spec.ts`.
 
 ## Git and releases
 

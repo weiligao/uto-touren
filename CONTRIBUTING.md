@@ -123,6 +123,7 @@ Unit tests use [Vitest](https://vitest.dev). Test files live alongside the code 
 - Tests must be deterministic — avoid `Date.now()` or `Math.random()` without mocking.
 - All existing tests must continue to pass: `npm test`.
 - Tests must never send requests to sac-uto.ch: mock `fetch` instead.
+- Browser tests (Playwright) live in `e2e/` and run with `npm run test:e2e` (first run `npx playwright install chromium`). They build the app and start it without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures. They cover desktop and phone widths, check every page with axe (WCAG 2.2 AA), and check that no page scrolls sideways.
 
 ## Security Vulnerabilities
 

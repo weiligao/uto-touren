@@ -118,6 +118,8 @@ export function CalendarExportButtons({
 
   const sizeClass = compact ? "gap-1 px-2 py-1" : "gap-1.5 px-2 py-1.5";
 
+  const buttonText = compact ? "Kal." : "Kalender";
+
   return (
     <div
       ref={containerRef}
@@ -131,7 +133,8 @@ export function CalendarExportButtons({
         disabled={icsLoading}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={icsLoading ? "Wird geladen\u2026" : `Kalender-Export f\u00fcr ${tour.title}`}
+        // Starts with the visible text (WCAG 2.5.3 label in name), then says which tour.
+        aria-label={icsLoading ? `${buttonText}: wird geladen\u2026` : `${buttonText}: Export f\u00fcr ${tour.title}`}
         title={icsLoading ? "Wird geladen\u2026" : "Kalender-Export"}
         className={[
           BTN_BASE,
@@ -150,7 +153,7 @@ export function CalendarExportButtons({
             <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
         )}
-        {compact ? "Kal." : "Kalender"}
+        {buttonText}
         {!icsLoading && (
           <svg
             aria-hidden="true"
