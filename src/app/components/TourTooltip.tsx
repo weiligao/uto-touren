@@ -1,0 +1,206 @@
+"use client";
+
+import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_COLORS, STATUS_LABELS } from "@/lib/constants";
+import type { Tour } from "@/lib/types";
+import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
+import type { RefObject } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { CalendarExportButtons } from "./IcsButton";
+import { TourTitle } from "./TourTitle";
+
+// Layout of the tour details popover shown when a calendar entry is opened.
+const TOOLTIP_WIDTH = 256; // w-64
+const TOOLTIP_APPROX_HEIGHT = 420;
+const VIEWPORT_MARGIN = 8;
+const MOBILE_BREAKPOINT = 640;
+const POSITION_UPDATE_DELAY_MS = 0;
+
+/** Details of one tour, shown as a dialog anchored to its calendar entry. */
+export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRef: RefObject<HTMLElement | null>; onClose: () => void }) {
+  const titleId = useId();
+  const [dialogStyle, setDialogStyle] = useState<{
+    top: number;
+    left?: number;
+    right?: number;
+    width?: number;
+    transform?: string;
+  } | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Keep position current as the user scrolls or resizes the viewport.
+  // Throttled to one update per animation frame to avoid forcing layout
+  // on every scroll event (which triggers getBoundingClientRect + setState).
+  // Position tooltip and manage focus/click-outside in one consolidated effect
+  useEffect(() => {
+    function updatePosition() {
+      if (!anchorRef.current) { return; }
+      const rect = anchorRef.current.getBoundingClientRect();
+      const above = rect.top - TOOLTIP_APPROX_HEIGHT > VIEWPORT_MARGIN;
+      const top = above ? rect.top - 8 : rect.bottom + 8;
+      if (window.innerWidth < MOBILE_BREAKPOINT) {
+        setDialogStyle({ top, left: 12, right: 12, transform: above ? "translateY(-100%)" : "none" });
+      } else {
+        const rawLeft = rect.left + rect.width / 2;
+        const clampedLeft = Math.min(
+          Math.max(rawLeft, TOOLTIP_WIDTH / 2 + VIEWPORT_MARGIN),
+          window.innerWidth - TOOLTIP_WIDTH / 2 - VIEWPORT_MARGIN,
+        );
+        setDialogStyle({ top, left: clampedLeft, width: TOOLTIP_WIDTH, transform: `translate(-50%, ${above ? "-100%" : "0"})` });
+      }
+    }
+
+    // Position update: RAF-throttled on scroll/resize
+    let rafId: number | null = null;
+    function onScrollOrResize() {
+      if (rafId !== null) { return; }
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updatePosition();
+      });
+    }
+
+    // Outside-click handler: close when clicking outside both anchor and dialog
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+      // Get the composed path for better delegation, fallback to target
+      const eventPath = (e as Event & { composedPath(): EventTarget[] }).composedPath?.();
+      const path = eventPath ?? [e.target as EventTarget];
+      const insideAnchor = path.some((el: EventTarget) => el === anchorRef.current);
+      const insideDialog = path.some((el: EventTarget) => el === dialogRef.current);
+      if (!insideAnchor && !insideDialog) {
+        onClose();
+      }
+    };
+
+    // Set initial position
+    updatePosition();
+    const timeoutId = setTimeout(updatePosition, POSITION_UPDATE_DELAY_MS);
+
+    // Attach listeners
+    window.addEventListener("resize", onScrollOrResize);
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("touchstart", handleClickOutside);
+
+    // Cleanup
+    return () => {
+      clearTimeout(timeoutId);
+      if (rafId !== null) { cancelAnimationFrame(rafId); }
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scroll", onScrollOrResize);
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("touchstart", handleClickOutside);
+    };
+  }, [anchorRef, onClose]);
+
+  // Return focus to whatever opened the dialog when it closes. This lives in its own
+  // effect: in the effect above, the cleanup also ran whenever onClose changed identity,
+  // pulling focus out of the open dialog.
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener && opener !== document.body) { opener.focus(); }
+    };
+  }, []);
+
+  // Move focus into the dialog once it has rendered. It renders nothing until it has
+  // been positioned, so focusing in the effect above was too early: the close button
+  // didn't exist yet, focus stayed outside, and Escape (handled on the dialog) did
+  // nothing, e.g. after a tap on a phone.
+  const hasFocusedRef = useRef(false);
+  useEffect(() => {
+    if (dialogStyle && !hasFocusedRef.current) {
+      hasFocusedRef.current = true;
+      closeButtonRef.current?.focus();
+    }
+  }, [dialogStyle]);
+
+  // Escape closes the dialog wherever focus is, as a safety net for the above.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { onClose(); }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
+
+  if (!dialogStyle) { return null; }
+
+  return (
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      aria-describedby="tour-details"
+      onKeyDown={(e) => {
+        if (e.key === "Tab" && dialogRef.current) {
+          const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
+          ));
+          if (focusable.length === 0) { return; }
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault(); first.focus();
+          }
+        }
+      }}
+      className="fixed z-50 bg-white border border-gray-200 rounded-lg p-3 shadow-lg"
+      style={dialogStyle}
+    >
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <p id={titleId} className="font-semibold text-sm text-gray-900">
+          <TourTitle title={tour.title} url={tour.detail_url} />
+        </p>
+        <button
+          ref={closeButtonRef}
+          type="button"
+          onClick={onClose}
+          className="shrink-0 p-0.5 rounded text-gray-500 hover:text-gray-700 cursor-pointer"
+          aria-label="Schliessen"
+        >
+          <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <dl id="tour-details" className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+        <div>
+          <dt className="font-medium text-gray-500">Status</dt>
+          <dd className="flex items-center gap-1.5 text-gray-800">
+            <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status] ?? STATUS_COLORS.unknown}`} />
+            {STATUS_LABELS[tour.status] ?? STATUS_LABELS.unknown}
+          </dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Typ</dt>
+          <dd className="text-gray-800">{unknownIfEmpty(tour.tour_type)}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Anlass</dt>
+          <dd className="text-gray-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Dauer</dt>
+          <dd className="text-gray-800">{formatDuration(tour.duration_days)}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Schwierigkeit</dt>
+          <dd className="text-gray-800">{unknownIfEmpty(tour.difficulty)}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Gruppe</dt>
+          <dd className="text-gray-800">{formatGroups(tour.group)}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-gray-500">Leiter/in</dt>
+          <dd className="text-gray-800">{unknownIfEmpty(tour.leader)}</dd>
+        </div>
+      </dl>
+      <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />
+    </div>
+  );
+}

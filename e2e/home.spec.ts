@@ -91,3 +91,31 @@ test.describe("view tabs", () => {
     await expect(calendar).toBeFocused();
   });
 });
+
+test.describe("calendar view", () => {
+  test("opens a tour's details as a dialog and closes it with Escape", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/?view=calendar");
+    const entry = page.getByRole("button", { name: /^Tour öffnen: / }).first();
+    await expect(entry).toBeVisible();
+    // The matched element may get its name from a child, so read the label where it is.
+    const label = await entry.evaluate((el) =>
+      el.getAttribute("aria-label") ?? el.querySelector("[aria-label^='Tour öffnen: ']")?.getAttribute("aria-label") ?? "");
+    const title = label.replace("Tour öffnen: ", "");
+    expect(title).not.toBe("");
+
+    await entry.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(title);
+    await expect(dialog.getByRole("button", { name: /^Kalender: Export für / })).toBeVisible();
+    // Focus moves into the dialog (WAI-ARIA dialog pattern), on phones too.
+    await expect(dialog.getByRole("button", { name: /^Schlie(ss|ß)en$/ })).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    // Focus returns to the entry that opened the dialog. Checked by name: FullCalendar
+    // can render several elements per entry, so a re-resolved locator may not be the
+    // node that was clicked.
+    await expect(page.locator(":focus")).toHaveAttribute("aria-label", label);
+  });
+});
