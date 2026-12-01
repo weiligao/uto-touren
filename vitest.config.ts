@@ -17,6 +17,13 @@ export default defineConfig({
       reporter: ["text", "lcov"],
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/**/*.test.{ts,tsx}", "src/app/globals.css"],
+      // Floors a little below the current coverage of the logic layers, so it can't
+      // quietly drop. Pages and components are covered by the browser tests (e2e/)
+      // instead and have no floor here. Raise these as coverage improves.
+      thresholds: {
+        "src/lib/**": { lines: 93, branches: 92, functions: 93, statements: 91 },
+        "src/server/**": { lines: 91, branches: 77, functions: 91, statements: 87 },
+      },
     },
   },
 });

@@ -12,6 +12,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Unused code | `npm run lint:unused` (knip: unused files, exports, dependencies) |
 | Type check | `npm run typecheck` |
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
+| Tests with coverage | `npm run test:coverage` (fails below the floors for `src/lib` and `src/server` in `vitest.config.ts`; CI runs this) |
 | Production build | `npm run build` |
 | Browser tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`) |
 
