@@ -4,7 +4,7 @@
  * so deduplication and memory caching work across both callers.
  */
 import { CACHE_REVALIDATE_SECONDS } from "@/app/api/_shared";
-import { scrapeTours } from "@/app/api/scrape/_scraper";
+import { UpstreamError, scrapeTours } from "@/app/api/scrape/_scraper";
 import { redis } from "@/lib/redis";
 import type { Tour, TourStatus } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
@@ -228,6 +228,36 @@ export async function getCachedToursOnly(year: string): Promise<Tour[] | null> {
 }
 
 /**
+ * How long an on-demand scrape of a year blocks further on-demand scrapes of that year,
+ * across all server instances. Visitors can trigger these scrapes (a cache miss on the
+ * page or /api/scrape), so this caps SAC load at one scrape per year per window, even
+ * if the scrape fails. The nightly cron job does not take this lock.
+ */
+export const ON_DEMAND_SCRAPE_LOCK_SECONDS = 600;
+const SCRAPE_LOCK_PREFIX = "scrape-lock:";
+
+/**
+ * Try to take the on-demand scrape lock for a year. Returns true without Redis (no
+ * shared state to coordinate through) or if Redis fails, which keeps the previous
+ * behaviour rather than making cached-data outages worse.
+ */
+async function acquireScrapeLock(year: string): Promise<boolean> {
+  if (!redis) { return true; }
+  try {
+    const result = await redis.set(`${SCRAPE_LOCK_PREFIX}${year}`, new Date().toISOString(), {
+      nx: true,
+      ex: ON_DEMAND_SCRAPE_LOCK_SECONDS,
+    });
+    return result === "OK";
+  } catch (err) {
+    unstable_rethrow(err);
+    // eslint-disable-next-line no-console
+    console.warn("Scrape lock unavailable:", err instanceof Error ? err.message : err);
+    return true;
+  }
+}
+
+/**
  * Resolve tours for a given year, with three-tier caching and in-flight deduplication.
  * Prevents duplicate concurrent scrapes by tracking promises in-flight.
  *
@@ -266,6 +296,10 @@ export async function resolveTours(year: string): Promise<Tour[]> {
     if (stale !== null) {
       resolveFlight(stale);
       return stale;
+    }
+
+    if (!(await acquireScrapeLock(year))) {
+      throw new UpstreamError(`Tours for ${year} were scraped recently; try again later`, 503);
     }
 
     const tours = await scrapeTours({ year });
