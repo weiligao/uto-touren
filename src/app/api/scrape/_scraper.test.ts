@@ -96,6 +96,15 @@ describe("scrapeTours", () => {
     expect(tours).toHaveLength(80);
   });
 
+  it("never fetches when SCRAPE_DISABLED=1", async () => {
+    vi.stubEnv("SCRAPE_DISABLED", "1");
+    const fetchMock = serve({ 0: page(0, 50, 50) });
+    const { error } = await run();
+    expect(error).toBeInstanceOf(UpstreamError);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllEnvs();
+  });
+
   it("returns an empty list for a year without tours", async () => {
     serve({});
     const { tours, error } = await run("2030");

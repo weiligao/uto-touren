@@ -1,0 +1,67 @@
+import { COMMA_TITLE, expect, resultCount, test } from "./fixtures";
+
+const currentYear = new Date().getFullYear();
+const nextYear = currentYear + 1;
+/** All years the app knows about (2013 to next year), as strings. */
+const allYears = Array.from({ length: nextYear - 2013 + 1 }, (_, i) => String(2013 + i));
+
+test.describe("home page data loading", () => {
+  test("default view loads only the current and next year", async ({ page, tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    expect([...new Set(tourApi.requestedYears)].sort()).toEqual([String(currentYear), String(nextYear)]);
+  });
+
+  test("showing past tours loads the remaining years", async ({ page, tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+    await page.getByRole("button", { name: "Abgelaufene Touren anzeigen oder verbergen" }).click();
+
+    await expect.poll(() => new Set(tourApi.requestedYears).size).toBe(allYears.length);
+    expect([...new Set(tourApi.requestedYears)].sort()).toEqual(allYears);
+    // Every year has 12 fixture tours, all shown now.
+    await expect(resultCount(page)).toHaveAttribute("title", `${allYears.length * 12} von ${allYears.length * 12} Touren angezeigt`);
+  });
+
+  test("a failed year shows a notice while other tours stay visible, and retry recovers", async ({ page, tourApi }) => {
+    tourApi.failYears([nextYear]);
+    await page.goto("/");
+
+    const notice = page.getByText(`Touren für ${nextYear} konnten nicht geladen werden`);
+    await expect(notice).toBeVisible();
+    await expect(resultCount(page)).toBeVisible();
+
+    tourApi.failYears([]);
+    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+    await expect(notice).toBeHidden();
+  });
+
+  test("an error replaces the table only when nothing could be loaded", async ({ page, tourApi }) => {
+    tourApi.failYears([currentYear, nextYear]);
+    await page.goto("/");
+    await expect(page.getByRole("alert").filter({ hasText: "Die Touren konnten nicht geladen werden." })).toBeVisible();
+    await expect(resultCount(page)).toBeHidden();
+  });
+});
+
+test.describe("shared filter links", () => {
+  test("a selected title containing a comma survives a shared link", async ({ page, tourApi }) => {
+    // Build the link the way the app writes it: the value is percent-encoded once by
+    // the app (encodeList) and once more by URLSearchParams.
+    const params = new URLSearchParams({ titles: encodeURIComponent(COMMA_TITLE) });
+    await page.goto(`/?${params.toString()}`);
+
+    await expect(resultCount(page)).toHaveAttribute("title", /^1 von /);
+    await expect(page.getByText(COMMA_TITLE).first()).toBeVisible();
+    expect(tourApi.requestedYears).toContain(String(nextYear));
+  });
+
+  test("filter changes are written back to the URL", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await page.getByRole("button", { name: "Hochtour" }).first().click();
+    await expect(page).toHaveURL(/[?&]types=Ht(&|$)/);
+  });
+});

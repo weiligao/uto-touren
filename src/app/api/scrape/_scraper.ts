@@ -73,6 +73,12 @@ export async function scrapeTours(
   { year }: ScrapeParams,
   onProgress?: (loaded: number, total: number | null) => void,
 ): Promise<Tour[]> {
+  // Kill switch for environments that must never contact sac-uto.ch, such as the
+  // browser tests (see playwright.config.ts). Fails like an upstream outage.
+  if (process.env.SCRAPE_DISABLED === "1") {
+    throw new UpstreamError("Scraping is disabled (SCRAPE_DISABLED=1)", 503);
+  }
+
   const allTours: Tour[] = [];
   let offset = 0;
   let total: number | null = null;
