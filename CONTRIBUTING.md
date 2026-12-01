@@ -104,6 +104,8 @@ The most important prefixes are:
 
 Use the imperative mood in the summary: **"add calendar swipe"**, not ~~"added calendar swipe"~~.
 
+Every PR runs the checks in `.github/workflows/ci.yml` and gets a Vercel preview deployment. After each merge, `release.yml` runs the same checks on `main` again, because a PR doesn't have to be up to date with `main` to be merged. Merging the release PR deploys to production only when those checks pass.
+
 ## Code Style
 
 - **Functional React components** only — no class components.

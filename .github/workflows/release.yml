@@ -10,13 +10,21 @@ on:
       - .github/dependabot.yml
       - .github/workflows/ci.yml
 
+# Default for every job; release-please gets write access below.
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
+  # The same checks as on PRs (ci.yml), run on main itself. PRs don't have to be up to
+  # date with main before merging, so the merged result is only tested here.
+  checks:
+    uses: ./.github/workflows/ci.yml
+
   release-please:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
     steps:
@@ -30,7 +38,8 @@ jobs:
     name: Deploy to Vercel (Production)
     runs-on: ubuntu-latest
     environment: Production
-    needs: release-please
+    # Only deploy a release whose commit passed the checks on main.
+    needs: [release-please, checks]
     if: needs.release-please.outputs.release_created == 'true'
     steps:
       - name: Checkout
