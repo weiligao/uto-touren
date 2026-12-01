@@ -54,10 +54,38 @@ function countPending(markers: (string | null)[] | null): number {
 }
 
 /**
+ * The previous year, if it still needs one final scrape after New Year.
+ *
+ * Past years are stored without expiry, but the previous year was last written while
+ * it was still the current year, with a 7-day TTL. Without another scrape it would
+ * expire in early January and never be refreshed. Scraping it once now stores it
+ * permanently (Redis TTL -1), after which it is skipped. A missing key (-2) or one
+ * that still expires (>= 0) is scraped. If Redis can't be read, the year is skipped:
+ * the write would be refused anyway, and the next run tries again.
+ */
+async function previousYearTask(): Promise<{ year: string } | null> {
+  if (!redis) { return null; }
+  const year = String(new Date().getFullYear() - 1);
+  if (!YEARS.includes(year)) { return null; }
+  try {
+    return (await redis.ttl(year)) === -1 ? null : { year };
+  } catch {
+    return null;
+  }
+}
+
+/** Current and next year, plus the previous year while it still expires (see previousYearTask). */
+async function regularUpdateTasks(): Promise<Array<{ year: string }>> {
+  const previous = await previousYearTask();
+  return [...getRegularUpdateScrapeTasks(), ...(previous ? [previous] : [])];
+}
+
+/**
  * Determines scrape mode and which years to attempt.
  * - Until the historical backfill flag is set: full-historical mode, returning
  *   only years not yet marked done in Redis (resumable across cron runs).
- * - After backfill completes: regular-update mode, returning current and next year.
+ * - After backfill completes: regular-update mode, returning current and next year,
+ *   and the previous year until it is stored permanently.
  */
 async function planScrape(): Promise<{ mode: ScrapeMode; tasks: Array<{ year: string }> }> {
   if (!redis) {
@@ -74,7 +102,7 @@ async function planScrape(): Promise<{ mode: ScrapeMode; tasks: Array<{ year: st
   }
 
   if (backfillComplete) {
-    return { mode: "regular-update", tasks: getRegularUpdateScrapeTasks() };
+    return { mode: "regular-update", tasks: await regularUpdateTasks() };
   }
 
   // Backfill in progress: skip years already marked done.
@@ -194,7 +222,7 @@ export async function GET(request: Request) {
       ok: true,
       fullScrapeComplete: scrapeStatus.complete,
       completedAt: scrapeStatus.completedAt,
-      yearsToScrapeIfRun: scrapeStatus.complete ? getRegularUpdateScrapeTasks().length : pendingYears,
+      yearsToScrapeIfRun: scrapeStatus.complete ? (await regularUpdateTasks()).length : pendingYears,
       pendingHistoricalYears: pendingYears,
       totalHistoricalYears: HISTORICAL_YEARS_COUNT,
     });
