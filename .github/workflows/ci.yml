@@ -2,23 +2,26 @@ name: CI
 
 # Runs on every PR, including docs-only ones, so `ci` can be a required status
 # check: a required check that never runs would block the PR forever.
+# release.yml also calls it on every push to main, so main is checked after each
+# merge and a production deploy only happens when those checks pass.
 on:
   pull_request:
     branches:
       - main
+  workflow_call:
 
 permissions:
   contents: read
 
-# Cancel superseded runs when a PR branch gets new commits.
+# Cancel superseded runs when a PR branch gets new commits. Runs on main are never
+# cancelled: a production deploy waits for them.
 concurrency:
   group: ci-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   ci:
     runs-on: ubuntu-latest
-    environment: Preview
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +53,25 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Deploy to Vercel (Preview)
-        if: github.actor != 'dependabot[bot]'
+  deploy-preview:
+    # A job of its own, with a fresh checkout and no `npm ci`: code from dependencies
+    # (install scripts, tests, build) never runs in the job that holds VERCEL_TOKEN.
+    # Vercel builds the uploaded source itself.
+    name: Deploy to Vercel (Preview)
+    needs: ci
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    environment: Preview
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+
+      - name: Deploy
         run: npx --yes vercel@65.17.0 --token "$VERCEL_TOKEN" --yes
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
