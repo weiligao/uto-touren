@@ -65,3 +65,29 @@ test.describe("shared filter links", () => {
     await expect(page).toHaveURL(/[?&]types=Ht(&|$)/);
   });
 });
+
+test.describe("view tabs", () => {
+  test("arrow keys wrap around and Home/End jump to the first and last tab", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    const table = page.getByRole("tab", { name: "Tabelle" });
+    const calendar = page.getByRole("tab", { name: "Kalender" });
+
+    await table.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(calendar).toBeFocused();
+    await expect(calendar).toHaveAttribute("aria-selected", "true");
+
+    await page.keyboard.press("ArrowRight"); // wraps around
+    await expect(table).toBeFocused();
+    await expect(table).toHaveAttribute("aria-selected", "true");
+
+    await page.keyboard.press("ArrowLeft"); // wraps the other way
+    await expect(calendar).toBeFocused();
+
+    await page.keyboard.press("Home");
+    await expect(table).toBeFocused();
+    await page.keyboard.press("End");
+    await expect(calendar).toBeFocused();
+  });
+});

@@ -167,7 +167,7 @@ function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRef: Reac
           type="button"
           onClick={onClose}
           className="shrink-0 p-0.5 rounded text-gray-500 hover:text-gray-700 cursor-pointer"
-          aria-label="Schließen"
+          aria-label="Schliessen"
         >
           <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

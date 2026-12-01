@@ -144,6 +144,25 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
     window.history.replaceState(null, "", `?${params.toString()}`);
   }, [selectedYears, selectedTourTypes, viewMode, selectedStatuses, selectedWeekdays, selectedDurations, selectedDifficulties, selectedEventTypes, selectedGroups, selectedLeaders, selectedTitles, showPastTours]);
 
+  /**
+   * Keyboard support for the view tabs (WAI-ARIA tabs pattern): arrow keys move to the
+   * other tab and wrap around; Home and End jump to the first and last tab.
+   */
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const otherTab: ViewMode = viewMode === "table" ? "calendar" : "table";
+    const targets: Record<string, ViewMode> = {
+      Home: "table",
+      End: "calendar",
+      ArrowLeft: otherTab,
+      ArrowRight: otherTab,
+    };
+    const target = targets[e.key] as ViewMode | undefined;
+    if (!target) { return; }
+    e.preventDefault();
+    setViewMode(target);
+    (target === "table" ? tableTabRef : calendarTabRef).current?.focus();
+  };
+
   useEffect(() => {
     const onScroll = () => setShowScrollTop(window.scrollY > 300);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -206,9 +225,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 id={tableTabId}
                 tabIndex={viewMode === "table" ? 0 : -1}
                 onClick={() => setViewMode("table")}
-                onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
-                  if (e.key === "ArrowRight") { setViewMode("calendar"); calendarTabRef.current?.focus(); }
-                }}
+                onKeyDown={handleTabKeyDown}
                 className={`flex-1 px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
                   viewMode === "table"
                     ? "bg-blue-600 text-white"
@@ -226,9 +243,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 id={calendarTabId}
                 tabIndex={viewMode === "calendar" ? 0 : -1}
                 onClick={() => setViewMode("calendar")}
-                onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
-                  if (e.key === "ArrowLeft") { setViewMode("table"); tableTabRef.current?.focus(); }
-                }}
+                onKeyDown={handleTabKeyDown}
                 className={`flex-1 px-4 py-1.5 text-sm font-medium border-l border-gray-300 transition-colors cursor-pointer ${
                   viewMode === "calendar"
                     ? "bg-blue-600 text-white"
