@@ -1,10 +1,21 @@
 import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/lib/constants";
 import { redis } from "@/server/redis";
 import { NextResponse } from "next/server";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { replaceCachedTours } from "@/server/tours";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
 
 export const maxDuration = 300;
+
+/**
+ * Compare the Authorization header with the expected bearer token in constant time,
+ * so response timing doesn't reveal how much of a guessed secret was right. Both
+ * sides are hashed first because timingSafeEqual needs equal-length inputs.
+ */
+function isAuthorized(header: string | null, secret: string): boolean {
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(header ?? ""), digest(`Bearer ${secret}`));
+}
 
 const FULL_SCRAPE_COMPLETE_KEY = "full_scrape_complete";
 const FULL_SCRAPE_COMPLETE_TIMESTAMP_KEY = "full_scrape_complete_at";
@@ -152,12 +163,10 @@ export async function GET(request: Request) {
       );
     }
     const auth = request.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      // Extract client IP: x-forwarded-for contains comma-separated chain, take first (client IP)
-      const forwardedFor = request.headers.get("x-forwarded-for");
-      const ip = forwardedFor?.split(",")[0]?.trim() ?? "unknown";
+    if (!isAuthorized(auth, secret)) {
+      // No client IP in our logs: Vercel's request logs already record it.
       // eslint-disable-next-line no-console
-      console.warn("Unauthorized cron access attempt", { ip });
+      console.warn("Unauthorized cron access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
   }
@@ -269,6 +278,8 @@ export async function GET(request: Request) {
       skippedTasks,
       results,
     },
-    { status: 200 },
+    // Failed years answer 500 so Vercel marks the cron run as failed. Years deferred
+    // to the next run (time budget during the backfill) are expected and stay 200.
+    { status: failedCount > 0 ? 500 : 200 },
   );
 }
