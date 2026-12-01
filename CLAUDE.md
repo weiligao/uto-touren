@@ -3,5 +3,6 @@
 ## Claude Code
 
 - `.claude/settings.json` lints every file you edit (`eslint --fix`) and reports remaining problems back to you; fix them before moving on.
+- Before you finish a turn with uncommitted changes to TypeScript in `src/` or `e2e/`, a Stop hook runs the type check and the unit tests related to those changes (`.claude/hooks/verify-on-stop.mjs`). If it reports failures, fix them, or say plainly what still fails and why. It is a quick guard, not a replacement for the `verify-change` skill.
 - Some commands are denied on purpose (reading `.env*`, production deploys, force pushes). Don't work around a denial; ask the user instead.
 - Project skills in `.claude/skills/`: use `verify-change` before calling a change done, and `privacy-check` whenever a change touches data that is collected, stored, logged or sent to a third party.
