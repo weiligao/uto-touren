@@ -29,17 +29,18 @@ const ASSISTANT_HELP: { name: string; href: string; note: string }[] = [
   {
     name: "ChatGPT",
     href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-    note: "mit Business, Enterprise und Edu sowie eingeschränkt (nur Lesen) mit Pro; nur im Browser",
+    note:
+      "mit Business, Enterprise und Edu; mit Plus und Pro eingeschränkt; nicht mit Free und Go; nur im Browser",
   },
   {
     name: "Gemini",
     href: "https://support.google.com/gemini/answer/17209137?hl=de",
-    note: "auf Englisch; laut Google derzeit nur in den USA, ab 18 Jahren und mit privatem Google-Konto",
+    note: "ohne Abo-Voraussetzung, aber derzeit nur in den USA, ab 18 Jahren und mit privatem Google-Konto",
   },
   {
     name: "Grok",
     href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
-    note: "auf Englisch; mit allen Abos; bei Business und Enterprise muss ein Admin den Konnektor zuerst freigeben",
+    note: "mit allen Abos, auch kostenlos; bei Business und Enterprise muss ein Admin den Konnektor zuerst freigeben",
   },
 ];
 
