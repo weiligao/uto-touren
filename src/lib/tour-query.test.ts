@@ -1,6 +1,6 @@
 import type { Tour } from "@/lib/types";
 import { describe, expect, it } from "vitest";
-import { InvalidQueryError, normalizeText, queryTours, todayInZurich, type TourQuery } from "./tour-query";
+import { InvalidQueryError, normalizeText, queryTours, todayInZurich, withCurrentIsPast, type TourQuery } from "./tour-query";
 
 function tour(overrides: Partial<Tour>): Tour {
   return {
@@ -152,5 +152,26 @@ describe("queryTours", () => {
       leaders: ["A B", "C D"],
     });
     expect(result).not.toHaveProperty("isPast");
+  });
+});
+
+describe("withCurrentIsPast", () => {
+  it("marks tours starting today or earlier as past, regardless of the stored flag", () => {
+    const tours = [
+      tour({ title: "yesterday", start_date: "2026-06-14", isPast: false }),
+      tour({ title: "today", start_date: "2026-06-15", isPast: false }),
+      tour({ title: "tomorrow", start_date: "2026-06-16", isPast: true }),
+    ];
+    expect(withCurrentIsPast(tours, "2026-06-15").map((t) => [t.title, t.isPast])).toEqual([
+      ["yesterday", true],
+      ["today", true],
+      ["tomorrow", false],
+    ]);
+  });
+
+  it("returns the same objects when the flag is already right", () => {
+    const upToDate = tour({ start_date: "2026-06-16", isPast: false });
+    const [result] = withCurrentIsPast([upToDate], "2026-06-15");
+    expect(result).toBe(upToDate);
   });
 });

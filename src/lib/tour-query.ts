@@ -183,3 +183,17 @@ export function queryTours(tours: Tour[], query: TourQuery): TourQueryResult {
     tours: page.map(toResult),
   };
 }
+
+/**
+ * Recalculate `isPast` against today's date in Zurich. The flag stored with each
+ * tour was set when it was scraped (up to a day earlier, or longer for a page left
+ * open), so a tour starting today could still show as upcoming. Same rule as the
+ * scraper: a tour counts as past from its start date. Tours whose flag is already
+ * right are returned as the same objects, so memoization keyed on them keeps working.
+ */
+export function withCurrentIsPast(tours: Tour[], today: string = todayInZurich()): Tour[] {
+  return tours.map((tour) => {
+    const isPast = tour.start_date <= today;
+    return tour.isPast === isPast ? tour : { ...tour, isPast };
+  });
+}
