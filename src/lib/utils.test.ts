@@ -237,6 +237,21 @@ describe("generateIcs", () => {
     expect(generateIcs({ ...baseTour, detail_url: null })).not.toContain("URL:");
   });
 
+  it("includes a DTSTAMP in UTC in every event (required by RFC 5545)", () => {
+    const now = new Date("2026-03-05T14:07:09.123Z");
+    const ics = generateIcs(baseTour, undefined, "2026-01-10", now);
+    const stamps = ics.split("\r\n").filter((l) => l.startsWith("DTSTAMP:"));
+    expect(stamps).toEqual(["DTSTAMP:20260305T140709Z", "DTSTAMP:20260305T140709Z"]);
+    expect((ics.match(/BEGIN:VEVENT/g) ?? []).length).toBe(2);
+  });
+
+  it("turns CR and CRLF line breaks into escaped newlines instead of raw CRs", () => {
+    const ics = generateIcs(baseTour, "Zeile 1\r\nZeile 2\rZeile 3");
+    expect(ics.replace(/\r\n /g, "")).toContain("DESCRIPTION:Zeile 1\\nZeile 2\\nZeile 3");
+    // Every CR in the file must be part of a CRLF line ending.
+    expect(ics.replace(/\r\n/g, "")).not.toContain("\r");
+  });
+
   it("escapes special characters in title", () => {
     const ics = generateIcs({ ...baseTour, title: "Tour, with; special\\chars" });
     expect(ics).toContain("SUMMARY:Tour\\, with\\; special\\\\chars");

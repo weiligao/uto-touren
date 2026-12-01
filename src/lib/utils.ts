@@ -124,8 +124,13 @@ function tourSlug(title: string, maxLen: number): string {
   return title.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, maxLen);
 }
 
+/**
+ * Escape a TEXT value per RFC 5545 §3.3.11. Line breaks of any style (CRLF, CR, LF)
+ * become a literal "\n"; a raw CR would otherwise end the content line early.
+ */
 function escapeIcs(s: string): string {
   return s
+    .replace(/\r\n?/g, "\n")
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
@@ -155,6 +160,11 @@ function zurichMidnightUtcIcs(dateStr: string): string {
   const dd = String(midnight.getUTCDate()).padStart(2, "0");
   const dh = String(midnight.getUTCHours()).padStart(2, "0");
   return `${dy}${dm}${dd}T${dh}0000Z`;
+}
+
+/** UTC date-time in ICS form (YYYYMMDDTHHmmssZ), e.g. for DTSTAMP. */
+function icsUtcDateTime(dt: Date): string {
+  return `${dt.toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`;
 }
 
 // Module-level singletons — avoids allocating a new encoder/decoder per line fold.
@@ -254,7 +264,10 @@ export function generateIcs(
   tour: Tour,
   description?: string,
   registrationDate?: string,
+  now: Date = new Date(),
 ): string {
+  // DTSTAMP is required in every VEVENT (RFC 5545 §3.6.1); some clients reject files without it.
+  const dtstamp = `DTSTAMP:${icsUtcDateTime(now)}`;
   // start_date is stored as YYYY-MM-DD — parse as local date to avoid UTC shifting.
   const start = parseDateString(tour.start_date);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + tour.duration_days);
@@ -272,6 +285,7 @@ export function generateIcs(
     "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT",
     `UID:${uid}`,
+    dtstamp,
     `DTSTART;VALUE=DATE:${icsDate(start)}`,
     `DTEND;VALUE=DATE:${icsDate(end)}`,
     `SUMMARY:${escapeIcs(tour.title)}`,
@@ -287,6 +301,7 @@ export function generateIcs(
     lines.push(
       "BEGIN:VEVENT",
       `UID:${regUid}`,
+      dtstamp,
       `DTSTART;VALUE=DATE:${icsDate(regStart)}`,
       `DTEND;VALUE=DATE:${icsDate(regEnd)}`,
       `SUMMARY:Anmeldung: ${escapeIcs(tour.title)}`,
