@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getCachedToursOnly: vi.fn() }));
@@ -53,6 +54,22 @@ describe("checkDetailUrl", () => {
 });
 
 describe("cachedFetchDetail", () => {
+  it("parses a saved (trimmed) SAC detail page", async () => {
+    // Refresh with `node scripts/update-sac-fixtures.mjs`.
+    const html = readFileSync(new URL("./scrape/__fixtures__/tour-detail.html", import.meta.url), "utf8");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(html, { status: 200 })));
+    const detail = await cachedFetchDetail(DETAIL_URL);
+    expect(detail).toMatchObject({
+      travel_route: "ÖV",
+      equipment: "Komplette Skitourenausrüstung mit Schaufel, Sonde und 3-Antennen-LVS-Gerät.",
+      registration_start: "2024-11-18",
+      accommodation: null,
+    });
+    expect(detail.costs).toMatch(/^CHF 60/);
+    expect(detail.route_details).toMatch(/^Mi: Vom Oberalppass/);
+    expect(detail.additional_info).toMatch(/Gruppen/);
+  });
+
   it("rejects on an upstream error so the failure is not cached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("down", { status: 503 })));
     await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow("503");
