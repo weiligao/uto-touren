@@ -18,14 +18,6 @@ export interface Tour {
   isPast: boolean;
 }
 
-export interface ScrapeResult {
-  source: string;
-  year: string;
-  type_filter: string;
-  event_type: string;
-  total_scraped: number;
-  tours: Tour[];
-}
 
 /** Shape of the /api/tour-detail response. */
 export interface TourDetail {

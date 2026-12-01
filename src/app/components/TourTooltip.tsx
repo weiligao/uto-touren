@@ -127,6 +127,8 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
   if (!dialogStyle) { return null; }
 
   return (
+    // A modal dialog handles its own keys (focus trap on Tab), per the WAI-ARIA dialog pattern.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={dialogRef}
       role="dialog"

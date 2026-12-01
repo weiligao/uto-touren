@@ -1,6 +1,11 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
+import { createRequire } from "node:module";
+
+// eslint-plugin-jsx-a11y comes with eslint-config-next (a direct install fails on its
+// ESLint 9 peer range), so resolve it from there to read its strict preset.
+const jsxA11y = createRequire(createRequire(import.meta.url).resolve("eslint-config-next"))("eslint-plugin-jsx-a11y");
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -58,6 +63,22 @@ const eslintConfig = defineConfig([
     rules: {
       "@typescript-eslint/prefer-optional-chain": "error",
       "@typescript-eslint/prefer-nullish-coalescing": "error",
+      // Promise handling: an unawaited promise silently drops errors.
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/no-misused-promises": "error",
+      "@typescript-eslint/await-thenable": "error",
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+    },
+  },
+  {
+    // Accessibility: jsx-a11y's strict preset (eslint-config-next enables only a few of
+    // its rules). The plugin itself is registered by eslint-config-next.
+    files: ["**/*.tsx"],
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // Tab panels and scrollable regions are focusable on purpose (WAI-ARIA tabs
+      // pattern; WCAG 2.1.1 for scrolling by keyboard).
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { tags: [], roles: ["tabpanel", "region"] }],
     },
   },
   // Override default ignores of eslint-config-next.

@@ -24,8 +24,8 @@ import type { Tour, TourStatus } from "@/lib/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
-export const SEARCH_DEFAULT_LIMIT = 25;
-export const SEARCH_MAX_LIMIT = 100;
+const SEARCH_DEFAULT_LIMIT = 25;
+const SEARCH_MAX_LIMIT = 100;
 
 /** Derived from the exhaustive STATUS_LABELS record, so a new TourStatus cannot be missed here. */
 const STATUS_VALUES = Object.keys(STATUS_LABELS) as [TourStatus, ...TourStatus[]];
