@@ -1,14 +1,11 @@
 name: CI
 
+# Runs on every PR, including docs-only ones, so `ci` can be a required status
+# check: a required check that never runs would block the PR forever.
 on:
   pull_request:
     branches:
       - main
-    paths-ignore:
-      - "**.md"
-      - LICENSE
-      - .github/dependabot.yml
-      - .github/workflows/release.yml
 
 permissions:
   contents: read
