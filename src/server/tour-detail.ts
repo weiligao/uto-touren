@@ -42,7 +42,7 @@ function parseRegistrationStart(text: string): string | null {
   const match = text.match(
     /von\s+(?:Mo|Di|Mi|Do|Fr|Sa|So)\s+(\d{1,2})\.\s+([A-Za-zÄäÖöÜüß]+)\.?\s+(\d{4})/,
   );
-  if (!match) { return null; }
+  if (!match?.[1] || !match[2] || !match[3]) { return null; }
   const day = parseInt(match[1], 10);
   const month = REGISTRATION_MONTHS[match[2]];
   const year = parseInt(match[3], 10);

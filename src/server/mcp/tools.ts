@@ -11,7 +11,9 @@ import {
   DIFFICULTY_ORDER,
   DIFFICULTY_SCALES,
   EVENT_TYPES,
+  FIRST_YEAR,
   GROUPS,
+  LAST_YEAR,
   SPECIAL_GROUP_ALLE,
   STATUS_LABELS,
   TOUR_TYPES,
@@ -106,8 +108,8 @@ const KNOWN_YEARS = new Set(YEARS);
 /** Decide which years must be loaded to answer a search. May include years outside YEARS. */
 function yearsToLoad(args: z.infer<typeof searchToursInput>, defaultFrom: string | undefined): string[] {
   if (args.years?.length) { return [...new Set(args.years)].sort(); }
-  const from = (args.date_from ?? defaultFrom ?? YEARS[0]).slice(0, 4);
-  const to = (args.date_to ?? YEARS[YEARS.length - 1]).slice(0, 4);
+  const from = (args.date_from ?? defaultFrom ?? FIRST_YEAR).slice(0, 4);
+  const to = (args.date_to ?? LAST_YEAR).slice(0, 4);
   return YEARS.filter((y) => y >= from && y <= to);
 }
 
@@ -193,7 +195,7 @@ export async function getReferenceData(_args: z.infer<typeof getReferenceDataInp
   if (!limit.ok) { return rateLimitedResult(limit.retryAfterSeconds); }
 
   return jsonResult({
-    years: { first: YEARS[0], last: YEARS[YEARS.length - 1] },
+    years: { first: FIRST_YEAR, last: LAST_YEAR },
     tour_types: TOUR_TYPES,
     event_types: EVENT_TYPES,
     groups: GROUPS,
@@ -204,7 +206,7 @@ export async function getReferenceData(_args: z.infer<typeof getReferenceDataInp
   });
 }
 
-export const SERVER_INSTRUCTIONS = `Tours and courses of SAC-Sektion Uto (Swiss Alpine Club, Zurich section), from ${YEARS[0]} onwards.
+export const SERVER_INSTRUCTIONS = `Tours and courses of SAC-Sektion Uto (Swiss Alpine Club, Zurich section), from ${FIRST_YEAR} onwards.
 Data comes from the public listing on sac-uto.ch, cached and refreshed daily. Titles, details and labels are in German.
 Call get_reference_data first to learn valid tour type codes, groups and difficulty scales.
 search_tours returns upcoming tours by default; page with offset/next_offset.

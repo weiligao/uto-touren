@@ -105,7 +105,7 @@ describe("useTourData", () => {
     const years = ["2020"];
     const { result } = renderHook(() => useTourData(years, []));
     await waitFor(() => expect(result.current.tours).toHaveLength(1));
-    expect(result.current.tours[0].isPast).toBe(true);
+    expect(result.current.tours[0]?.isPast).toBe(true);
   });
 
   it("reports loading while nothing can be shown yet", () => {

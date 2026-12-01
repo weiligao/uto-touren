@@ -30,7 +30,7 @@ function toursForYear(year: number): Tour[] {
       date: "",
       start_date: start,
       duration_days: 1 + (i % 3),
-      tour_type: TOUR_TYPES[i % TOUR_TYPES.length],
+      tour_type: TOUR_TYPES[i % TOUR_TYPES.length] ?? "Ht",
       difficulty: "WS",
       group: ["Alle"],
       title,

@@ -166,11 +166,12 @@ export function CalendarView({
 
   // Calculate min/max month boundaries from visible tours (using timestamps for efficiency)
   const { minDate, maxDate } = useMemo(() => {
-    if (visibleCalendarTours.length === 0) {
+    const first = visibleCalendarTours[0];
+    if (!first) {
       return { minDate: null, maxDate: null };
     }
-    let minTime = visibleCalendarTours[0].startDate.getTime();
-    let maxTime = visibleCalendarTours[0].startDate.getTime();
+    let minTime = first.startDate.getTime();
+    let maxTime = first.startDate.getTime();
     for (const ct of visibleCalendarTours) {
       const startTime = ct.startDate.getTime();
       if (startTime < minTime) {
@@ -211,11 +212,8 @@ export function CalendarView({
 
   // Detect initial month to show first upcoming tour
   const initialDate = useMemo(() => {
-    if (visibleCalendarTours.length === 0) {
-      return new Date(yearNum, 0, 1);
-    }
     const firstTour = visibleCalendarTours[0];
-    return firstTour.startDate;
+    return firstTour ? firstTour.startDate : new Date(yearNum, 0, 1);
   }, [visibleCalendarTours, yearNum]);
 
   const handleEventClick = useCallback((info: EventClickInfo) => {

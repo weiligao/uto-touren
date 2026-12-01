@@ -214,8 +214,7 @@ export async function GET(request: Request) {
   const results: Array<{ year: string; count: number; error?: string }> = [];
   const skippedTasks: Array<{ year: string }> = [];
 
-  for (let i = 0; i < plannedTasks.length; i++) {
-    const task = plannedTasks[i];
+  for (const [i, task] of plannedTasks.entries()) {
     if (Date.now() - startedAt >= TIME_BUDGET_MS) {
       // Out of time: defer remaining tasks to the next cron run.
       skippedTasks.push(...plannedTasks.slice(i));

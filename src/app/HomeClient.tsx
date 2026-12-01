@@ -43,7 +43,8 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
 
   // Derive year for CalendarView: use the single selected year, minimum year from allTours if no selection, or current year as fallback.
   const calendarYear = useMemo(() => {
-    if (selectedYears.size === 1) { return [...selectedYears][0]; }
+    const [onlyYear] = selectedYears;
+    if (selectedYears.size === 1 && onlyYear) { return onlyYear; }
     if (selectedYears.size === 0 && allTours.length > 0) {
       const parsedYears = allTours
         .map((t) => parseInt(t.start_date.slice(0, 4), 10))
