@@ -7,10 +7,35 @@ const MCP_URL = `${BASE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
   title: "MCP-Schnittstelle",
-  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 };
 
 const inlineCodeClass = "bg-gray-100 rounded px-1 py-0.5 text-xs";
+const linkClass = "text-blue-600 underline underline-offset-2 hover:text-blue-800";
+
+/**
+ * Official help pages on adding a custom MCP server ("connector"), in German where
+ * the provider offers one. Checked 2026-12-01; menu names and plan rules change often,
+ * which is why the page links here instead of describing them.
+ */
+const ASSISTANT_HELP: { name: string; href: string }[] = [
+  {
+    name: "Claude",
+    href: "https://support.claude.com/de/articles/11175166-erste-schritte-mit-benutzerdefinierten-connectoren-mit-remote-mcp",
+  },
+  {
+    name: "ChatGPT",
+    href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
+  },
+  {
+    name: "Gemini",
+    href: "https://support.google.com/gemini/answer/17209137?hl=de",
+  },
+  {
+    name: "Grok",
+    href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
+  },
+];
 
 /**
  * Preformatted, horizontally scrollable code block. Focusable so keyboard users
@@ -39,7 +64,8 @@ export default function McpPage() {
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-gray-500 mb-8">
-          Touren und Kurse der SAC-Sektion Uto mit Claude oder anderen KI-Assistenten durchsuchen.
+          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok oder anderen KI-Assistenten
+          durchsuchen.
         </p>
 
         <div className="space-y-6 text-sm text-gray-700">
@@ -57,8 +83,8 @@ export default function McpPage() {
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>{" "}
               ist ein offener Standard, über den KI-Assistenten auf externe Daten zugreifen. Über die
-              MCP-Schnittstelle von UtoTouren kann ein Assistent dieselben Tourendaten abfragen, die Sie auf
-              dieser Website sehen, zum Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?»
+              MCP-Schnittstelle von UtoTouren kann ein Assistent dieselben Tourendaten abfragen, die du auf
+              dieser Website siehst, zum Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?»
               oder «Wie oft wurde der Piz Palü seit 2015 angeboten?»
             </p>
             <p className="mt-2">
@@ -73,15 +99,21 @@ export default function McpPage() {
 
           <section>
             <h2 className="text-base font-semibold text-gray-900 mb-2">Einrichtung</h2>
-            <h3 className="font-semibold text-gray-900 mt-3 mb-1">Claude (Web, Desktop und Mobile)</h3>
-            <ol className="list-decimal pl-5 space-y-1">
-              <li>Öffnen Sie in Claude <strong>Einstellungen → Konnektoren</strong>.</li>
-              <li>Wählen Sie <strong>Benutzerdefinierten Konnektor hinzufügen</strong>.</li>
-              <li>Geben Sie einen Namen (z. B. «UtoTouren») und die obige Server-URL ein.</li>
-            </ol>
-
-            <h3 className="font-semibold text-gray-900 mt-4 mb-1">Claude Code</h3>
-            <CodeBlock label="Befehl für Claude Code">{`claude mcp add --transport http uto-touren ${MCP_URL}`}</CodeBlock>
+            <p>
+              Füge die obige Server-URL in deinem KI-Assistenten als benutzerdefinierten Konnektor hinzu. Je nach
+              Assistent heisst das «Konnektor», «Plugin», «App» oder «Connector». Eine Anmeldung ist nicht nötig. Wie
+              das genau geht, erklären die offiziellen Hilfeseiten:
+            </p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              {ASSISTANT_HELP.map(({ name, href }) => (
+                <li key={name}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                    {name}
+                    <span className="sr-only"> (öffnet neuen Tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
 
             <h3 className="font-semibold text-gray-900 mt-4 mb-1">Andere MCP-Clients</h3>
             <p>
@@ -141,7 +173,7 @@ export default function McpPage() {
               </li>
               <li>Suchergebnisse werden seitenweise geliefert (höchstens 100 Touren pro Anfrage).</li>
               <li>
-                Hinweise zum Datenschutz finden Sie in der{" "}
+                Hinweise zum Datenschutz findest du in der{" "}
                 <Link href="/privacy" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">Datenschutzerklärung</Link>.
               </li>
             </ul>
