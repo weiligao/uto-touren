@@ -80,6 +80,8 @@ Cached tour data uses a year-dependent TTL in Redis:
 
 When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
+`GET /api/scrape` responses are also cached on Vercel's CDN: 1 hour for the current and next year (`s-maxage=3600`), 7 days for past years. Errors are never cached.
+
 ### Cron Schedule
 Configured in `vercel.json`. See that file for the exact schedule.
 
