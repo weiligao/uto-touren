@@ -3,9 +3,11 @@
  * Module-level caches (inFlight, scrapeResultCache) are singletons per server instance,
  * so deduplication and memory caching work across both callers.
  */
-import { CACHE_REVALIDATE_SECONDS } from "@/app/api/_shared";
-import { UpstreamError, scrapeTours } from "@/app/api/scrape/_scraper";
-import { redis } from "@/lib/redis";
+
+import "server-only";
+import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
+import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
+import { redis } from "@/server/redis";
 import type { Tour, TourStatus } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
 

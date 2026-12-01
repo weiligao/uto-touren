@@ -11,7 +11,8 @@
     "generate-icons": "node scripts/generate-icons.mjs",
     "generate-og-image": "node scripts/generate-og-image.mjs",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint:architecture": "depcruise src --config .dependency-cruiser.cjs"
   },
   "dependencies": {
     "@fullcalendar/react": "^7.1.5",
@@ -25,6 +26,7 @@
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
     "temporal-polyfill": "^1.0.9",
     "zod": "^4.6.7"
   },
@@ -37,6 +39,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dependency-cruiser": "^18.8.0",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.4.6",
     "jsdom": "^31.0.1",

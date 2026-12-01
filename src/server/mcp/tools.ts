@@ -4,7 +4,9 @@
  * Handlers are plain functions (args, request) => result so they can be unit
  * tested without an MCP transport; registerTools wires them into a server.
  */
-import { getCachedToursOnly } from "@/app/tours";
+
+import "server-only";
+import { getCachedToursOnly } from "@/server/tours";
 import {
   DIFFICULTY_ORDER,
   DIFFICULTY_SCALES,
@@ -15,8 +17,8 @@ import {
   TOUR_TYPES,
   YEARS,
 } from "@/lib/constants";
-import { checkRateLimit } from "@/lib/rate-limit";
-import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/lib/tour-detail";
+import { checkRateLimit } from "@/server/rate-limit";
+import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/server/tour-detail";
 import { InvalidQueryError, queryTours, todayInZurich } from "@/lib/tour-query";
 import type { Tour, TourStatus } from "@/lib/types";
 import type { McpServer } from "@modelcontextprotocol/server";

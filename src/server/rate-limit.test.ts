@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const limit = vi.hoisted(() => vi.fn());
 
-vi.mock("@/lib/redis", () => ({ redis: {} }));
+vi.mock("@/server/redis", () => ({ redis: {} }));
 vi.mock("@upstash/ratelimit", () => {
   class Ratelimit {
     static slidingWindow = vi.fn();

@@ -50,6 +50,8 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Type-check with TypeScript |
+| `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
+| `npm run test:e2e` | Browser tests (Playwright) |
 | `npm test` | Run Vitest tests |
 | `node scripts/generate-icons.mjs` | Regenerate app icons (apple-icon, 512 px) |
 

@@ -1,5 +1,6 @@
 /** Shared constants for API routes that fetch from sac-uto.ch. */
 
+import "server-only";
 /** Timeout (ms) for fetch requests to SAC. Prevents hanging on slow/blocked responses. */
 export const FETCH_TIMEOUT_MS = 10_000;
 

@@ -2,12 +2,14 @@
  * Fetching and parsing of a single tour's detail page on sac-uto.ch.
  * Shared by the /api/tour-detail route and the MCP endpoint.
  */
-import { getCachedToursOnly } from "@/app/tours";
+
+import "server-only";
+import { getCachedToursOnly } from "@/server/tours";
 import { YEARS } from "@/lib/constants";
 import type { TourDetail } from "@/lib/types";
 import * as cheerio from "cheerio";
 import { unstable_cache } from "next/cache";
-import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/app/api/_shared";
+import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
 
 const ALLOWED_HOSTNAME = "sac-uto.ch";
 

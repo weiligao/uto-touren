@@ -6,8 +6,10 @@
  * by hashing all possible IPs. Counters expire after about two minutes (two windows).
  * Without Redis (local dev) or when Redis fails, requests are allowed through.
  */
+
+import "server-only";
 import { RATE_LIMITS } from "@/lib/constants";
-import { redis } from "@/lib/redis";
+import { redis } from "@/server/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { createHmac } from "node:crypto";
 

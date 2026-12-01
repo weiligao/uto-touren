@@ -5,8 +5,8 @@ const mocks = vi.hoisted(() => ({
   checkRateLimit: vi.fn(),
 }));
 
-vi.mock("@/app/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
+vi.mock("@/server/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
+vi.mock("@/server/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
 import { POST } from "./route";

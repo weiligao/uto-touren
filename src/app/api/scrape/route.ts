@@ -1,8 +1,8 @@
-import { resolveTours } from "@/app/tours";
+import { resolveTours } from "@/server/tours";
 import { YEARS } from "@/lib/constants";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { UpstreamError } from "./_scraper";
+import { UpstreamError } from "@/server/scrape/scraper";
 
 export const maxDuration = 60;
 

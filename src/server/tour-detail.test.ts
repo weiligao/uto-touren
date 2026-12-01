@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ getCachedToursOnly: vi.fn() }));
 
-vi.mock("@/app/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
+vi.mock("@/server/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
 import { cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "./tour-detail";

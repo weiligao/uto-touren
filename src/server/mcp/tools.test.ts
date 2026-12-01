@@ -1,4 +1,4 @@
-import type * as TourDetailModule from "@/lib/tour-detail";
+import type * as TourDetailModule from "@/server/tour-detail";
 import type { Tour } from "@/lib/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,9 +8,9 @@ const mocks = vi.hoisted(() => ({
   cachedFetchDetail: vi.fn(),
 }));
 
-vi.mock("@/app/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
-vi.mock("@/lib/tour-detail", async (importOriginal) => ({
+vi.mock("@/server/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
+vi.mock("@/server/rate-limit", () => ({ checkRateLimit: mocks.checkRateLimit }));
+vi.mock("@/server/tour-detail", async (importOriginal) => ({
   ...(await importOriginal<typeof TourDetailModule>()),
   cachedFetchDetail: mocks.cachedFetchDetail,
 }));

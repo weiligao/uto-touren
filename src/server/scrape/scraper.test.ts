@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { UpstreamError, allowedShortfall, scrapeTours } from "./_scraper";
+import { UpstreamError, allowedShortfall, scrapeTours } from "./scraper";
 
 /** One SAC result row with the cell layout the parser expects (11 cells). */
 function row(n: number): string {

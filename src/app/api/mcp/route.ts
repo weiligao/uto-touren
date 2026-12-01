@@ -1,4 +1,4 @@
-import { SERVER_INSTRUCTIONS, registerTools } from "@/lib/mcp/tools";
+import { SERVER_INSTRUCTIONS, registerTools } from "@/server/mcp/tools";
 import { createMcpHandler } from "mcp-handler";
 import packageJson from "../../../../package.json";
 

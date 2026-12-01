@@ -12,6 +12,9 @@ pre-commit:
     - name: typecheck
       glob: "*.{ts,tsx}"
       run: npm run typecheck --silent
+    - name: architecture
+      glob: "*.{ts,tsx}"
+      run: npm run lint:architecture --silent
 
 pre-push:
   jobs:
