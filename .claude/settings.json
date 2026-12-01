@@ -15,7 +15,13 @@
       "Bash(git diff *)",
       "Bash(git log)",
       "Bash(git log *)",
-      "Bash(git show *)"
+      "Bash(git show *)",
+      "Bash(npm run typecheck *)",
+      "Bash(npm run lint:architecture)",
+      "Bash(npm run lint:unused)",
+      "Bash(npm run test:e2e)",
+      "Bash(npm run test:e2e *)",
+      "Bash(npx playwright test *)"
     ],
     "deny": [
       "Read(./.env)",
@@ -41,6 +47,18 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/eslint-fix.mjs\"",
             "timeout": 60,
             "statusMessage": "Linting edited file"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-on-stop.mjs\"",
+            "timeout": 180,
+            "statusMessage": "Type-checking and testing changed files"
           }
         ]
       }
