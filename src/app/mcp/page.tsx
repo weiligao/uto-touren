@@ -73,14 +73,38 @@ export default function McpPage() {
 
           <section>
             <h2 className="text-base font-semibold text-gray-900 mb-2">Einrichtung</h2>
-            <h3 className="font-semibold text-gray-900 mt-3 mb-1">Claude (Web, Desktop und Mobile)</h3>
+            <h3 className="font-semibold text-gray-900 mt-3 mb-1">Claude (Web und Desktop)</h3>
             <ol className="list-decimal pl-5 space-y-1">
-              <li>Öffnen Sie in Claude <strong>Einstellungen → Konnektoren</strong>.</li>
-              <li>Wählen Sie <strong>Benutzerdefinierten Konnektor hinzufügen</strong>.</li>
-              <li>Geben Sie einen Namen (z. B. «UtoTouren») und die obige Server-URL ein.</li>
+              <li>
+                In Claude Desktop: <strong>Einstellungen → Plugins → Plugins durchsuchen</strong>. Im Browser:{" "}
+                <a
+                  href="https://claude.ai/customize/connectors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                >
+                  claude.ai/customize/connectors
+                  <span className="sr-only"> (öffnet neuen Tab)</span>
+                </a>{" "}
+                öffnen.
+              </li>
+              <li>Wählen Sie <strong>Hinzufügen → Benutzerdefinierten Konnektor hinzufügen</strong>.</li>
+              <li>
+                Geben Sie einen Namen (z. B. «UtoTouren») und die obige Server-URL ein. Eine Anmeldung ist nicht
+                nötig.
+              </li>
             </ol>
+            <p className="mt-2">
+              Bei Team- und Enterprise-Plänen können nur Owner Konnektoren für die Organisation hinzufügen; danach
+              verbinden sich die Mitglieder einzeln. Mit einem kostenlosen Konto ist ein benutzerdefinierter Konnektor
+              möglich.
+            </p>
 
             <h3 className="font-semibold text-gray-900 mt-4 mb-1">Claude Code</h3>
+            <p className="mb-2">
+              Wenn Sie UtoTouren wie oben hinzugefügt haben und in Claude Code mit demselben Konto angemeldet sind, steht
+              es dort automatisch zur Verfügung. Andernfalls:
+            </p>
             <CodeBlock label="Befehl für Claude Code">{`claude mcp add --transport http uto-touren ${MCP_URL}`}</CodeBlock>
 
             <h3 className="font-semibold text-gray-900 mt-4 mb-1">Andere MCP-Clients</h3>
