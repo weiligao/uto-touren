@@ -7,7 +7,7 @@ const MCP_URL = `${BASE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
   title: "MCP-Schnittstelle",
-  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 };
 
 const inlineCodeClass = "bg-gray-100 rounded px-1 py-0.5 text-xs";
@@ -27,11 +27,6 @@ const ASSISTANT_HELP: { name: string; href: string; note?: string }[] = [
     name: "ChatGPT",
     href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
     note: "nur mit bestimmten Abos",
-  },
-  {
-    name: "Gemini",
-    href: "https://support.google.com/gemini/answer/17209137?hl=de",
-    note: "auf Englisch; laut Google derzeit nur in den USA verfügbar",
   },
   {
     name: "Grok",
@@ -67,7 +62,7 @@ export default function McpPage() {
 
         <h1 className="text-2xl font-bold text-gray-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-gray-500 mb-8">
-          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok oder anderen KI-Assistenten
+          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Grok oder anderen KI-Assistenten
           durchsuchen.
         </p>
 
@@ -118,13 +113,6 @@ export default function McpPage() {
                 </li>
               ))}
             </ul>
-
-            <h3 className="font-semibold text-gray-900 mt-4 mb-1">Claude Code</h3>
-            <p className="mb-2">
-              Wenn du UtoTouren in Claude hinzugefügt hast und in Claude Code mit demselben Konto angemeldet bist, steht
-              es dort automatisch zur Verfügung. Andernfalls:
-            </p>
-            <CodeBlock label="Befehl für Claude Code">{`claude mcp add --transport http uto-touren ${MCP_URL}`}</CodeBlock>
 
             <h3 className="font-semibold text-gray-900 mt-4 mb-1">Andere MCP-Clients</h3>
             <p>
