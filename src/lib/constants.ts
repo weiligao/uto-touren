@@ -9,6 +9,7 @@ export const TOUR_TYPES = [
   { value: "Aa", label: "Andere Anlässe" },
   { value: "Ek", label: "Eisklettern" },
   { value: "Ht", label: "Hochtour" },
+  { value: "It", label: "Integrative Tour" },
   { value: "JX", label: "Jugend-Andere Anlässe" },
   { value: "JB", label: "Jugend-Bouldern" },
   { value: "JE", label: "Jugend-Eisklettern" },
