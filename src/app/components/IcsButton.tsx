@@ -103,7 +103,7 @@ export function CalendarExportButtons({
     try {
       // Awaits the same in-flight fetch that started when the dropdown opened.
       const d = await loadDetail();
-      downloadIcs(tour as Tour & { start_date: string }, buildDescription(d), d?.registration_start ?? undefined);
+      downloadIcs(tour, buildDescription(d), d?.registration_start ?? undefined);
       onAfterDownload?.();
     } finally {
       // Always re-enable the button, even if creating the file fails.
@@ -111,13 +111,10 @@ export function CalendarExportButtons({
     }
   }, [loadDetail, tour, onAfterDownload]);
 
-  if (!tour.start_date) { return null; }
-
-  const sizedTour = tour as Tour & { start_date: string };
   const description = buildDescription(detail);
-  const googleTourUrl = buildGoogleCalendarUrl(sizedTour, description);
+  const googleTourUrl = buildGoogleCalendarUrl(tour, description);
   const googleRegUrl = detail?.registration_start
-    ? buildGoogleCalendarRegistrationUrl(sizedTour, detail.registration_start, description)
+    ? buildGoogleCalendarRegistrationUrl(tour, detail.registration_start, description)
     : null;
 
   const sizeClass = compact ? "gap-1 px-2 py-1" : "gap-1.5 px-2 py-1.5";

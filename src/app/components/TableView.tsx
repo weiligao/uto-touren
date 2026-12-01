@@ -77,8 +77,8 @@ function StatusDot({ status }: { status: TourStatus }) {
   return (
     <span
       role="img"
-      aria-label={STATUS_ARIA_LABELS[status] ?? STATUS_ARIA_LABELS.unknown}
-      className={`inline-block h-3 w-3 rounded-full ${STATUS_COLORS[status] ?? STATUS_COLORS.unknown}`}
+      aria-label={STATUS_ARIA_LABELS[status]}
+      className={`inline-block h-3 w-3 rounded-full ${STATUS_COLORS[status]}`}
     />
   );
 }
@@ -117,8 +117,8 @@ const TourRow = memo(function TourRow({
         </td>
         <td className="px-4 py-3 text-gray-900">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status] ?? STATUS_COLORS.unknown}`} />
-            <span className="sr-only sm:hidden">{STATUS_LABELS[tour.status] ?? STATUS_LABELS.unknown}</span>
+            <span aria-hidden="true" className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+            <span className="sr-only sm:hidden">{STATUS_LABELS[tour.status]}</span>
             <TourTitle title={tour.title} url={tour.detail_url} />
           </span>
         </td>
@@ -155,8 +155,8 @@ const TourRow = memo(function TourRow({
             <div>
               <dt className="font-medium text-gray-500">Status</dt>
               <dd className="flex items-center gap-1.5 text-gray-800">
-                <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status] ?? STATUS_COLORS.unknown}`} />
-                {STATUS_LABELS[tour.status] ?? STATUS_LABELS.unknown}
+                <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+                {STATUS_LABELS[tour.status]}
               </dd>
             </div>
             <div>

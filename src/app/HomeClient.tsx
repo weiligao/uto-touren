@@ -69,7 +69,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
       ArrowLeft: otherTab,
       ArrowRight: otherTab,
     };
-    const target = targets[e.key] as ViewMode | undefined;
+    const target = targets[e.key];
     if (!target) { return; }
     e.preventDefault();
     setViewMode(target);

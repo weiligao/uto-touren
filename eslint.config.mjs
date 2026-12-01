@@ -68,6 +68,12 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-misused-promises": "error",
       "@typescript-eslint/await-thenable": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error",
+      // Dead checks and casts: fallbacks for values the types say can't be missing
+      // (e.g. `?? STATUS_COLORS.unknown` on an exhaustive record), optional chains on
+      // non-null values, and casts that change nothing. They hide which cases are real.
+      // `while (true)` loops are allowed.
+      "@typescript-eslint/no-unnecessary-condition": ["error", { allowConstantLoopConditions: true }],
+      "@typescript-eslint/no-unnecessary-type-assertion": "error",
     },
   },
   {

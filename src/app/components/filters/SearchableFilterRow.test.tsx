@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { SearchableFilterRow } from "./SearchableFilterRow";
 
 function renderRow(items: string[], onItemsChange: (v: Set<string>) => void) {
@@ -20,6 +20,11 @@ function renderRow(items: string[], onItemsChange: (v: Set<string>) => void) {
 
 // Vitest globals are off, so Testing Library does not clean up the DOM by itself.
 afterEach(cleanup);
+
+// jsdom doesn't implement scrollIntoView, which keeps the highlighted option visible.
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+});
 
 // user-event sends keys to whichever element really has focus, like a browser does;
 // fireEvent would send them to the input even after focus had moved elsewhere.

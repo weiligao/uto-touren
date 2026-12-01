@@ -30,7 +30,7 @@ function formatLocalDate(date: Date): string {
 }
 
 interface CalendarTour {
-  tour: Tour & { start_date: string };
+  tour: Tour;
   startDate: Date;
   days: number;
 }
@@ -68,8 +68,7 @@ export function CalendarView({
       if (!e.changedTouches[0]) {
         return;
       }
-      // Defensive check: touchStartRef may not be initialized if touchStart didn't fire
-      const { x: startX = 0, y: startY = 0 } = touchStartRef.current || {};
+      const { x: startX, y: startY } = touchStartRef.current;
       const endX = e.changedTouches[0].clientX;
       const endY = e.changedTouches[0].clientY;
 
@@ -82,10 +81,10 @@ export function CalendarView({
         e.preventDefault();
         if (deltaX > 0) {
           // Swiped right: go to previous month
-          calendarRef.current?.getApi()?.prev();
+          calendarRef.current?.getApi().prev();
         } else {
           // Swiped left: go to next month
-          calendarRef.current?.getApi()?.next();
+          calendarRef.current?.getApi().next();
         }
       }
     };
@@ -93,9 +92,9 @@ export function CalendarView({
     const handleKeyDown = (e: KeyboardEvent) => {
       // Allow keyboard navigation (arrow keys) for better a11y
       if (e.key === "ArrowLeft") {
-        calendarRef.current?.getApi()?.prev();
+        calendarRef.current?.getApi().prev();
       } else if (e.key === "ArrowRight") {
-        calendarRef.current?.getApi()?.next();
+        calendarRef.current?.getApi().next();
       }
     };
 
@@ -112,13 +111,11 @@ export function CalendarView({
 
   const calendarTours = useMemo<CalendarTour[]>(
     () =>
-      tours
-        .filter((tour): tour is Tour & { start_date: string } => tour.start_date !== null)
-        .map((tour) => ({
-          tour,
-          startDate: parseDateString(tour.start_date),
-          days: Math.max(1, tour.duration_days),
-        })),
+      tours.map((tour) => ({
+        tour,
+        startDate: parseDateString(tour.start_date),
+        days: Math.max(1, tour.duration_days),
+      })),
     [tours],
   );
 
@@ -224,18 +221,18 @@ export function CalendarView({
   // Memoize eventContent to avoid recreating on every render
   const renderEventContent = useCallback(
     ({ event }: EventDisplayInfo) => {
-      const tour = event.extendedProps?.tour as Tour | undefined;
+      const tour = event.extendedProps.tour as Tour | undefined;
       if (!tour) {
         return null;
       }
 
-      const dotColor = STATUS_COLORS[tour.status] ?? STATUS_COLORS.unknown;
+      const dotColor = STATUS_COLORS[tour.status];
 
       return (
         <button
           type="button"
           className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-[10px] leading-tight text-gray-700 bg-blue-50 hover:bg-blue-100 cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-          onClick={(e) => { e.stopPropagation(); eventAnchorRef.current = e.currentTarget as HTMLElement; setSelectedEventId(event.id); }}
+          onClick={(e) => { e.stopPropagation(); eventAnchorRef.current = e.currentTarget; setSelectedEventId(event.id); }}
           aria-label={`Tour öffnen: ${tour.title}`}
         >
           <span aria-hidden="true" className={`shrink-0 inline-block h-2 w-2 rounded-full ${dotColor}`} />
@@ -256,7 +253,7 @@ export function CalendarView({
     if (!selectedEventId) { return null; }
     const event = eventMap.get(selectedEventId);
     if (!event) { return null; }
-    return event.extendedProps.tour as Tour;
+    return event.extendedProps.tour;
   }, [selectedEventId, eventMap]);
 
   return (
