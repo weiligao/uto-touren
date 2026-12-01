@@ -4,10 +4,11 @@ const mocks = vi.hoisted(() => ({
   scrapeTours: vi.fn(),
   replaceCachedTours: vi.fn(),
   redisGet: vi.fn(),
+  redisTtl: vi.fn(),
 }));
 
 vi.mock("@/server/redis", () => ({
-  redis: { get: mocks.redisGet, set: vi.fn(), mget: vi.fn() },
+  redis: { get: mocks.redisGet, ttl: mocks.redisTtl, set: vi.fn(), mget: vi.fn() },
 }));
 vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
@@ -32,6 +33,8 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   // Backfill already complete: the job refreshes the current and next year.
   mocks.redisGet.mockReset().mockResolvedValue(true);
+  // The previous year is already stored permanently (no expiry).
+  mocks.redisTtl.mockReset().mockResolvedValue(-1);
   mocks.scrapeTours.mockReset().mockResolvedValue([]);
   mocks.replaceCachedTours.mockReset().mockResolvedValue({ written: true });
 });
@@ -79,5 +82,44 @@ describe("GET /api/cron/warm-cache status codes", () => {
     mocks.replaceCachedTours.mockResolvedValueOnce({ written: false, reason: "scraped 0 tours, cached 100" });
     const res = await GET(request(`Bearer ${SECRET}`));
     expect(res.status).toBe(500);
+  });
+});
+
+describe("GET /api/cron/warm-cache previous year after New Year", () => {
+  const scrapedYears = () => mocks.scrapeTours.mock.calls.map(([task]) => (task as { year: string }).year);
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-03T23:05:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("scrapes the previous year while its cached tours still expire", async () => {
+    mocks.redisTtl.mockResolvedValue(345_600);
+    const res = await GET(request(`Bearer ${SECRET}`));
+    expect(res.status).toBe(200);
+    expect(mocks.redisTtl).toHaveBeenCalledWith("2026");
+    expect(scrapedYears()).toEqual(["2027", "2028", "2026"]);
+  });
+
+  it("scrapes the previous year when it has already expired", async () => {
+    mocks.redisTtl.mockResolvedValue(-2);
+    await GET(request(`Bearer ${SECRET}`));
+    expect(scrapedYears()).toEqual(["2027", "2028", "2026"]);
+  });
+
+  it("skips the previous year once it is stored without expiry", async () => {
+    mocks.redisTtl.mockResolvedValue(-1);
+    await GET(request(`Bearer ${SECRET}`));
+    expect(scrapedYears()).toEqual(["2027", "2028"]);
+  });
+
+  it("skips the previous year when Redis can't tell", async () => {
+    mocks.redisTtl.mockRejectedValue(new Error("Redis down"));
+    await GET(request(`Bearer ${SECRET}`));
+    expect(scrapedYears()).toEqual(["2027", "2028"]);
   });
 });

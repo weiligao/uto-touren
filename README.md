@@ -78,7 +78,7 @@ Cached tour data uses a year-dependent TTL in Redis:
 - **Current and next year**: 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
 - **Historical years**: no TTL (cached permanently). Past tour data is immutable, so it never expires and is not lost if a scrape later returns incomplete results.
 
-When the calendar year rolls over, the previous current-year entry is rewritten with no TTL on its next scrape, automatically transitioning it to permanent storage.
+When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
 ### Cron Schedule
 Configured in `vercel.json`. See that file for the exact schedule.
