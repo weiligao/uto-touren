@@ -46,6 +46,7 @@ Past years are cached in Redis permanently; current and next year expire after 7
 - Functional React components with named exports (Next's `page`/`layout`/route files are the exceptions); `"use client"` only where hooks or browser APIs are needed.
 - Tailwind for styling. Accessibility target is WCAG 2.2 AA: keyboard support, visible focus, ARIA only where native semantics aren't enough, layouts that work at phone width.
 - Unit tests live next to the code as `*.test.ts` (Vitest). Keep them deterministic: fake timers for dates and delays, mocks for Redis and `fetch`. When fixing a bug, add a test that fails without the fix.
+- Parser tests run against saved, anonymised SAC pages in `src/server/scrape/__fixtures__/`. If SAC changes its markup, refresh them by hand with `node scripts/update-sac-fixtures.mjs` (2 requests to sac-uto.ch; never run it from tests or CI), check the diff for personal data, and fix the parser.
 - Browser tests live in `e2e/` (Playwright, desktop and phone). The app server runs without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures in `e2e/fixtures.ts`. Every page also gets an axe WCAG 2.2 AA scan and a no-horizontal-scroll check, so new pages belong in `e2e/accessibility.spec.ts`.
 
 ## Git and releases
