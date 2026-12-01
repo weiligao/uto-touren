@@ -16,7 +16,7 @@ Before saying a change is done, run lint, typecheck and tests; also run the buil
 
 ## Architecture
 
-- `src/app/page.tsx`: home page (server, `force-dynamic`). Renders the current year's tours from the cache, then `HomeClient.tsx` (client) loads the other years from `/api/scrape`, owns filter state and syncs it to the URL (`src/lib/url-list.ts`).
+- `src/app/page.tsx`: home page (server, `force-dynamic`). Renders the upcoming tours of the current and next year from the cache. `HomeClient.tsx` (client) owns filter state, syncs it to the URL (`src/lib/url-list.ts`), and loads only the years the view needs from `/api/scrape` (`src/lib/tour-years.ts` decides which, `src/app/useTourData.ts` loads them; a failed year doesn't hide the others).
 - `src/app/tours.ts`: the tour cache. Memory → Redis → scrape from SAC. `resolveTours` may scrape; `getCachedToursOnly` never does; `replaceCachedTours` is the guarded write used by the cron job.
 - `src/app/api/scrape/`: `_scraper.ts` fetches result pages, `_parser.ts` parses them with cheerio, `route.ts` serves `GET /api/scrape?year=YYYY`.
 - `src/app/api/cron/warm-cache/`: nightly job (schedule in `vercel.json`, auth via `CRON_SECRET`). Backfills 2013 → next year once, then refreshes the current and next year.

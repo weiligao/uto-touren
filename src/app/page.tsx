@@ -1,5 +1,6 @@
 import HomeClient from "@/app/HomeClient";
 import { resolveTours } from "@/app/tours";
+import { yearsToLoad } from "@/lib/tour-years";
 import type { Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
@@ -12,17 +13,24 @@ export const maxDuration = 60;
 // would try to load (and, failing that, scrape) the current year from sac-uto.ch.
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  const currentYear = String(new Date().getFullYear());
-
-  let initialTours: Tour[] = [];
+/** Tours of one year, or [] if it can't be loaded (the client retries on mount). */
+async function toursOrEmpty(year: string): Promise<Tour[]> {
   try {
-    initialTours = await resolveTours(currentYear);
+    return await resolveTours(year);
   } catch (err) {
     // Let Next handle its own control-flow errors (e.g. dynamic rendering bailouts).
     unstable_rethrow(err);
-    // Cache miss and scrape failed — client will fetch on mount.
+    return [];
   }
+}
+
+export default async function Home() {
+  // The default view shows upcoming tours, which are all in the current or next year.
+  // Send only those, so the first render shows the full default view (in December
+  // mostly next year's tours) without sending past tours the view hides anyway.
+  const years = yearsToLoad({ showPastTours: false, selectedYears: new Set() });
+  const perYear = await Promise.all(years.map(toursOrEmpty));
+  const initialTours = perYear.flat().filter((tour) => !tour.isPast);
 
   return (
     <div className="bg-gray-50 flex-1">

@@ -2,7 +2,9 @@
 
 import { TableView } from "@/app/components/TableView";
 import type { SelectedFilters } from "@/app/components/useFilterState";
+import { useTourData } from "@/app/useTourData";
 import { YEARS } from "@/lib/constants";
+import { yearsToLoad } from "@/lib/tour-years";
 import { decodeList, encodeList } from "@/lib/url-list";
 import type { Tour, TourStatus } from "@/lib/types";
 import dynamic from "next/dynamic";
@@ -93,49 +95,21 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
     selectedLeaders, selectedTitles, showPastTours,
   ]);
 
-  // Seed with server-prefetched current-year tours so the table renders immediately
-  // after hydration without waiting for the client fetch to complete.
-  const [allTours, setAllTours] = useState<Tour[]>(initialTours);
-  // Only show the loading spinner if we have no data yet.
-  const [loading, setLoading] = useState(initialTours.length === 0);
-  const [error, setError] = useState<string | null>(null);
+  // Load only the years the current view needs (see yearsToLoad); the server-rendered
+  // upcoming tours are shown until their years have loaded.
+  const neededYears = useMemo(
+    () => yearsToLoad({ showPastTours, selectedYears }),
+    [showPastTours, selectedYears],
+  );
+  const { tours: allTours, loading, loadingMore, failedYears, retry } = useTourData(neededYears, initialTours);
+  const nothingLoaded = !loading && allTours.length === 0 && failedYears.length > 0;
+
   const [showScrollTop, setShowScrollTop] = useState(false);
   const tableTabRef = useRef<HTMLButtonElement>(null);
   const calendarTabRef = useRef<HTMLButtonElement>(null);
   const tableTabId = useId();
   const calendarTabId = useId();
   const viewPanelId = useId();
-
-  // Fetch all years on mount. The current year hits Redis/memory cache immediately
-  // (pre-warmed by the server render), so the round-trip is negligible.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      setError(null);
-      try {
-        const responses = await Promise.all(YEARS.map((y) => fetch(`/api/scrape?year=${y}`)));
-        const bodies = await Promise.all(
-          responses.map(async (r) => {
-            if (!r.ok) {
-              const body = await r.json().catch(() => ({})) as Record<string, unknown>;
-              throw new Error((body.error as string | undefined) ?? `Anfrage fehlgeschlagen: ${r.status}`);
-            }
-            return r.json() as Promise<{ tours: Tour[] }>;
-          }),
-        );
-        if (!cancelled) {
-          setAllTours(bodies.flatMap((b) => b.tours));
-          setLoading(false);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Unbekannter Fehler");
-          setLoading(false);
-        }
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   // Derive year for CalendarView: use the single selected year, minimum year from allTours if no selection, or current year as fallback.
   const calendarYear = useMemo(() => {
@@ -179,14 +153,31 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
   return (
     <>
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6">
-        {error && (
-          <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <p className="text-red-800 text-sm font-medium">Fehler: {error}</p>
+        {failedYears.length > 0 && (
+          <div
+            role={nothingLoaded ? "alert" : "status"}
+            className={`rounded-lg border p-4 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
+              nothingLoaded ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"
+            }`}
+          >
+            <p className={`text-sm font-medium ${nothingLoaded ? "text-red-800" : "text-amber-900"}`}>
+              {nothingLoaded
+                ? "Die Touren konnten nicht geladen werden."
+                : `Touren für ${failedYears.join(", ")} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`}
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className="self-start sm:self-auto shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+            >
+              Erneut versuchen
+            </button>
           </div>
         )}
 
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {loading ? "Touren werden geladen…" : ""}
+          {loadingMore ? "Weitere Touren werden geladen…" : ""}
         </div>
 
         {loading && (
@@ -199,7 +190,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
           </div>
         )}
 
-        {!loading && !error && (
+        {!loading && !nothingLoaded && (
           <div>
             <div
               role="tablist"
