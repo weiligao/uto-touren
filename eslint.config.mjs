@@ -67,6 +67,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // CommonJS config for dependency-cruiser. eslint-config-next only registers its
+    // React plugin for js/jsx/ts/tsx/mjs files, so the React rules above crash on .cjs.
+    ".dependency-cruiser.cjs",
   ]),
 ]);
 
