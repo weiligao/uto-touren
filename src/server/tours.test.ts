@@ -207,6 +207,23 @@ describe("on-demand scrape lock", () => {
     await expect(resolveTours("2019")).resolves.toEqual([TOUR]);
   });
 
+  it("writes the scraped year to Redis before returning it", async () => {
+    mocks.redisGet.mockResolvedValue(null);
+    mocks.scrapeTours.mockResolvedValue([TOUR]);
+    let releaseWrite!: () => void;
+    mocks.redisSet.mockImplementation((key: string) =>
+      key === "2016" ? new Promise((resolve) => { releaseWrite = () => resolve("OK"); }) : Promise.resolve("OK"));
+
+    let settled = false;
+    const result = resolveTours("2016").then((tours) => { settled = true; return tours; });
+    await vi.waitFor(() => expect(mocks.redisSet).toHaveBeenCalledWith("2016", [TOUR], {}));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(settled).toBe(false);
+
+    releaseWrite();
+    await expect(result).resolves.toEqual([TOUR]);
+  });
+
   it("is not needed when the year is cached", async () => {
     mocks.redisGet.mockResolvedValue([TOUR]);
     await resolveTours("2012");

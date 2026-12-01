@@ -210,9 +210,15 @@ export async function replaceCachedTours(year: string, tours: Tour[]): Promise<R
   return { written: true };
 }
 
-function persistToCache(year: string, tours: Tour[]): void {
+/**
+ * Store freshly scraped tours in memory and Redis. The Redis write is awaited: on
+ * serverless hosts work left running after the response may be frozen and lost, and
+ * then other instances would find no cache and be blocked by the scrape lock.
+ * Write errors are logged, not thrown (see writeToursToRedis).
+ */
+async function persistToCache(year: string, tours: Tour[]): Promise<void> {
   scrapeResultCache.set(year, { tours, ts: Date.now() });
-  void writeToursToRedis(year, tours);
+  await writeToursToRedis(year, tours);
 }
 
 /**
@@ -305,7 +311,7 @@ export async function resolveTours(year: string): Promise<Tour[]> {
     }
 
     const tours = await scrapeTours({ year });
-    persistToCache(year, tours);
+    await persistToCache(year, tours);
     resolveFlight(tours);
     return tours;
   } catch (err) {
