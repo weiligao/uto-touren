@@ -175,3 +175,10 @@ describe("withCurrentIsPast", () => {
     expect(result).toBe(upToDate);
   });
 });
+
+describe("tour types", () => {
+  it("knows SAC's Integrative Tour type (It)", () => {
+    const [result] = queryTours([tour({ tour_type: "It" })], { ...base, tourTypes: ["It"] }).tours;
+    expect(result.tour_type_label).toBe("Integrative Tour");
+  });
+});
