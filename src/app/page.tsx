@@ -1,23 +1,23 @@
 import HomeClient from "@/app/HomeClient";
-import { resolveTours } from "@/server/tours";
+import { getCachedToursOnly } from "@/server/tours";
 import { withCurrentIsPast } from "@/lib/tour-query";
 import { yearsToLoad } from "@/lib/tour-years";
 import type { Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
-// Allow up to 60s for the server-side cache/scrape call on cold starts.
-export const maxDuration = 60;
-
-// Render on every request. Without this, Next prerenders the page at build time:
-// the tours in the initial HTML would be frozen until the next deploy, and every build
-// would try to load (and, failing that, scrape) the current year from sac-uto.ch.
+// Render on every request. Without this, Next prerenders the page at build time and
+// the tours in the initial HTML would be frozen until the next deploy.
 export const dynamic = "force-dynamic";
 
-/** Tours of one year, or [] if it can't be loaded (the client retries on mount). */
-async function toursOrEmpty(year: string): Promise<Tour[]> {
+/**
+ * Cached tours of one year, or [] if the year isn't cached or can't be read. Never
+ * scrapes: a cache miss would otherwise hold the HTML for a whole scrape (up to a
+ * minute). The client loads missing years from /api/scrape after mount instead.
+ */
+async function cachedToursOrEmpty(year: string): Promise<Tour[]> {
   try {
-    return await resolveTours(year);
+    return (await getCachedToursOnly(year)) ?? [];
   } catch (err) {
     // Let Next handle its own control-flow errors (e.g. dynamic rendering bailouts).
     unstable_rethrow(err);
@@ -30,7 +30,7 @@ export default async function Home() {
   // Send only those, so the first render shows the full default view (in December
   // mostly next year's tours) without sending past tours the view hides anyway.
   const years = yearsToLoad({ showPastTours: false, selectedYears: new Set() });
-  const perYear = await Promise.all(years.map(toursOrEmpty));
+  const perYear = await Promise.all(years.map(cachedToursOrEmpty));
   const initialTours = withCurrentIsPast(perYear.flat()).filter((tour) => !tour.isPast);
 
   return (

@@ -17,7 +17,7 @@ const CalendarView = dynamic(() => import("@/app/components/CalendarView").then(
 });
 
 interface HomeClientProps {
-  /** Current-year tours pre-fetched by the server component. Empty if cache miss or scrape failed. */
+  /** Upcoming tours of the current and next year, read from the cache by the server component. Missing years are empty. */
   initialTours: Tour[];
 }
 
