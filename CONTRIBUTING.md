@@ -51,12 +51,18 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
+`npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint and type check on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
+
+Under `npm run dev`, the app uses `KV_REST_API_READ_ONLY_TOKEN` when it is set, so local development can read the production cache but never write to it. Set `REDIS_ALLOW_DEV_WRITES=1` to use the read-write token locally.
+
+Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
+
 Run checks before committing:
 
 ```bash
 npm run lint         # ESLint
+npm run typecheck    # TypeScript
 npm test             # Vitest
-npm run test:coverage  # Vitest + coverage report
 npm run build        # Ensure the production build passes
 ```
 
@@ -116,7 +122,7 @@ Unit tests use [Vitest](https://vitest.dev). Test files live alongside the code 
 - Add a test for every new utility function or non-trivial logic change.
 - Tests must be deterministic — avoid `Date.now()` or `Math.random()` without mocking.
 - All existing tests must continue to pass: `npm test`.
-- Run `npm run test:coverage` to generate a coverage report (`coverage/lcov.info`) that is uploaded to Codecov in CI.
+- Tests must never send requests to sac-uto.ch: mock `fetch` instead.
 
 ## Security Vulnerabilities
 

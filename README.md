@@ -49,6 +49,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run dev` | Start development server |
 | `npm run build` | Production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Type-check with TypeScript |
 | `npm test` | Run Vitest tests |
 | `node scripts/generate-icons.mjs` | Regenerate app icons (apple-icon, 512 px) |
 
@@ -111,6 +112,8 @@ Design notes:
 | `NEXT_PUBLIC_APP_URL` | No | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
 | `KV_REST_API_URL` | No | Upstash Redis REST endpoint — enables persistent cross-cold-start cache |
 | `KV_REST_API_TOKEN` | No | Upstash Redis REST token |
+| `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev`, so local development can't write to production Redis |
+| `REDIS_ALLOW_DEV_WRITES` | No | Set to `1` to use the read-write token under `npm run dev` |
 | `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start. Without `CRON_SECRET`, the cron endpoint is disabled in production.
