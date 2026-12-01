@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.23.0](https://github.com/weiligao/uto-touren/compare/v1.22.2...v1.23.0) (2026-12-01)
+
+
+### Features
+
+* add public MCP endpoint for querying tour data ([#182](https://github.com/weiligao/uto-touren/issues/182)) ([fd4169a](https://github.com/weiligao/uto-touren/commit/fd4169a65d2c5a16e845cfb9dfc5cd590131b94e))
+
+
+### Bug Fixes
+
+* accessibility issues found by new Playwright browser tests ([#191](https://github.com/weiligao/uto-touren/issues/191)) ([42c1dfa](https://github.com/weiligao/uto-touren/commit/42c1dfab5d84390205261c79f55a9478ec1127cc))
+* add DTSTAMP to calendar exports and escape carriage returns ([#193](https://github.com/weiligao/uto-touren/issues/193)) ([10ebed3](https://github.com/weiligao/uto-touren/commit/10ebed30f024ad15e7b67546745148c0bc5b3558))
+* add the Integrative Tour type so its tours can be filtered ([#198](https://github.com/weiligao/uto-touren/issues/198)) ([b04ed35](https://github.com/weiligao/uto-touren/commit/b04ed355c04abd51331277879a9eaa8986596d62))
+* allow at most one on-demand scrape per year every 10 minutes ([#187](https://github.com/weiligao/uto-touren/issues/187)) ([1062559](https://github.com/weiligao/uto-touren/commit/106255946030f2502ff392268fdc4445ad3332ea))
+* calendar dialog keyboard focus, and split the largest components ([#200](https://github.com/weiligao/uto-touren/issues/200)) ([a280c2f](https://github.com/weiligao/uto-touren/commit/a280c2fe48d226a0e383e765718a92a34c11537c))
+* decide whether a tour is past using today's date ([#195](https://github.com/weiligao/uto-touren/issues/195)) ([15e47c6](https://github.com/weiligao/uto-touren/commit/15e47c6bb55e097fc4a506527f515f1186e4bfba))
+* do not cache failed tour-detail fetches for 7 days ([fd4169a](https://github.com/weiligao/uto-touren/commit/fd4169a65d2c5a16e845cfb9dfc5cd590131b94e))
+* harden the nightly cron job's auth, logging and status codes ([#194](https://github.com/weiligao/uto-touren/issues/194)) ([b0d02d2](https://github.com/weiligao/uto-touren/commit/b0d02d258242a2ed79d8f36774c325274a6f675c))
+* keep commas in shared filter links ([#186](https://github.com/weiligao/uto-touren/issues/186)) ([c6a9bad](https://github.com/weiligao/uto-touren/commit/c6a9badc9203a2d6cfb59f83d58fb54b98ba4e4f))
+* pick up the nightly tour refresh within an hour ([fd4169a](https://github.com/weiligao/uto-touren/commit/fd4169a65d2c5a16e845cfb9dfc5cd590131b94e))
+* protect /api/tour-detail with rate limiting and a known-tour check ([fd4169a](https://github.com/weiligao/uto-touren/commit/fd4169a65d2c5a16e845cfb9dfc5cd590131b94e))
+* render home page per request instead of scraping SAC at build time ([#184](https://github.com/weiligao/uto-touren/issues/184)) ([e686f5d](https://github.com/weiligao/uto-touren/commit/e686f5de9e7ceda879bd2d48580f6cdc33e9e2cc))
+* stop partial scrapes from overwriting cached tours ([#185](https://github.com/weiligao/uto-touren/issues/185)) ([12f01f9](https://github.com/weiligao/uto-touren/commit/12f01f9f84d4cb3fa196b348f85fed2c139d03ae))
+* tab keyboard support, icon contrast and other accessibility details ([#196](https://github.com/weiligao/uto-touren/issues/196)) ([210af6e](https://github.com/weiligao/uto-touren/commit/210af6e74c1330d5e024c2dc7e6e24377be66231))
+
+
+### Performance Improvements
+
+* load only the tour years the home page needs ([#190](https://github.com/weiligao/uto-touren/issues/190)) ([8c3b53e](https://github.com/weiligao/uto-touren/commit/8c3b53e9ed88773d7b0e7fda606b308f1065f5d9))
+
 ## [1.22.2](https://github.com/weiligao/uto-touren/compare/v1.22.1...v1.22.2) (2026-11-22)
 
 
