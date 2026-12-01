@@ -76,8 +76,10 @@ export function parseTourRows(html: string, year: number): Tour[] {
     if (cells.length < CELL.MIN_LENGTH) { return; }
 
     const text = cells.map((_j, c) => $(c).text().trim()).get();
+    // Rows are at least CELL.MIN_LENGTH long (checked above); "" guards the type.
+    const cell = (index: number): string => text[index] ?? "";
 
-    const dateStr = text[CELL.DATE];
+    const dateStr = cell(CELL.DATE);
     const startDate = parseGermanDate(dateStr, year);
     if (!startDate) { return; } // Skip tours with unparseable dates
 
@@ -86,12 +88,12 @@ export function parseTourRows(html: string, year: number): Tour[] {
       date: dateStr,
       start_date: isoStartDate,
       isPast: isoStartDate <= todayString,
-      duration_days: parseDuration(text[CELL.DURATION]),
-      tour_type: text[CELL.TOUR_TYPE],
-      difficulty: text[CELL.DIFFICULTY],
-      group: parseGroups(text[CELL.GROUP]),
-      title: text[CELL.TITLE],
-      leader: text[CELL.LEADER],
+      duration_days: parseDuration(cell(CELL.DURATION)),
+      tour_type: cell(CELL.TOUR_TYPE),
+      difficulty: cell(CELL.DIFFICULTY),
+      group: parseGroups(cell(CELL.GROUP)),
+      title: cell(CELL.TITLE),
+      leader: cell(CELL.LEADER),
       status: parseStatus(cells.eq(CELL.DATE).attr("class") ?? ""),
       detail_url: parseDetailUrl(cells.eq(CELL.TITLE)),
     });
@@ -110,9 +112,9 @@ export function parseTourRows(html: string, year: number): Tour[] {
 export function getTotalCount(html: string): number | null {
   // Paginated format: "X - Y / N"
   const paginatedMatch = html.match(/\d+(?:&nbsp;|\s)*-(?:&nbsp;|\s)*\d+(?:&nbsp;|\s)*\/(?:&nbsp;|\s)*(\d+)/);
-  if (paginatedMatch) { return parseInt(paginatedMatch[1], 10); }
+  if (paginatedMatch?.[1]) { return parseInt(paginatedMatch[1], 10); }
   // Single-page format: standalone number immediately before </form>...<div class="table-responsive">
   const singlePageMatch = html.match(/(\d+)\s*<\/form>[\s\S]*?<div class="table-responsive">/);
-  if (singlePageMatch) { return parseInt(singlePageMatch[1], 10); }
+  if (singlePageMatch?.[1]) { return parseInt(singlePageMatch[1], 10); }
   return null;
 }

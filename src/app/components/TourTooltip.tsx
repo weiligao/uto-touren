@@ -140,9 +140,9 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
           const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
             'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
           ));
-          if (focusable.length === 0) { return; }
           const first = focusable[0];
-          const last = focusable[focusable.length - 1];
+          const last = focusable.at(-1);
+          if (!first || !last) { return; }
           if (e.shiftKey && document.activeElement === first) {
             e.preventDefault(); last.focus();
           } else if (!e.shiftKey && document.activeElement === last) {

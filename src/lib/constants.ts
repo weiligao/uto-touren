@@ -61,6 +61,10 @@ export const YEARS = Array.from(
   (_, i) => String(HISTORY_START_YEAR + i),
 );
 
+/** First and last year of YEARS (2013 and next year). */
+export const FIRST_YEAR = String(HISTORY_START_YEAR);
+export const LAST_YEAR = String(HISTORY_END_YEAR);
+
 /**
  * Total count of historical years. Cached to avoid repeated length calculations.
  */

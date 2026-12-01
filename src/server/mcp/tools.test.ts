@@ -35,7 +35,8 @@ function tour(start_date: string, title = "Tour", detail_url: string | null = nu
 }
 
 function parse(result: { content: Array<{ text: string }>; isError?: boolean }) {
-  return JSON.parse(result.content[0].text);
+  // A missing first content block makes JSON.parse throw, failing the test.
+  return JSON.parse(result.content[0]?.text ?? "");
 }
 
 const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";
@@ -111,14 +112,14 @@ describe("searchTours", () => {
     mocks.getCachedToursOnly.mockResolvedValue([]);
     const result = await searchTours({ years: ["2026"], difficulty_min: "WS", difficulty_max: "T3" });
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("different scales");
+    expect(result.content[0]?.text).toContain("different scales");
   });
 
   it("returns a tool error when rate limited, without reading the cache", async () => {
     mocks.checkRateLimit.mockResolvedValue({ ok: false, retryAfterSeconds: 12 });
     const result = await searchTours({});
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("12 seconds");
+    expect(result.content[0]?.text).toContain("12 seconds");
     expect(mocks.getCachedToursOnly).not.toHaveBeenCalled();
   });
 });
@@ -143,7 +144,7 @@ describe("getTourDetails", () => {
     mocks.getCachedToursOnly.mockResolvedValue([tour("2026-07-01", "Tour", DETAIL_URL)]);
     const result = await getTourDetails({ detail_url: `${DETAIL_URL}&cachebust=1` });
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("Unknown detail_url");
+    expect(result.content[0]?.text).toContain("Unknown detail_url");
     expect(mocks.cachedFetchDetail).not.toHaveBeenCalled();
   });
 
@@ -151,7 +152,7 @@ describe("getTourDetails", () => {
     mocks.getCachedToursOnly.mockResolvedValue(null);
     const result = await getTourDetails({ detail_url: DETAIL_URL });
     expect(result.isError).toBe(true);
-    expect(result.content[0].text).toContain("temporarily unavailable");
+    expect(result.content[0]?.text).toContain("temporarily unavailable");
     expect(mocks.cachedFetchDetail).not.toHaveBeenCalled();
   });
 

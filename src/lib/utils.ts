@@ -39,7 +39,7 @@ const GERMAN_MONTHS: Record<string, number> = {
  */
 export function parseGermanDate(dateStr: string, year: number): Date | null {
   const match = dateStr.match(/(\d+)\.\s*([A-Za-zÄäÖöÜü]+)/);
-  if (!match) {return null;}
+  if (!match?.[1] || !match[2]) {return null;}
 
   const day = parseInt(match[1], 10);
   const month = GERMAN_MONTHS[match[2]];
@@ -53,7 +53,7 @@ export function parseGermanDate(dateStr: string, year: number): Date | null {
  */
 export function parseDuration(duration: string): number {
   const match = duration.match(/(\d+)/);
-  return match ? parseInt(match[1], 10) : 1;
+  return match?.[1] ? parseInt(match[1], 10) : 1;
 }
 
 const DATE_FORMAT = new Intl.DateTimeFormat("de-CH", {
@@ -65,7 +65,8 @@ const DATE_FORMAT = new Intl.DateTimeFormat("de-CH", {
 /** Parse a YYYY-MM-DD date string as a local-time Date, avoiding UTC midnight shifting. */
 export function
   parseDateString(s: string): Date {
-  const [y, m, d] = s.split("-").map(Number);
+  // Missing parts become NaN, giving an Invalid Date as before for malformed input.
+  const [y = NaN, m = NaN, d = NaN] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
@@ -142,7 +143,7 @@ function escapeIcs(s: string): string {
  * Europe/Zurich on the given YYYY-MM-DD date, correctly accounting for DST.
  */
 function zurichMidnightUtcIcs(dateStr: string): string {
-  const [y, m, d] = dateStr.split("-").map(Number);
+  const [y = NaN, m = NaN, d = NaN] = dateStr.split("-").map(Number);
   // Probe at noon UTC to determine the Zurich UTC offset on this calendar day.
   const probe = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
   const zurichNoonHour = Number(
@@ -185,7 +186,8 @@ function foldIcsLine(line: string): string {
   while (pos < bytes.length) {
     let end = Math.min(pos + limit, bytes.length);
     // Step back to avoid splitting a multi-byte UTF-8 sequence (continuation bytes are 10xxxxxx)
-    while (end > pos && (bytes[end] & 0xc0) === 0x80) {end--;}
+    // At end === bytes.length there is no next byte: treat it as a sequence start.
+    while (end > pos && ((bytes[end] ?? 0) & 0xc0) === 0x80) {end--;}
     parts.push(_icsDecoder.decode(bytes.subarray(pos, end)));
     pos = end;
     limit = 74; // continuation lines: 1 byte for leading space + 74 content bytes = 75

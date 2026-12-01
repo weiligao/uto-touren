@@ -163,7 +163,9 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
       });
     } else if (e.key === "Enter" && focusedIndex >= 0) {
       e.preventDefault();
-      handleItemSelect(availableItems[focusedIndex]);
+      // The list can shrink while an item is highlighted; never select a missing item.
+      const item = availableItems[focusedIndex];
+      if (item !== undefined) { handleItemSelect(item); }
       setFocusedIndex(-1);
     } else if (e.key === "Home") {
       e.preventDefault();

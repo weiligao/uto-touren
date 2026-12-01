@@ -2,7 +2,7 @@
 
 import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_ARIA_LABELS, STATUS_COLORS, STATUS_LABELS, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
-import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
+import { formatDuration, formatGroups, isKurs, parseDateString, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CalendarExportButtons } from "./IcsButton";
 import { ResultsHeader } from "./ResultsHeader";
@@ -41,8 +41,7 @@ function formatGroupDate(dateKey: string): string {
   if (!dateKey) {
     return "Datum unbekannt";
   }
-  const [y, m, d] = dateKey.split("-").map(Number);
-  return DATE_GROUP_FORMAT.format(new Date(y, m - 1, d));
+  return DATE_GROUP_FORMAT.format(parseDateString(dateKey));
 }
 
 function groupByDate(items: Array<{ tour: Tour; i: number }>): DateGroup[] {
