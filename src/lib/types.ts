@@ -1,4 +1,18 @@
-export type TourStatus = "open" | "full_or_cancelled" | "not_yet_open" | "unknown";
+/**
+ * Every registration status of a tour, in display order (filter chips, MCP reference
+ * data). The single source for the TourStatus type and for validating stored or
+ * user-supplied values.
+ */
+export const TOUR_STATUSES = ["open", "not_yet_open", "full_or_cancelled", "unknown"] as const;
+
+export type TourStatus = (typeof TOUR_STATUSES)[number];
+
+const TOUR_STATUS_SET: ReadonlySet<string> = new Set(TOUR_STATUSES);
+
+/** Whether a value (e.g. from the URL or Redis) is a known tour status. */
+export function isTourStatus(value: unknown): value is TourStatus {
+  return typeof value === "string" && TOUR_STATUS_SET.has(value);
+}
 
 export interface Tour {
   date: string;

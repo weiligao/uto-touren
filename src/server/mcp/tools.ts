@@ -22,15 +22,13 @@ import {
 import { checkRateLimit } from "@/server/rate-limit";
 import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/server/tour-detail";
 import { InvalidQueryError, queryTours, todayInZurich } from "@/lib/tour-query";
-import type { Tour, TourStatus } from "@/lib/types";
+import { TOUR_STATUSES, type Tour, type TourStatus } from "@/lib/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 
 const SEARCH_DEFAULT_LIMIT = 25;
 const SEARCH_MAX_LIMIT = 100;
 
-/** Derived from the exhaustive STATUS_LABELS record, so a new TourStatus cannot be missed here. */
-const STATUS_VALUES = Object.keys(STATUS_LABELS) as [TourStatus, ...TourStatus[]];
 const WEEKDAY_VALUES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 
 const STATUS_DESCRIPTIONS: Record<TourStatus, string> = {
@@ -72,7 +70,7 @@ export const searchToursInput = z.object({
     .max(MAX_LIST)
     .optional()
     .describe('Target groups. Tours open to all groups ("Alle") always match.'),
-  statuses: z.array(z.enum(STATUS_VALUES)).max(MAX_LIST).optional().describe("Registration status."),
+  statuses: z.array(z.enum(TOUR_STATUSES)).max(MAX_LIST).optional().describe("Registration status."),
   difficulties: z
     .array(z.string().max(20))
     .max(MAX_LIST)
@@ -266,7 +264,7 @@ export async function getReferenceData(
     event_types: EVENT_TYPES,
     groups: GROUPS,
     group_note: `Tours with group "${SPECIAL_GROUP_ALLE}" are open to all groups and match every group filter.`,
-    statuses: STATUS_VALUES.map((value) => ({
+    statuses: TOUR_STATUSES.map((value) => ({
       value,
       label: STATUS_LABELS[value],
       description: STATUS_DESCRIPTIONS[value],

@@ -26,6 +26,7 @@ export function TourTooltip({
   onClose: () => void;
 }) {
   const titleId = useId();
+  const detailsId = useId();
   const [dialogStyle, setDialogStyle] = useState<{
     top: number;
     left?: number;
@@ -157,7 +158,7 @@ export function TourTooltip({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      aria-describedby="tour-details"
+      aria-describedby={detailsId}
       onKeyDown={(e) => {
         if (e.key === "Tab" && dialogRef.current) {
           const focusable = Array.from(
@@ -205,7 +206,7 @@ export function TourTooltip({
           </svg>
         </button>
       </div>
-      <dl id="tour-details" className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+      <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
           <dt className="font-medium text-gray-500">Status</dt>
           <dd className="flex items-center gap-1.5 text-gray-800">
