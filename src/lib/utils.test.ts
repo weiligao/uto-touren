@@ -92,6 +92,29 @@ describe("parseGermanDate", () => {
     expect(result).toEqual(new Date(2026, 8, 1));
   });
 
+  it.each([
+    ["Fr 3. Jul.", 6],
+    ["Fr 3. Juli", 6],
+    ["Mi 3. Juni", 5],
+    ["Do 3. Sep.", 8],
+    ["Do 3. September", 8],
+    ["Sa 3. Dezember", 11],
+    ["Di 3. Mär", 2],
+    ["Mo 3. jan.", 0],
+  ])("accepts month name or abbreviation %s", (text, month) => {
+    expect(parseGermanDate(text, 2026)).toEqual(new Date(2026, month, 3));
+  });
+
+  it.each(["Fr 3. Ju", "Fr 3. Julix", "Fr 3. Septembre", "Fr 3. Jx"])("rejects %s", (text) => {
+    expect(parseGermanDate(text, 2026)).toBeNull();
+  });
+
+  it("rejects a day that doesn't exist instead of rolling into the next month", () => {
+    expect(parseGermanDate("Mi 31. Juni", 2026)).toBeNull();
+    expect(parseGermanDate("Fr 29. Feb.", 2026)).toBeNull();
+    expect(parseGermanDate("Fr 29. Feb.", 2028)).toEqual(new Date(2028, 1, 29));
+  });
+
   it("returns null for unrecognized format", () => {
     expect(parseGermanDate("invalid", 2026)).toBeNull();
   });
