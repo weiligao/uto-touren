@@ -1,3 +1,4 @@
+import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
 
@@ -11,12 +12,11 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-rock-50">
+    <div className="flex-1">
+      <BrandHeader compact>
+        <HomeLink size="md" />
+      </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
-        <Link href="/" className="text-sm text-glacier-600 hover:underline mb-6 inline-block">
-          <span aria-hidden="true">←</span> Zurück zu UtoTouren
-        </Link>
-
         <h1 className="text-2xl font-bold text-rock-900 mb-2">Datenschutzerklärung</h1>
         <p className="text-sm text-rock-500 mb-8">Stand: November 2026</p>
 

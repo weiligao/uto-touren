@@ -1,3 +1,4 @@
+import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { APP_URL, pageMetadata } from "@/app/seo";
 import { RATE_LIMITS } from "@/lib/constants";
 import Link from "next/link";
@@ -57,12 +58,11 @@ function CodeBlock({ label, children, className = "" }: { label: string; childre
 }
 export default function McpPage() {
   return (
-    <div className="min-h-screen bg-rock-50">
+    <div className="flex-1">
+      <BrandHeader compact>
+        <HomeLink size="md" />
+      </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
-        <Link href="/" className="text-sm text-glacier-600 hover:underline mb-6 inline-block">
-          <span aria-hidden="true">←</span> Zurück zu UtoTouren
-        </Link>
-
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-rock-500 mb-8">
           Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok oder anderen KI-Assistenten

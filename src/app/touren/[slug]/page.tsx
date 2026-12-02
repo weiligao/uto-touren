@@ -1,5 +1,4 @@
-import { BrandHeader } from "@/app/components/BrandHeader";
-import { LogoMark } from "@/app/components/LogoMark";
+import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { TourListTable } from "@/app/components/TourListTable";
 import { pageMetadata } from "@/app/seo";
 import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
@@ -51,14 +50,8 @@ export default async function TourTypePageView(props: Props) {
   return (
     <div className="flex-1">
       <BrandHeader>
-        <p className="mb-2 text-sm">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 font-semibold text-white hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <LogoMark className="h-4 w-5" />
-            UtoTouren
-          </Link>
+        <p className="mb-2">
+          <HomeLink />
         </p>
         <h1 className="text-2xl font-bold tracking-tight">{page.name} der SAC-Sektion Uto</h1>
         <p className="mt-1 text-sm text-rock-300 max-w-[70ch]">{page.intro}</p>
