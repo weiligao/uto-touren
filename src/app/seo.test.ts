@@ -32,4 +32,14 @@ describe("pageMetadata", () => {
     expect(pageMetadata({ path: "/x", title: "T", description: "D" }).robots).toBeUndefined();
     expect(pageMetadata({ path: "/x", title: "T", description: "D", noindex: true }).robots).toEqual({ index: false });
   });
+
+  it("leaves the preview image to the page's own image files when it has them", () => {
+    const shared = pageMetadata({ path: "/x", title: "T", description: "D" });
+    expect(shared.openGraph?.images).toBeDefined();
+    expect(shared.twitter).toBeUndefined(); // inherits the root layout's card
+
+    const own = pageMetadata({ path: "/x", title: "T", description: "D", ownPreviewImage: true });
+    expect(own.openGraph?.images).toBeUndefined();
+    expect(own.twitter).toEqual({ card: "summary_large_image", title: "T", description: "D" });
+  });
 });

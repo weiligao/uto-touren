@@ -39,6 +39,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     path: `/touren/${page.slug}`,
     title: `${page.name} der SAC-Sektion Uto`,
     description: `${page.intro} Mit Datum, Schwierigkeit und Status, zum Filtern und Exportieren in den Kalender.`,
+    ownPreviewImage: true,
   });
 }
 
