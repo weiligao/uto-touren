@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/legal",
   title: "Impressum",
   description:
     "Impressum für UtoTouren. Diese App ist nicht mit der SAC-Sektion Uto verbunden. Daten stammen von sac-uto.ch.",
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 export default function LegalPage() {
   return (
