@@ -200,7 +200,7 @@ export function CalendarView({
           // table does; the visible title stays at the start (WCAG 2.5.3).
           aria-label={`Tour öffnen: ${tour.title} (${STATUS_ARIA_LABELS[tour.status]})`}
         >
-          <StatusMark status={tour.status} className="h-2 w-2" />
+          <StatusMark status={tour.status} tooltip className="h-2 w-2" />
           <span className="truncate font-medium">{tour.title}</span>
         </button>
       );

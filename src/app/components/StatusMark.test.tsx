@@ -49,4 +49,25 @@ describe("StatusMark", () => {
     render(<StatusMark status="full_or_cancelled" labelled />);
     expect(screen.getByRole("img", { name: "Voll oder Abgesagt" })).toBeTruthy();
   });
+
+  it("shows the status as a hover tooltip when labelled, named from the same title only once", () => {
+    const { container } = render(<StatusMark status="not_yet_open" labelled />);
+    const svg = container.querySelector("svg");
+    expect(svg?.querySelector("title")?.textContent).toBe("Nicht offen");
+    expect(screen.getByRole("img", { name: "Nicht offen" })).toBe(svg);
+    expect(svg?.hasAttribute("aria-label")).toBe(false);
+  });
+
+  it("can show the tooltip while staying hidden from screen readers", () => {
+    const { container } = render(<StatusMark status="open" tooltip />);
+    const svg = container.querySelector("svg");
+    expect(svg?.querySelector("title")?.textContent).toBe("Offen");
+    expect(svg?.getAttribute("aria-hidden")).toBe("true");
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("has no tooltip by default, next to visible status text", () => {
+    const { container } = render(<StatusMark status="open" />);
+    expect(container.querySelector("title")).toBeNull();
+  });
 });
