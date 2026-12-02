@@ -12,6 +12,28 @@ for (const path of ["/privacy", "/legal", "/mcp", "/touren/skitouren"]) {
   });
 }
 
+// Pages without tours also get a visible text link back, above their title: the logo
+// alone isn't an obvious way home.
+for (const path of ["/privacy", "/legal", "/mcp"]) {
+  test(`${path} has a visible link back to the home page above its title`, async ({ page, tourApi: _tourApi }) => {
+    await page.goto(path);
+    const backLink = page.getByRole("main").getByRole("link", { name: "Zurück zu UtoTouren" });
+    await expect(backLink).toBeVisible();
+
+    // Before the title, so it is the first thing in the content (and in tab order).
+    const before = await backLink.evaluate((link) => {
+      const title = document.querySelector("main h1");
+      return title !== null && Boolean(link.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(before).toBe(true);
+
+    await backLink.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/$/);
+    await expect(resultCount(page)).toBeVisible();
+  });
+}
+
 test("the home page logo is not a link to itself", async ({ page, tourApi: _tourApi }) => {
   await page.goto("/");
   await expect(page.getByRole("banner").getByRole("link")).toHaveCount(0);

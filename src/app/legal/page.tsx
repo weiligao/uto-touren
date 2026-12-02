@@ -1,3 +1,4 @@
+import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { pageMetadata } from "@/app/seo";
 
@@ -16,6 +17,7 @@ export default function LegalPage() {
         <HomeLink size="md" />
       </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
+        <BackToHomeLink />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">Impressum</h1>
         <p className="text-sm text-rock-500 mb-8">Stand: März 2026</p>
 
