@@ -87,6 +87,9 @@ When the calendar year rolls over, the nightly job also scrapes the previous yea
 ### Cron Schedule
 Configured in `vercel.json`. See that file for the exact schedule.
 
+### Monitoring
+`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails, so GitHub emails the maintainer, when it isn't healthy. Run it by hand under Actions → Cache health.
+
 ## MCP Server
 
 The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions (German) are at [`/mcp`](https://uto-touren.vercel.app/mcp).

@@ -1,0 +1,33 @@
+name: Cache health
+
+# Daily check that the cached tours of the current and next year are fresh. The
+# nightly refresh runs at 23:05 UTC (vercel.json); /api/health answers 503 once a
+# year is older than 48 hours, i.e. after two failed nights. A failed run here makes
+# GitHub email the maintainer.
+#
+# GitHub disables scheduled workflows after 60 days without repository activity;
+# re-enable it under Actions if that happens.
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that tour data is fresh
+        env:
+          # Override with a repository variable APP_URL if the production URL changes.
+          APP_URL: ${{ vars.APP_URL || 'https://uto-touren.vercel.app' }}
+        run: |
+          status=$(curl --silent --show-error --max-time 30 --output body.json --write-out '%{http_code}' "$APP_URL/api/health")
+          cat body.json
+          echo
+          if [ "$status" != "200" ]; then
+            echo "::error::Tour cache is stale or unavailable (HTTP $status). See the JSON above and the cron logs in Vercel."
+            exit 1
+          fi
