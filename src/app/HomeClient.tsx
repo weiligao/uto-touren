@@ -178,7 +178,12 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               aria-labelledby={viewMode === "table" ? tableTabId : calendarTabId}
             >
               <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                <ResultsHeader filters={filters} totalCount={allTours.length} visibleCount={visibleTours.length} />
+                <ResultsHeader
+                  filters={filters}
+                  totalCount={allTours.length}
+                  visibleCount={visibleTours.length}
+                  loadingMore={loadingMore}
+                />
                 <hr className="border-t-2 border-gray-200 m-0" />
                 {viewMode === "table" ? (
                   <TableView tours={visibleTours} totalCount={allTours.length} onResetFilters={filters.resetFilters} />

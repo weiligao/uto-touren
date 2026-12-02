@@ -92,10 +92,13 @@ export const ResultsHeader = memo(function ResultsHeader({
   filters,
   totalCount,
   visibleCount,
+  loadingMore = false,
 }: {
   filters: FilterState;
   totalCount: number;
   visibleCount: number;
+  /** More years are loading while some tours are already shown (e.g. after "Vergangene Touren anzeigen"). */
+  loadingMore?: boolean;
 }) {
   const activeFilterCount =
     filters.selectedYears.size +
@@ -159,21 +162,36 @@ export const ResultsHeader = memo(function ResultsHeader({
               </>
             )}
           </button>
-          <span
-            aria-live="polite"
-            title={`${visibleCount} von ${totalCount} Touren angezeigt`}
-            className="text-sm text-gray-500 tabular-nums"
-          >
-            <span aria-hidden="true" className="sm:hidden">
-              {visibleCount} / {totalCount} Touren
+          <div className="flex items-center gap-3">
+            {/* Visible hint only; HomeClient's live region announces the loading. The count
+                still grows while the remaining years arrive. */}
+            {loadingMore && (
+              <span
+                aria-hidden="true"
+                data-testid="loading-more"
+                className="inline-flex items-center gap-1.5 text-xs text-gray-500"
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" />
+                <span className="hidden sm:inline">Weitere Jahre werden geladen…</span>
+                <span className="sm:hidden">Lädt…</span>
+              </span>
+            )}
+            <span
+              aria-live="polite"
+              title={`${visibleCount} von ${totalCount} Touren angezeigt`}
+              className="text-sm text-gray-500 tabular-nums"
+            >
+              <span aria-hidden="true" className="sm:hidden">
+                {visibleCount} / {totalCount} Touren
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                {visibleCount} von {totalCount} Touren angezeigt
+              </span>
+              <span className="sr-only">
+                {visibleCount} von {totalCount} Touren angezeigt
+              </span>
             </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              {visibleCount} von {totalCount} Touren angezeigt
-            </span>
-            <span className="sr-only">
-              {visibleCount} von {totalCount} Touren angezeigt
-            </span>
-          </span>
+          </div>
         </div>
       </div>
 

@@ -261,3 +261,29 @@ test.describe("loading state", () => {
     await expect(page.getByText("Keine Touren gefunden.")).toBeVisible();
   });
 });
+
+test.describe("loading more years", () => {
+  test("shows a note next to the count while past years load", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await expect(page.getByTestId("loading-more")).toBeHidden();
+
+    // Hold back the past years; the current and next year are already loaded.
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/scrape?year=*", async (route) => {
+      await gate;
+      await route.fallback();
+    });
+
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+    await page.getByRole("switch", { name: "Vergangene Touren anzeigen" }).click();
+    await expect(page.getByTestId("loading-more")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Weitere Touren werden geladen…" })).toBeAttached();
+
+    release();
+    const total = allYears.length * 12;
+    await expect(resultCount(page)).toHaveAttribute("title", `${total} von ${total} Touren angezeigt`);
+    await expect(page.getByTestId("loading-more")).toBeHidden();
+  });
+});
