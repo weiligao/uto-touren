@@ -46,6 +46,27 @@ const eslintConfig = defineConfig([
       // React
       "react/jsx-no-useless-fragment": "error",
       "react/self-closing-comp": "error",
+
+      // XSS guard: React escapes everything it renders, so raw HTML is the only way to
+      // inject markup from SAC data, URL parameters or MCP input. The CSP allows inline
+      // scripts (Next.js needs them without nonces), so keep raw HTML out entirely.
+      // A justified exception needs an eslint-disable comment explaining why it's safe.
+      "react/no-danger": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "AssignmentExpression > MemberExpression.left[property.name=/^(innerHTML|outerHTML)$/]",
+          message: "Don't assign raw HTML; render with React (it escapes text) or build DOM nodes.",
+        },
+        {
+          selector: "CallExpression[callee.property.name='insertAdjacentHTML']",
+          message: "Don't insert raw HTML; render with React (it escapes text) or build DOM nodes.",
+        },
+        {
+          selector: "CallExpression[callee.object.name='document'][callee.property.name=/^(write|writeln)$/]",
+          message: "Don't use document.write; render with React or build DOM nodes.",
+        },
+      ],
     },
   },
   {
