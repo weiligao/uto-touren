@@ -17,6 +17,11 @@ interface PageMetadataInput {
   title: string;
   description: string;
   noindex?: boolean;
+  /**
+   * The page has its own opengraph-image and twitter-image files. Explicit images in
+   * metadata would win over those files, so none are set here.
+   */
+  ownPreviewImage?: boolean;
 }
 
 /**
@@ -25,12 +30,21 @@ interface PageMetadataInput {
  * copy of the home page. Next replaces a page's `openGraph` whole rather than merging
  * it with the layout's, so the shared fields are repeated here.
  */
-export function pageMetadata({ path, title, description, noindex = false }: PageMetadataInput): Metadata {
+export function pageMetadata({
+  path,
+  title,
+  description,
+  noindex = false,
+  ownPreviewImage = false,
+}: PageMetadataInput): Metadata {
+  const { images, ...sharedOpenGraph } = SITE_OPEN_GRAPH;
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...SITE_OPEN_GRAPH, url: path, title, description },
+    openGraph: { ...sharedOpenGraph, ...(ownPreviewImage ? {} : { images }), url: path, title, description },
+    // The page's own card, so X doesn't inherit the root layout's image.
+    ...(ownPreviewImage ? { twitter: { card: "summary_large_image", title, description } } : {}),
     ...(noindex ? { robots: { index: false } } : {}),
   };
 }
