@@ -1,13 +1,18 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
+/** App server with a seeded fake Redis, for pages that render tours on the server. */
+const SEEDED_PORT = 3101;
+const SEEDED_SPEC = /seeded\.spec\.ts/;
 
 /**
  * Browser tests (Playwright) against a production build.
  *
- * The app server runs with no Redis and with scraping disabled, so these tests can
- * never write to production Redis or send requests to sac-uto.ch. The browser's
- * requests for tour data are answered with generated fixtures (see e2e/fixtures.ts).
+ * The app servers run with scraping disabled and never see production Redis, so these
+ * tests can't write to it or send requests to sac-uto.ch. On the main server there is
+ * no Redis, and the browser's requests for tour data are answered with generated
+ * fixtures (see e2e/fixtures.ts). A second server reads a fake, read-only Redis with
+ * seeded tours, for pages that render tours on the server (see e2e/start-servers.mjs).
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -22,11 +27,21 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
+    { name: "desktop", testIgnore: SEEDED_SPEC, use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", testIgnore: SEEDED_SPEC, use: { ...devices["Pixel 7"] } },
+    {
+      name: "seeded-desktop",
+      testMatch: SEEDED_SPEC,
+      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${SEEDED_PORT}` },
+    },
+    {
+      name: "seeded-mobile",
+      testMatch: SEEDED_SPEC,
+      use: { ...devices["Pixel 7"], baseURL: `http://localhost:${SEEDED_PORT}` },
+    },
   ],
   webServer: {
-    command: `npm run build && npm run start -- --port ${PORT}`,
+    command: "npm run build && node e2e/start-servers.mjs",
     url: `http://localhost:${PORT}/mcp`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
