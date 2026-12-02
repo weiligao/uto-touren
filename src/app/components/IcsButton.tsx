@@ -2,7 +2,8 @@
 
 import type { Tour, TourDetail } from "@/lib/types";
 import { buildGoogleCalendarRegistrationUrl, buildGoogleCalendarUrl, generateIcs, icsFileName } from "@/lib/ics";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { placeMenu } from "@/lib/menu-position";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { MenuSkeleton } from "./Skeletons";
 
 // Ordered list of detail fields and their German display labels.
@@ -74,8 +75,48 @@ export function CalendarExportButtons({
     firstItem?.focus();
   }, [open, detailLoading]);
 
-  // Close on outside click / tap; Escape is handled on the menu div directly (with
-  // stopPropagation so it doesn't also close an enclosing dialog).
+  // Position the open menu in viewport coordinates (it is `position: fixed`), so no
+  // scrolling ancestor can clip it: the tour table scrolls horizontally, which clipped
+  // menus on its last rows. Runs before paint, again once the details have loaded (the
+  // menu grows), and on any scroll or resize while open.
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const trigger = triggerRef.current;
+    if (!open || !menu || !trigger) {
+      return;
+    }
+    const update = () => {
+      // A transformed ancestor (e.g. the calendar's tour dialog) becomes the containing
+      // block of a fixed element, so measure where top/left 0 actually lands.
+      menu.style.top = "0px";
+      menu.style.left = "0px";
+      const origin = menu.getBoundingClientRect();
+      const { top, left } = placeMenu({
+        trigger: trigger.getBoundingClientRect(),
+        menu: { width: origin.width, height: origin.height },
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+      });
+      menu.style.top = `${top - origin.top}px`;
+      menu.style.left = `${left - origin.left}px`;
+    };
+    update();
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    // Capture phase: also catches scrolling inside the table's own scroll container.
+    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("resize", schedule);
+    };
+  }, [open, detailLoading]);
+
+  // Close on outside click / tap; Escape is handled on the menu div directly. The menu
+  // stays in the DOM next to its button, so `contains` still covers it.
   useEffect(() => {
     if (!open) {
       return;
@@ -218,6 +259,9 @@ export function CalendarExportButtons({
           aria-busy={detailLoading}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
+              // preventDefault marks the key as handled, so an enclosing dialog that listens
+              // on document (where stopPropagation can't reach) stays open.
+              e.preventDefault();
               e.stopPropagation();
               setOpen(false);
               triggerRef.current?.focus();
@@ -249,7 +293,7 @@ export function CalendarExportButtons({
               items[nextIdx]?.focus();
             }
           }}
-          className="absolute right-0 top-full mt-1 z-50 min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
+          className="fixed z-50 min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
         >
           {detailLoading ? (
             <>
