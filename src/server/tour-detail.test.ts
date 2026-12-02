@@ -102,6 +102,63 @@ describe("cachedFetchDetail", () => {
     await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow();
   });
 
+  describe("redirects", () => {
+    const page = `<table id="droptours-detail"><tr><td class="touren_bold">Kosten</td><td>CHF 50.-</td></tr></table>`;
+    const redirect = (location: string, status = 301) => new Response(null, { status, headers: { location } });
+
+    it("follows a redirect to another sac-uto.ch host", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(redirect("https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&x=1"))
+        .mockResolvedValueOnce(new Response(page, { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      await expect(cachedFetchDetail(DETAIL_URL)).resolves.toMatchObject({ costs: "CHF 50.-" });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(fetchMock.mock.calls[1]?.[0]).toBe(
+        "https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&x=1",
+      );
+      // fetch must not follow redirects by itself, or the target couldn't be checked.
+      for (const [, init] of fetchMock.mock.calls) {
+        expect((init as RequestInit).redirect).toBe("manual");
+      }
+    });
+
+    it("follows a relative redirect", async () => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(redirect("/de/aktivitaeten/touren-und-kurse/?page=detail&x=2", 302))
+        .mockResolvedValueOnce(new Response(page, { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      await expect(cachedFetchDetail(DETAIL_URL)).resolves.toMatchObject({ costs: "CHF 50.-" });
+      expect(fetchMock.mock.calls[1]?.[0]).toBe("https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&x=2");
+    });
+
+    it.each([
+      ["another host", "https://evil.example/steal"],
+      ["a look-alike host", "https://sac-uto.ch.evil.example/x"],
+      ["plain http", "http://sac-uto.ch/x"],
+      ["no location", ""],
+    ])("refuses a redirect to %s without fetching it", async (_case, location) => {
+      const fetchMock = vi
+        .fn()
+        .mockResolvedValueOnce(location ? redirect(location) : new Response(null, { status: 302 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow(/redirect/i);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("gives up after a few redirects", async () => {
+      const fetchMock = vi.fn().mockImplementation(async () => redirect("https://www.sac-uto.ch/loop"));
+      vi.stubGlobal("fetch", fetchMock);
+
+      await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow(/redirect/i);
+      expect(fetchMock).toHaveBeenCalledTimes(4); // the request plus 3 redirects
+    });
+  });
+
   it.each([
     ["Online von Mi 3. Juni 2026 bis Fr 5. Juni 2026", "2026-06-03"],
     ["Online von Mo 7. Sep. 2026 bis Di 8. Sep. 2026", "2026-09-07"],

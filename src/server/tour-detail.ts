@@ -89,6 +89,37 @@ export const EMPTY_DETAIL: TourDetail = {
   registration_start: null,
 };
 
+/** Redirects followed per detail page, e.g. sac-uto.ch -> www.sac-uto.ch. */
+const MAX_REDIRECTS = 3;
+
+/**
+ * Fetch a detail page, following redirects only within sac-uto.ch. fetch() would
+ * otherwise follow them anywhere, so a redirect on SAC's side could make this server
+ * request (and cache) a page from another host. Each target is checked with
+ * validateDetailUrl before it is requested.
+ */
+async function fetchFromSac(url: string, signal: AbortSignal): Promise<Response> {
+  let current = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const resp = await fetch(current, { signal, headers: SAC_FETCH_HEADERS, redirect: "manual" });
+    if (resp.status < 300 || resp.status >= 400) {
+      return resp;
+    }
+    const location = resp.headers.get("location");
+    let target: URL | null = null;
+    try {
+      target = location ? validateDetailUrl(new URL(location, current).href) : null;
+    } catch {
+      target = null;
+    }
+    if (!target) {
+      throw new Error(`SAC detail page redirected outside sac-uto.ch (HTTP ${resp.status})`);
+    }
+    current = target.href;
+  }
+  throw new Error(`SAC detail page redirected more than ${MAX_REDIRECTS} times`);
+}
+
 async function fetchDetailUncached(url: string): Promise<TourDetail> {
   const controller = new AbortController();
   // The timeout covers the whole download, including the body, so a stalled response
@@ -96,7 +127,7 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   let html: string;
   try {
-    const resp = await fetch(url, { signal: controller.signal, headers: SAC_FETCH_HEADERS });
+    const resp = await fetchFromSac(url, controller.signal);
     // Throw instead of returning EMPTY_DETAIL: unstable_cache does not store rejections,
     // so a temporary SAC outage is retried on the next request instead of caching
     // empty details for CACHE_REVALIDATE_SECONDS. Callers map errors to EMPTY_DETAIL.
