@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     start_url: "/",
     display: "browser",
-    theme_color: "#2563eb",
-    background_color: "#ffffff",
+    theme_color: "#18211f",
+    background_color: "#f5f7f6",
   };
 }

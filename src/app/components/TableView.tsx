@@ -1,18 +1,12 @@
 "use client";
 
-import {
-  EVENT_TYPE_KURS,
-  EVENT_TYPE_TOUR,
-  STATUS_ARIA_LABELS,
-  STATUS_COLORS,
-  STATUS_LABELS,
-  TABLE_ROWS_PER_PAGE,
-} from "@/lib/constants";
-import type { Tour, TourStatus } from "@/lib/types";
+import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_LABELS, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
+import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CalendarExportButtons } from "./IcsButton";
+import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
 
 const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
@@ -78,16 +72,6 @@ function groupByDate(items: Array<{ tour: Tour; i: number }>): DateGroup[] {
   });
 }
 
-function StatusDot({ status }: { status: TourStatus }) {
-  return (
-    <span
-      role="img"
-      aria-label={STATUS_ARIA_LABELS[status]}
-      className={`inline-block h-3 w-3 rounded-full ${STATUS_COLORS[status]}`}
-    />
-  );
-}
-
 const TourRow = memo(function TourRow({
   tour,
   i,
@@ -101,34 +85,31 @@ const TourRow = memo(function TourRow({
 }) {
   return (
     <>
-      <tr className="hover:bg-gray-50 transition-colors border-b border-gray-100">
+      <tr className="hover:bg-rock-50 transition-colors border-b border-rock-100">
         <td className="hidden sm:table-cell px-4 py-3 text-center">
-          <StatusDot status={tour.status} />
+          <StatusMark status={tour.status} labelled className="h-3 w-3" />
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {unknownIfEmpty(tour.tour_type)}
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {formatDuration(tour.duration_days)}
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {unknownIfEmpty(tour.difficulty)}
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 text-gray-700">{formatGroups(tour.group)}</td>
-        <td className="px-4 py-3 text-gray-900">
+        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(tour.group)}</td>
+        <td className="px-4 py-3 text-rock-900">
           <span className="inline-flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
-            />
+            <StatusMark status={tour.status} className="sm:hidden h-2.5 w-2.5" />
             <span className="sr-only sm:hidden">{STATUS_LABELS[tour.status]}</span>
             <TourTitle title={tour.title} url={tour.detail_url} />
           </span>
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 text-gray-700">{unknownIfEmpty(tour.leader)}</td>
+        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{unknownIfEmpty(tour.leader)}</td>
         <td className="hidden sm:table-cell px-3 py-3 text-center">
           <CalendarExportButtons tour={tour} compact />
         </td>
@@ -136,7 +117,7 @@ const TourRow = memo(function TourRow({
           <button
             type="button"
             onClick={() => onToggle(i)}
-            className="flex items-center justify-center min-h-11 w-11 rounded text-gray-500 hover:text-gray-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-0 transition-colors"
+            className="flex items-center justify-center min-h-11 w-11 rounded text-rock-500 hover:text-rock-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:ring-offset-0 transition-colors"
             aria-expanded={expanded}
             aria-controls={`tour-detail-${i}`}
             aria-label={expanded ? `${tour.title} zuklappen` : `${tour.title} aufklappen`}
@@ -154,42 +135,39 @@ const TourRow = memo(function TourRow({
           </button>
         </td>
       </tr>
-      <tr id={`tour-detail-${i}`} hidden={!expanded} className="sm:hidden bg-gray-50 border-b border-gray-100">
+      <tr id={`tour-detail-${i}`} hidden={!expanded} className="sm:hidden bg-rock-50 border-b border-rock-100">
         <td colSpan={TABLE_COLSPAN} className="px-4 py-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div>
-              <dt className="font-medium text-gray-500">Status</dt>
-              <dd className="flex items-center gap-1.5 text-gray-800">
-                <span
-                  aria-hidden="true"
-                  className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
-                />
+              <dt className="font-medium text-rock-500">Status</dt>
+              <dd className="flex items-center gap-1.5 text-rock-800">
+                <StatusMark status={tour.status} />
                 {STATUS_LABELS[tour.status]}
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Typ</dt>
-              <dd className="text-gray-800">{unknownIfEmpty(tour.tour_type)}</dd>
+              <dt className="font-medium text-rock-500">Typ</dt>
+              <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Anlass</dt>
-              <dd className="text-gray-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
+              <dt className="font-medium text-rock-500">Anlass</dt>
+              <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Dauer</dt>
-              <dd className="text-gray-800">{formatDuration(tour.duration_days)}</dd>
+              <dt className="font-medium text-rock-500">Dauer</dt>
+              <dd className="text-rock-800">{formatDuration(tour.duration_days)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Schwierigkeit</dt>
-              <dd className="text-gray-800">{unknownIfEmpty(tour.difficulty)}</dd>
+              <dt className="font-medium text-rock-500">Schwierigkeit</dt>
+              <dd className="text-rock-800">{unknownIfEmpty(tour.difficulty)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Gruppe</dt>
-              <dd className="text-gray-800">{formatGroups(tour.group)}</dd>
+              <dt className="font-medium text-rock-500">Gruppe</dt>
+              <dd className="text-rock-800">{formatGroups(tour.group)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-gray-500">Leiter/in</dt>
-              <dd className="text-gray-800">{unknownIfEmpty(tour.leader)}</dd>
+              <dt className="font-medium text-rock-500">Leiter/in</dt>
+              <dd className="text-rock-800">{unknownIfEmpty(tour.leader)}</dd>
             </div>
             <div className="flex items-end">
               <CalendarExportButtons tour={tour} />
@@ -285,13 +263,13 @@ export function TableView({
       <div className="scroll-shadow-wrapper">
         <div ref={tableScrollRef} className="overflow-x-auto">
           <table className="w-full text-sm" aria-label="Tourenliste">
-            <thead className="hidden sm:table-header-group bg-gray-50 border-b border-gray-200">
+            <thead className="hidden sm:table-header-group bg-rock-50 border-b border-rock-200">
               <tr>
                 {TABLE_COLUMNS.map((col) => (
                   <th
                     key={col.label}
                     scope="col"
-                    className={`px-4 py-3 font-medium text-gray-600 ${col.center ? "text-center" : "text-left"}`}
+                    className={`px-4 py-3 font-medium text-rock-600 ${col.center ? "text-center" : "text-left"}`}
                   >
                     {col.label}
                   </th>
@@ -302,7 +280,7 @@ export function TableView({
             {visibleTours.length === 0 ? (
               <tbody>
                 <tr>
-                  <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-gray-500">
+                  <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-rock-500">
                     {totalCount === 0 ? (
                       "Keine Touren gefunden."
                     ) : (
@@ -311,7 +289,7 @@ export function TableView({
                         <button
                           type="button"
                           onClick={onResetFilters}
-                          className="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
                         >
                           Filter zurücksetzen
                         </button>
@@ -327,14 +305,17 @@ export function TableView({
                   aria-labelledby={`date-group-${group.startKey || "unknown"}`}
                 >
                   {/* Date group header — scope="rowgroup" + aria-labelledby covers both spec-compliant and legacy AT */}
-                  <tr className="bg-gray-100 border-t-2 border-gray-300">
+                  <tr className="bg-rock-50 border-t border-rock-800/70">
                     <th
                       id={`date-group-${group.startKey || "unknown"}`}
                       scope="rowgroup"
                       colSpan={TABLE_COLSPAN}
-                      className="px-4 py-2 text-left font-normal"
+                      className="px-4 pt-3 pb-1.5 text-left font-normal"
                     >
-                      <time dateTime={group.startKey || undefined} className="text-sm font-semibold text-gray-700">
+                      <time
+                        dateTime={group.startKey || undefined}
+                        className="text-sm font-bold text-rock-900 tabular-nums"
+                      >
                         {formatGroupDate(group.startKey)}
                       </time>
                     </th>
@@ -355,14 +336,14 @@ export function TableView({
         </div>
       </div>
       {itemsToShow < visibleTours.length && (
-        <div className="px-4 py-4 border-t border-gray-200 bg-gray-50 text-center">
+        <div className="px-4 py-4 border-t border-rock-200 bg-rock-50 text-center">
           {/* The visible text is the accessible name (WCAG 2.5.3). Focus stays on the
               button after a click, so keyboard users can keep loading more; the ring
               only shows for keyboard focus. */}
           <button
             type="button"
             onClick={() => startTransition(() => setItemsToShow((prev) => prev + TABLE_ROWS_PER_PAGE))}
-            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-white text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
             Mehr anzeigen ({itemsToShow} von {visibleTours.length})
           </button>

@@ -123,7 +123,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
       className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-y-1.5 gap-x-4 items-start"
     >
       <div className="flex items-center gap-1.5 sm:pt-1">
-        <span id={labelId} className="text-[11px] font-semibold uppercase tracking-wider text-gray-600 shrink-0">
+        <span id={labelId} className="text-[13px] font-semibold text-rock-700 shrink-0">
           {label}
         </span>
         <ResetButton
@@ -155,7 +155,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
             }}
             onBlur={closeList}
             onKeyDown={handleKeyDown}
-            className="w-full sm:max-w-sm px-3 py-2 bg-gray-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
+            className="w-full sm:max-w-sm px-3 py-2 bg-rock-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-rock-500 focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:bg-white transition-colors"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={isListVisible && hasOptions}
@@ -169,7 +169,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
               id={listboxId}
               role="listbox"
               aria-labelledby={labelId}
-              className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-md z-20 max-h-48 overflow-y-auto"
+              className="absolute top-full left-0 right-0 mt-1 bg-white border border-rock-300 rounded-md shadow-md z-20 max-h-48 overflow-y-auto"
             >
               {availableItems.map((item, idx) => (
                 // Keyboard use goes through the combobox input (aria-activedescendant),
@@ -183,8 +183,8 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
                   aria-selected={idx === activeIndex}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => selectItem(item)}
-                  className={`px-3 py-2 text-sm border-b border-gray-100 last:border-b-0 cursor-pointer transition-colors text-gray-700 ${
-                    idx === activeIndex ? "bg-blue-100" : "hover:bg-blue-50"
+                  className={`px-3 py-2 text-sm border-b border-rock-100 last:border-b-0 cursor-pointer transition-colors text-rock-700 ${
+                    idx === activeIndex ? "bg-glacier-100" : "hover:bg-glacier-50"
                   }`}
                 >
                   {item}
@@ -195,7 +195,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
           {isListVisible && !hasOptions && (
             <div
               role="status"
-              className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-md shadow-md z-20 px-3 py-2 text-sm text-gray-500 italic"
+              className="absolute top-full left-0 right-0 mt-1 bg-white border border-rock-300 rounded-md shadow-md z-20 px-3 py-2 text-sm text-rock-500 italic"
             >
               {notFoundMessage}
             </div>

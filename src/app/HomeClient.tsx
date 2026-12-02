@@ -115,7 +115,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             <button
               type="button"
               onClick={retry}
-              className="self-start sm:self-auto shrink-0 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="self-start sm:self-auto shrink-0 rounded-md border border-rock-300 bg-white px-3 py-1.5 text-sm font-medium text-rock-700 hover:bg-rock-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
             >
               Erneut versuchen
             </button>
@@ -135,7 +135,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             <div
               role="tablist"
               aria-label="Ansicht wählen"
-              className="inline-flex w-full sm:w-48 rounded-md border border-gray-300 overflow-hidden mb-4"
+              className="inline-flex w-full sm:w-56 rounded-lg border border-rock-300 bg-white p-0.5 gap-0.5 mb-4"
             >
               <button
                 ref={tableTabRef}
@@ -147,8 +147,8 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 tabIndex={viewMode === "table" ? 0 : -1}
                 onClick={() => setViewMode("table")}
                 onKeyDown={handleTabKeyDown}
-                className={`flex-1 px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                  viewMode === "table" ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"
+                className={`flex-1 rounded-md px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
+                  viewMode === "table" ? "bg-glacier-600 text-white" : "bg-white text-rock-700 hover:bg-rock-50"
                 }`}
               >
                 Tabelle
@@ -163,8 +163,8 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 tabIndex={viewMode === "calendar" ? 0 : -1}
                 onClick={() => setViewMode("calendar")}
                 onKeyDown={handleTabKeyDown}
-                className={`flex-1 px-4 py-1.5 text-sm font-medium border-l border-gray-300 transition-colors cursor-pointer ${
-                  viewMode === "calendar" ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"
+                className={`flex-1 rounded-md px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
+                  viewMode === "calendar" ? "bg-glacier-600 text-white" : "bg-white text-rock-700 hover:bg-rock-50"
                 }`}
               >
                 Kalender
@@ -177,14 +177,14 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               tabIndex={0}
               aria-labelledby={viewMode === "table" ? tableTabId : calendarTabId}
             >
-              <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+              <div className="bg-white rounded-lg border border-rock-200">
                 <ResultsHeader
                   filters={filters}
                   totalCount={allTours.length}
                   visibleCount={visibleTours.length}
                   loadingMore={loadingMore}
                 />
-                <hr className="border-t-2 border-gray-200 m-0" />
+                <hr className="border-t border-rock-200 m-0" />
                 {viewMode === "table" ? (
                   <TableView tours={visibleTours} totalCount={allTours.length} onResetFilters={filters.resetFilters} />
                 ) : (
@@ -205,7 +205,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             })
           }
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 transition-colors cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-glacier-600 text-white shadow-md hover:bg-glacier-700 transition-colors cursor-pointer"
           aria-label="Nach oben"
         >
           <svg

@@ -11,18 +11,18 @@ export const metadata = pageMetadata({
 
 export default function LegalPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-rock-50">
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
-        <Link href="/" className="text-sm text-blue-600 hover:underline mb-6 inline-block">
+        <Link href="/" className="text-sm text-glacier-600 hover:underline mb-6 inline-block">
           <span aria-hidden="true">←</span> Zurück zu UtoTouren
         </Link>
 
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Impressum</h1>
-        <p className="text-sm text-gray-500 mb-8">Stand: März 2026</p>
+        <h1 className="text-2xl font-bold text-rock-900 mb-2">Impressum</h1>
+        <p className="text-sm text-rock-500 mb-8">Stand: März 2026</p>
 
-        <div className="prose prose-sm prose-gray max-w-none space-y-6 text-gray-700">
+        <div className="prose prose-sm prose-gray max-w-none space-y-6 text-rock-700">
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Über diese Anwendung</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Über diese Anwendung</h2>
             <p>
               UtoTouren ist eine kostenlose, quelloffene, nicht-kommerzielle Webanwendung, mit der Nutzer Tourenlisten
               der SAC-Sektion Uto suchen, filtern und als Kalenderdateien exportieren können. Der Quellcode ist
@@ -31,7 +31,7 @@ export default function LegalPage() {
                 href="https://github.com/weiligao/uto-touren"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 github.com/weiligao/uto-touren
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -41,7 +41,7 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Keine Verbindung zur SAC-Sektion Uto</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Keine Verbindung zur SAC-Sektion Uto</h2>
             <p>
               UtoTouren ist ein unabhängiges Projekt. Es ist <strong>nicht</strong> mit der SAC-Sektion Uto oder dem
               Schweizer Alpen-Club (SAC/CAS) verbunden, von diesen unterstützt, gesponsert oder offiziell anerkannt. Der
@@ -50,14 +50,14 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Datenquelle und Genauigkeit</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Datenquelle und Genauigkeit</h2>
             <p>
               Die von UtoTouren angezeigten Tourdaten werden von{" "}
               <a
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 sac-uto.ch
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -72,7 +72,7 @@ export default function LegalPage() {
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 offiziellen SAC-Uto-Website
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -82,7 +82,7 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Nicht-kommerzielle Nutzung</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Nicht-kommerzielle Nutzung</h2>
             <p>
               Diese Anwendung ist vollständig nicht-kommerziell. Sie erzielt keine Einnahmen, verkauft keine Daten an
               Dritte und enthält keine Werbung. Sie wird kostenlos und ausschliesslich als Hilfsmittel für Nutzer von
@@ -91,7 +91,7 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Zulässige Nutzung</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Zulässige Nutzung</h2>
             <p>Mit der Nutzung von UtoTouren erklären Sie sich damit einverstanden, Folgendes zu unterlassen:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>
@@ -111,7 +111,7 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Haftungsausschluss</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Haftungsausschluss</h2>
             <p>
               UtoTouren wird &quot;wie besehen&quot; ohne jegliche Gewährleistung bereitgestellt. Der Autor übernimmt
               keine Haftung für Verluste, Schäden oder Unannehmlichkeiten, die aus der Nutzung dieser Anwendung oder dem
@@ -121,14 +121,14 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Open-Source-Lizenz</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Open-Source-Lizenz</h2>
             <p>
               UtoTouren steht unter der{" "}
               <a
                 href="https://github.com/weiligao/uto-touren/blob/main/LICENSE"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 MIT-Lizenz
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -138,7 +138,7 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Anwendbares Recht und Gerichtsstand</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Anwendbares Recht und Gerichtsstand</h2>
             <p>
               Diese Bedingungen und allfällige Streitigkeiten aus der Nutzung dieser Anwendung unterliegen
               ausschliesslich Schweizer Recht unter Ausschluss der Kollisionsnormen. Ausschliesslicher Gerichtsstand für
@@ -147,14 +147,14 @@ export default function LegalPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Kontakt</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Kontakt</h2>
             <p>
               Für rechtliche Anfragen oder zur Meldung von Problemen eröffnen Sie bitte ein Issue im{" "}
               <a
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 GitHub-Repository
                 <span className="sr-only"> (öffnet neuen Tab)</span>

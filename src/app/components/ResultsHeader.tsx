@@ -1,7 +1,8 @@
 "use client";
 
-import { STATUS_ARIA_LABELS, STATUS_COLORS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
+import { STATUS_ARIA_LABELS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
 import { formatDuration } from "@/lib/utils";
+import { StatusMark } from "@/app/components/StatusMark";
 import type { ReactNode } from "react";
 import { memo, useId, useState } from "react";
 import { chipActive, chipBase, chipInactive, toggleSet } from "./filters/chips";
@@ -127,17 +128,17 @@ export const ResultsHeader = memo(function ResultsHeader({
   const titleLabelId = useId();
 
   return (
-    <div className="border-b border-gray-200">
+    <div className="border-b border-rock-200">
       {/* Header bar */}
       <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h2 className="text-lg font-semibold text-gray-800">Touren</h2>
+        <h2 className="text-lg font-semibold text-rock-800">Touren</h2>
         <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-12">
           <button
             type="button"
             aria-expanded={filtersOpen}
             aria-controls={filterPanelId}
             onClick={() => setFiltersOpen((v) => !v)}
-            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 cursor-pointer"
+            className="flex items-center gap-1.5 text-sm text-rock-500 hover:text-rock-700 cursor-pointer"
           >
             <svg
               aria-hidden="true"
@@ -154,7 +155,7 @@ export const ResultsHeader = memo(function ResultsHeader({
               <>
                 <span
                   aria-hidden="true"
-                  className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-blue-600 text-white text-[10px] font-bold leading-none"
+                  className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-glacier-600 text-white text-[10px] font-bold leading-none"
                 >
                   {activeFilterCount}
                 </span>
@@ -169,9 +170,9 @@ export const ResultsHeader = memo(function ResultsHeader({
               <span
                 aria-hidden="true"
                 data-testid="loading-more"
-                className="inline-flex items-center gap-1.5 text-xs text-gray-500"
+                className="inline-flex items-center gap-1.5 text-xs text-rock-500"
               >
-                <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-glacier-500 animate-pulse" />
                 <span className="hidden sm:inline">Weitere Jahre werden geladen…</span>
                 <span className="sm:hidden">Lädt…</span>
               </span>
@@ -179,7 +180,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             <span
               aria-live="polite"
               title={`${visibleCount} von ${totalCount} Touren angezeigt`}
-              className="text-sm text-gray-500 tabular-nums"
+              className="text-sm text-rock-500 tabular-nums"
             >
               <span aria-hidden="true" className="sm:hidden">
                 {visibleCount} / {totalCount} Touren
@@ -200,7 +201,7 @@ export const ResultsHeader = memo(function ResultsHeader({
         id={filterPanelId}
         hidden={!filtersOpen}
         aria-hidden={!filtersOpen}
-        className="border-t border-gray-100 bg-gray-50/60 px-6 py-4 flex flex-col gap-4"
+        className="border-t border-rock-100 bg-rock-50/60 px-6 py-4 flex flex-col gap-4"
       >
         <ChipFilterRow
           label="Status"
@@ -211,10 +212,7 @@ export const ResultsHeader = memo(function ResultsHeader({
           ariaLabel={(s) => STATUS_ARIA_LABELS[s]}
           renderChip={(s, active) => (
             <>
-              <span
-                aria-hidden="true"
-                className={`inline-block h-2 w-2 rounded-full shrink-0 ${active ? "bg-white/80" : STATUS_COLORS[s]}`}
-              />
+              <StatusMark status={s} inverted={active} className="h-2 w-2" />
               {STATUS_LABELS[s]}
             </>
           )}
@@ -252,12 +250,12 @@ export const ResultsHeader = memo(function ResultsHeader({
           }}
         />
 
-        <div className="border-t border-gray-100 pt-4">
+        <div className="border-t border-rock-100 pt-4">
           <button
             type="button"
             aria-expanded={advancedOpen}
             onClick={() => setAdvancedOpen((v) => !v)}
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-gray-900"
+            className="inline-flex items-center gap-2 text-sm font-medium text-rock-700 hover:text-rock-900"
           >
             <span>Erweiterte Filter</span>
             <svg
@@ -272,7 +270,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             </svg>
             {advancedActiveCount > 0 && (
               <span
-                className="inline-flex items-center justify-center h-5 min-w-5 rounded-full bg-blue-600 px-2 text-[11px] font-bold leading-none text-white"
+                className="inline-flex items-center justify-center h-5 min-w-5 rounded-full bg-glacier-600 px-2 text-[11px] font-bold leading-none text-white"
                 aria-label={`${advancedActiveCount} erweiterte Filter aktiv`}
               >
                 {advancedActiveCount}
@@ -288,11 +286,11 @@ export const ResultsHeader = memo(function ResultsHeader({
                 role="switch"
                 aria-checked={filters.showPastTours}
                 onClick={() => filters.setShowPastTours(!filters.showPastTours)}
-                className="inline-flex items-center gap-2 rounded-full text-sm text-gray-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                className="inline-flex items-center gap-2 rounded-full text-sm text-rock-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-2"
               >
                 <span
                   aria-hidden="true"
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-blue-600" : "bg-gray-200"}`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-glacier-600" : "bg-rock-200"}`}
                 >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${filters.showPastTours ? "translate-x-5" : "translate-x-0"}`}

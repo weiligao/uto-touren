@@ -19,7 +19,7 @@ export function TourTitle({ title, url }: { title: string; url: string | null })
   // Only render link if URL is safe
   if (url && isSafeUrl(url)) {
     return (
-      <a href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+      <a href={url} target="_blank" rel="noopener noreferrer" className="text-glacier-600 hover:underline">
         {title}
         <span className="sr-only"> (öffnet neuen Tab)</span>
         <svg

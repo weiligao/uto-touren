@@ -10,30 +10,31 @@
  */
 
 .uto-calendar {
-  /* Neutral borders (Tailwind gray-200) */
-  --fc-classic-border: rgb(229, 231, 235);
+  /* Neutral borders (rock-200) */
+  --fc-classic-border: var(--color-rock-200);
 
-  /* Buttons: light blue background, blue text (Tailwind blue-50 / blue-600) */
-  --fc-classic-button: rgb(239, 246, 255);
-  --fc-classic-button-border: rgb(229, 231, 235);
-  --fc-classic-button-foreground: rgb(37, 99, 235);
-  --fc-classic-button-strong: rgb(219, 234, 254);
-  --fc-classic-button-strong-border: rgb(229, 231, 235);
-  /* App-standard blue focus ring (Tailwind ring-blue-500) */
-  --fc-classic-button-outline: rgb(59, 130, 246);
-  --fc-classic-ring-color: rgb(59, 130, 246);
+  /* Buttons: glacier-50 background, glacier-700 text */
+  --fc-classic-button: var(--color-glacier-50);
+  --fc-classic-button-border: var(--color-rock-200);
+  --fc-classic-button-foreground: var(--color-glacier-700);
+  --fc-classic-button-strong: var(--color-glacier-100);
+  --fc-classic-button-strong-border: var(--color-rock-200);
+  /* App-standard focus colour */
+  --fc-classic-button-outline: var(--color-glacier-600);
+  --fc-classic-ring-color: var(--color-glacier-600);
 
   /* Events render custom button content, so drop the default event chrome */
   --fc-classic-event: transparent;
-  --fc-classic-event-contrast: rgb(55, 65, 81);
+  --fc-classic-event-contrast: var(--color-rock-700);
 
   /* Day cells */
-  --fc-classic-foreground: rgb(55, 65, 81);
-  --fc-classic-muted-foreground: rgb(75, 85, 99);
+  --fc-classic-foreground: var(--color-rock-700);
+  --fc-classic-muted-foreground: var(--color-rock-600);
   --fc-classic-background: #fff;
+  /* Today: a glacier tint instead of the default yellow */
+  --fc-classic-today: var(--color-glacier-50);
 
-  font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans",
-    "Helvetica Neue", sans-serif;
+  /* Inherit the app font (Atkinson Hyperlegible Next) */
+  font-family: inherit;
   font-size: 0.875rem;
 }

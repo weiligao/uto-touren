@@ -1,3 +1,5 @@
+import { BrandHeader } from "@/app/components/BrandHeader";
+import { LogoMark } from "@/app/components/LogoMark";
 import { TourListTable } from "@/app/components/TourListTable";
 import { pageMetadata } from "@/app/seo";
 import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
@@ -47,26 +49,28 @@ export default async function TourTypePageView(props: Props) {
   const appLink = `/?${new URLSearchParams({ types: encodeList(page.types) })}`;
 
   return (
-    <div className="bg-gray-50 flex-1">
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <p className="text-sm mb-1">
-            <Link href="/" className="text-blue-600 hover:underline">
-              UtoTouren
-            </Link>
-          </p>
-          <h1 className="text-2xl font-bold text-gray-900">{page.name} der SAC-Sektion Uto</h1>
-          <p className="text-sm text-gray-600 mt-1">{page.intro}</p>
-        </div>
-      </header>
+    <div className="flex-1">
+      <BrandHeader>
+        <p className="mb-2 text-sm">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 font-semibold text-white hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <LogoMark className="h-4 w-5" />
+            UtoTouren
+          </Link>
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{page.name} der SAC-Sektion Uto</h1>
+        <p className="mt-1 text-sm text-rock-300 max-w-[70ch]">{page.intro}</p>
+      </BrandHeader>
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <h2 className="text-lg font-semibold text-gray-800">
+          <h2 className="text-lg font-semibold text-rock-800">
             {tours.length === 1 ? "1 ausgeschriebene Tour" : `${tours.length} ausgeschriebene Touren`}
           </h2>
           <Link
             href={appLink}
-            className="inline-block self-start rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            className="inline-block self-start rounded-md bg-glacier-600 px-4 py-2 text-sm font-medium text-white hover:bg-glacier-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
           >
             Im Tourenfinder filtern und exportieren
           </Link>
@@ -74,18 +78,18 @@ export default async function TourTypePageView(props: Props) {
         {tours.length > 0 ? (
           <TourListTable tours={tours} showType={page.types.length > 1} />
         ) : (
-          <p className="bg-white rounded-lg border border-gray-200 px-4 py-8 text-center text-sm text-gray-600">
+          <p className="bg-white rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
             Zurzeit sind keine {page.name} ausgeschrieben. Vergangene Touren finden Sie im{" "}
             <Link
               href={`/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`}
-              className="text-blue-600 underline underline-offset-2"
+              className="text-glacier-600 underline underline-offset-2"
             >
               Tourenfinder
             </Link>
             .
           </p>
         )}
-        <p className="text-xs text-gray-500 mt-4">
+        <p className="text-xs text-rock-500 mt-4">
           Daten von sac-uto.ch, täglich aktualisiert. Anmeldung über den Link zur Tour auf sac-uto.ch.
         </p>
       </main>

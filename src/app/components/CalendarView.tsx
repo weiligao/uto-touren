@@ -1,6 +1,6 @@
 "use client";
 
-import { STATUS_COLORS } from "@/lib/constants";
+import { StatusMark } from "@/app/components/StatusMark";
 import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import type { CalendarRef, EventClickInfo, EventDisplayInfo } from "@fullcalendar/react";
@@ -186,12 +186,10 @@ export function CalendarView({
         return null;
       }
 
-      const dotColor = STATUS_COLORS[tour.status];
-
       return (
         <button
           type="button"
-          className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-[10px] leading-tight text-gray-700 bg-blue-50 hover:bg-blue-100 cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
+          className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-[10px] leading-tight text-rock-700 bg-glacier-50 hover:bg-glacier-100 cursor-pointer focus:outline-none focus:ring-1 focus:ring-glacier-400"
           onClick={(e) => {
             e.stopPropagation();
             eventAnchorRef.current = e.currentTarget;
@@ -199,7 +197,7 @@ export function CalendarView({
           }}
           aria-label={`Tour öffnen: ${tour.title}`}
         >
-          <span aria-hidden="true" className={`shrink-0 inline-block h-2 w-2 rounded-full ${dotColor}`} />
+          <StatusMark status={tour.status} className="h-2 w-2" />
           <span className="truncate font-medium">{tour.title}</span>
         </button>
       );
@@ -225,7 +223,7 @@ export function CalendarView({
     <>
       <div
         ref={calendarContainerRef}
-        className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
+        className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-glacier-500 rounded"
         role="region"
         tabIndex={0}
         aria-label="Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste"
@@ -236,9 +234,9 @@ export function CalendarView({
           initialView="dayGridMonth"
           // v7 hides the toolbar by default; restore the v6 default layout
           headerToolbar={{ start: "title", end: "today prev,next" }}
-          dayHeaderClass="bg-gray-50 text-xs font-semibold text-gray-700"
-          dayCellClass={(info) => (info.isOther ? "bg-gray-50 opacity-50" : "hover:bg-sky-50")}
-          dayCellTopInnerClass="text-xs text-gray-600"
+          dayHeaderClass="bg-rock-50 text-xs font-semibold text-rock-700"
+          dayCellClass={(info) => (info.isOther ? "bg-rock-50 opacity-50" : "hover:bg-rock-50")}
+          dayCellTopInnerClass="text-xs text-rock-600"
           buttonClass="text-xs font-medium"
           initialDate={initialDate}
           events={events}

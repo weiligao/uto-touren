@@ -1,7 +1,69 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-atkinson);
+}
+
+/*
+ * Palette taken from the Swiss national map: cool paper, green-black ink ("rock"),
+ * glacier blue for everything interactive. "blaze" is the red of the white-red-white
+ * trail marker and is used only in the logo, never as a UI colour, so it can't be
+ * confused with the red "full/cancelled" status. "contour" is decorative only.
+ * Text pairs are checked for WCAG AA: rock-500 and darker pass on rock-100 and lighter,
+ * glacier-600 and darker pass on white and glacier-100.
+ */
+@theme {
+  --color-rock-50: #f5f7f6;
+  --color-rock-100: #ecf0ee;
+  --color-rock-200: #dde3e0;
+  --color-rock-300: #c5cdc9;
+  --color-rock-400: #929c98;
+  --color-rock-500: #5f6a66;
+  --color-rock-600: #4f5a56;
+  --color-rock-700: #3a4441;
+  --color-rock-800: #252e2b;
+  --color-rock-900: #18211f;
+
+  --color-glacier-50: #eef4f8;
+  --color-glacier-100: #dae7f0;
+  --color-glacier-200: #b5cfe1;
+  --color-glacier-300: #86b0cc;
+  --color-glacier-400: #4f88b0;
+  --color-glacier-500: #2f6e9a;
+  --color-glacier-600: #1e5a84;
+  --color-glacier-700: #174a6e;
+  --color-glacier-800: #133c59;
+  --color-glacier-900: #0f2e44;
+
+  --color-blaze: #d0261c;
+  --color-contour: #b07a4f;
+}
+
+/*
+ * Arial sized to match Atkinson Hyperlegible Next while the web font loads, so the
+ * swap doesn't shift the layout. Values computed the way next/font does, from the
+ * metrics of Atkinson Hyperlegible (same design and vertical metrics) and Arial.
+ */
+@font-face {
+  font-family: "Atkinson Fallback";
+  src: local("Arial");
+  size-adjust: 99.37%;
+  ascent-override: 95.6%;
+  descent-override: 29.18%;
+  line-gap-override: 0%;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-rock-50);
+    color: var(--color-rock-900);
+  }
+
+  /* Baseline keyboard focus for every control; components may refine it with utilities. */
+  :focus-visible {
+    outline: 2px solid var(--color-glacier-600);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
