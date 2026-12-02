@@ -4,6 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Designed for legibility at small sizes and for low-vision readers: suits a dense
@@ -96,8 +97,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de-CH" className={`${atkinson.variable} h-full antialiased`}>
+    // suppressHydrationWarning: the theme script below may add data-theme to <html>
+    // before React hydrates (this element only; children are still checked).
+    <html lang="de-CH" className={`${atkinson.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
+        {/* Restores a stored light/dark choice before the first paint. Safe: a constant
+            from src/lib/theme.ts, no user input. */}
+        {/* eslint-disable-next-line react/no-danger */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* JSON-LD must be raw script content. Safe: fixed data from this file, and "<" is
             escaped so no value could ever close the script tag. */}
         <script
@@ -109,7 +116,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-white focus:text-glacier-700 focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-glacier-600"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-surface focus:text-glacier-700 focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-glacier-600"
         >
           Zum Hauptinhalt springen
         </a>

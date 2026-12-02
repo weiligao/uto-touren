@@ -1,5 +1,6 @@
 import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
 import Link from "next/link";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export function Footer() {
   return (
@@ -37,7 +38,8 @@ export function Footer() {
               <span className="sr-only"> (öffnet neuen Tab)</span>
             </a>
           </div>
-          <div className="flex items-center gap-3 text-rock-500">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-rock-500">
+            <ThemeSwitcher />
             <span className="tabular-nums">{process.env.NEXT_PUBLIC_APP_VERSION}</span>
             <a
               href="https://github.com/weiligao/uto-touren/releases"

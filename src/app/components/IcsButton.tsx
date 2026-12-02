@@ -306,7 +306,7 @@ export function CalendarExportButtons({
               items[nextIdx]?.focus();
             }
           }}
-          className="fixed z-50 overflow-y-auto min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
+          className="fixed z-50 overflow-y-auto min-w-56 rounded-md border border-rock-200 bg-surface shadow-lg py-1 text-xs"
         >
           {detailLoading ? (
             <>

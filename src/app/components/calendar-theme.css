@@ -30,7 +30,7 @@
   /* Day cells */
   --fc-classic-foreground: var(--color-rock-700);
   --fc-classic-muted-foreground: var(--color-rock-600);
-  --fc-classic-background: #fff;
+  --fc-classic-background: var(--color-surface);
   /* Today: a glacier tint instead of the default yellow */
   --fc-classic-today: var(--color-glacier-50);
 

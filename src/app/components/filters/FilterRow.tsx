@@ -10,7 +10,7 @@ export function ResetButton({ label, onReset, visible }: { label: string; onRese
     <div className={`group relative shrink-0 h-4 w-4 ${visible ? "" : "invisible"}`}>
       <span
         aria-hidden="true"
-        className="flex items-center justify-center h-4 w-4 rounded-full bg-glacier-600 group-hover:bg-red-500 transition-colors pointer-events-none"
+        className="flex items-center justify-center h-4 w-4 rounded-full bg-accent group-hover:bg-red-600 transition-colors pointer-events-none"
       >
         <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
