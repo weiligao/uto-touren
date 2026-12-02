@@ -215,8 +215,6 @@ export function TableView({
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [itemsToShow, setItemsToShow] = useState(TABLE_ROWS_PER_PAGE);
   const [, startTransition] = useTransition();
-  const previousTourLengthRef = useRef(totalCount);
-  const previousVisibleCountRef = useRef<number | null>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
 
   const toggleRow = useCallback((i: number) => {
@@ -237,27 +235,18 @@ export function TableView({
 
   const groupedTours = useMemo(() => groupByDate(paginatedTours), [paginatedTours]);
 
-  // Reset state when data changes. Use refs to detect actual changes without triggering
-  // on first render. Since visibleTours is derived from tours, we check both:
-  // - tours.length: detects when data is loaded/refreshed
-  // - visibleTours.length: detects when filters are applied/removed
-  useEffect(() => {
-    const tourCountChanged = previousTourLengthRef.current !== totalCount;
-    const filterChanged =
-      previousVisibleCountRef.current !== null && previousVisibleCountRef.current !== visibleTours.length;
-
-    if (tourCountChanged) {
-      previousTourLengthRef.current = totalCount;
-      setExpandedRows(new Set());
-      setItemsToShow(TABLE_ROWS_PER_PAGE);
-    } else if (filterChanged) {
-      setExpandedRows(new Set());
-      setItemsToShow(TABLE_ROWS_PER_PAGE);
-    }
-
-    // Always keep ref in sync so filterChanged compares against the true previous value
-    previousVisibleCountRef.current = visibleTours.length;
-  }, [totalCount, visibleTours.length]);
+  // Start again at the first page, with all rows collapsed, whenever the tours change:
+  // HomeClient memoizes the filtered list, so a new array means other filters or newly
+  // loaded data. Comparing counts instead missed filter changes with equal results, and
+  // expanded rows (keyed by position) then pointed at different tours.
+  // Adjusting state during render avoids an extra render with the stale page:
+  // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
+  const [pagedTours, setPagedTours] = useState(tours);
+  if (pagedTours !== tours) {
+    setPagedTours(tours);
+    setExpandedRows(new Set());
+    setItemsToShow(TABLE_ROWS_PER_PAGE);
+  }
 
   // Update scroll shadow visibility based on scroll position and overflow
   useEffect(() => {
