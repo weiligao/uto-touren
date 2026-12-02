@@ -86,3 +86,29 @@ describe("TableView without filters", () => {
     expect(screen.queryByRole("button", { name: "Filter zurücksetzen" })).toBeNull();
   });
 });
+
+describe("TableView type column", () => {
+  /** Header labels, and the number of cells in the first tour row. */
+  function layout() {
+    const headers = screen.getAllByRole("columnheader").map((th) => th.textContent);
+    const firstRow = screen.getAllByRole("row").find((row) => row.querySelector("td a"));
+    return { headers, cells: firstRow?.querySelectorAll("td").length ?? 0 };
+  }
+
+  it("shows the type by default", () => {
+    render(<TableView tours={tours("Hochtour", 3)} totalCount={3} />);
+
+    const { headers, cells } = layout();
+    expect(headers).toContain("Typ");
+    expect(cells).toBe(headers.length + 1); // + the phone-only expand cell
+  });
+
+  it("leaves out the type column, its header and the phone detail entry when asked", () => {
+    const { container } = render(<TableView tours={tours("Hochtour", 3)} totalCount={3} showType={false} />);
+
+    const { headers, cells } = layout();
+    expect(headers).not.toContain("Typ");
+    expect(cells).toBe(headers.length + 1);
+    expect([...container.querySelectorAll("dt")].map((dt) => dt.textContent)).not.toContain("Typ");
+  });
+});

@@ -9,9 +9,11 @@ import { CalendarExportButtons } from "./IcsButton";
 import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
 
+const TYPE_COLUMN = "Typ";
+
 const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
   { label: "Status", center: true },
-  { label: "Typ" },
+  { label: TYPE_COLUMN },
   { label: "Anlass" },
   { label: "Dauer" },
   { label: "Schwierigkeit" },
@@ -19,8 +21,10 @@ const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
   { label: "Titel" },
   { label: "Leiter/in" },
 ];
-// +1 calendar-button column (desktop only) +1 expand-button column (mobile only)
-const TABLE_COLSPAN = TABLE_COLUMNS.length + 2;
+/** Columns shown, without "Typ" where every tour has the same type. */
+function visibleColumns(showType: boolean) {
+  return showType ? TABLE_COLUMNS : TABLE_COLUMNS.filter((col) => col.label !== TYPE_COLUMN);
+}
 
 // --- Date grouping helpers ---
 
@@ -77,11 +81,15 @@ const TourRow = memo(function TourRow({
   i,
   expanded,
   onToggle,
+  showType,
+  colSpan,
 }: {
   tour: Tour;
   i: number;
   expanded: boolean;
   onToggle: (i: number) => void;
+  showType: boolean;
+  colSpan: number;
 }) {
   return (
     <>
@@ -89,9 +97,11 @@ const TourRow = memo(function TourRow({
         <td className="hidden sm:table-cell px-4 py-3 text-center">
           <StatusMark status={tour.status} labelled className="h-3 w-3" />
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          {unknownIfEmpty(tour.tour_type)}
-        </td>
+        {showType && (
+          <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
+            {unknownIfEmpty(tour.tour_type)}
+          </td>
+        )}
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}
         </td>
@@ -136,7 +146,7 @@ const TourRow = memo(function TourRow({
         </td>
       </tr>
       <tr id={`tour-detail-${i}`} hidden={!expanded} className="sm:hidden bg-rock-50 border-b border-rock-100">
-        <td colSpan={TABLE_COLSPAN} className="px-4 py-3">
+        <td colSpan={colSpan} className="px-4 py-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div>
               <dt className="font-medium text-rock-500">Status</dt>
@@ -145,10 +155,12 @@ const TourRow = memo(function TourRow({
                 {STATUS_LABELS[tour.status]}
               </dd>
             </div>
-            <div>
-              <dt className="font-medium text-rock-500">Typ</dt>
-              <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
-            </div>
+            {showType && (
+              <div>
+                <dt className="font-medium text-rock-500">Typ</dt>
+                <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
+              </div>
+            )}
             <div>
               <dt className="font-medium text-rock-500">Anlass</dt>
               <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
@@ -189,6 +201,7 @@ export function TableView({
   totalCount,
   onResetFilters,
   pageSize = TABLE_ROWS_PER_PAGE,
+  showType = true,
 }: {
   /** Tours to show, already filtered. */
   tours: Tour[];
@@ -198,7 +211,12 @@ export function TableView({
   onResetFilters?: () => void;
   /** Rows shown at first and added by each "Mehr anzeigen". */
   pageSize?: number;
+  /** Show the tour type; off where every tour has the same type, e.g. a single-type page. */
+  showType?: boolean;
 }) {
+  const columns = visibleColumns(showType);
+  // +1 calendar-button column (desktop only) +1 expand-button column (mobile only)
+  const colSpan = columns.length + 2;
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [itemsToShow, setItemsToShow] = useState(pageSize);
   const [, startTransition] = useTransition();
@@ -273,7 +291,7 @@ export function TableView({
           <table className="w-full text-sm" aria-label="Tourenliste">
             <thead className="hidden sm:table-header-group bg-rock-50 border-b border-rock-200">
               <tr>
-                {TABLE_COLUMNS.map((col) => (
+                {columns.map((col) => (
                   <th
                     key={col.label}
                     scope="col"
@@ -288,7 +306,7 @@ export function TableView({
             {visibleTours.length === 0 ? (
               <tbody>
                 <tr>
-                  <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-rock-500">
+                  <td colSpan={colSpan} className="px-6 py-16 text-center text-sm text-rock-500">
                     {totalCount === 0 ? (
                       "Keine Touren gefunden."
                     ) : (
@@ -321,7 +339,7 @@ export function TableView({
                     <th
                       id={`date-group-${group.startKey || "unknown"}`}
                       scope="rowgroup"
-                      colSpan={TABLE_COLSPAN}
+                      colSpan={colSpan}
                       className="px-4 pt-3 pb-1.5 text-left font-normal"
                     >
                       <time
@@ -339,6 +357,8 @@ export function TableView({
                       i={i}
                       expanded={expandedRows.has(i)}
                       onToggle={toggleRow}
+                      showType={showType}
+                      colSpan={colSpan}
                     />
                   ))}
                 </tbody>

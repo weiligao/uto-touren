@@ -75,7 +75,12 @@ export default async function TourTypePageView(props: Props) {
                 rounded corners. Safe here: the export menus open inside the table's own
                 scroll container, which clips them anyway. All upcoming tours are on one
                 page, so the HTML lists every tour, as before. */}
-            <TableView tours={tours} totalCount={tours.length} pageSize={Math.max(tours.length, TABLE_ROWS_PER_PAGE)} />
+            <TableView
+              tours={tours}
+              totalCount={tours.length}
+              pageSize={Math.max(tours.length, TABLE_ROWS_PER_PAGE)}
+              showType={page.types.length > 1}
+            />
           </div>
         ) : (
           <p className="bg-white rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
