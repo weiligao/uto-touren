@@ -41,7 +41,7 @@ function downloadIcs(tour: Tour, description?: string, registrationDate?: string
 }
 
 const BTN_BASE =
-  "inline-flex items-center rounded-md text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer";
+  "inline-flex items-center rounded-md text-xs font-medium text-glacier-600 bg-glacier-50 hover:bg-glacier-100 transition-colors cursor-pointer";
 
 export function CalendarExportButtons({
   tour,
@@ -249,7 +249,7 @@ export function CalendarExportButtons({
               items[nextIdx]?.focus();
             }
           }}
-          className="absolute right-0 top-full mt-1 z-50 min-w-56 rounded-md border border-gray-200 bg-white shadow-lg py-1 text-xs"
+          className="absolute right-0 top-full mt-1 z-50 min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
         >
           {detailLoading ? (
             <>
@@ -265,11 +265,11 @@ export function CalendarExportButtons({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
+                className="flex items-center gap-2 px-3 py-2 text-rock-700 hover:bg-rock-50"
               >
                 <svg
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-blue-500"
+                  className="h-3.5 w-3.5 shrink-0 text-glacier-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -292,7 +292,7 @@ export function CalendarExportButtons({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
+                  className="flex items-center gap-2 px-3 py-2 text-rock-700 hover:bg-rock-50"
                 >
                   <svg
                     aria-hidden="true"
@@ -312,7 +312,7 @@ export function CalendarExportButtons({
                   <span className="sr-only"> (öffnet neuen Tab)</span>
                 </a>
               )}
-              <div role="separator" className="border-t border-gray-100 my-1" />
+              <div role="separator" className="border-t border-rock-100 my-1" />
               <button
                 role="menuitem"
                 tabIndex={-1}
@@ -320,11 +320,11 @@ export function CalendarExportButtons({
                 onClick={() => {
                   void handleIcsDownload();
                 }}
-                className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
+                className="w-full flex items-center gap-2 px-3 py-2 text-rock-700 hover:bg-rock-50"
               >
                 <svg
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-gray-500"
+                  className="h-3.5 w-3.5 shrink-0 text-rock-500"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

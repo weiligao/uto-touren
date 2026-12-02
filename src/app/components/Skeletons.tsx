@@ -6,7 +6,7 @@
  */
 
 /** A placeholder block; size and shape come from className, colour from tone. */
-function Bone({ className = "", tone = "bg-gray-200" }: { className?: string; tone?: string }) {
+function Bone({ className = "", tone = "bg-rock-200" }: { className?: string; tone?: string }) {
   return <span className={`block animate-pulse rounded ${tone} ${className}`} />;
 }
 
@@ -23,8 +23,8 @@ export function ToursSkeleton() {
   return (
     <div aria-hidden="true" data-testid="tours-skeleton">
       <Bone className="h-8 w-full sm:w-48 mb-4 rounded-md" />
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="border-b border-gray-200">
+      <div className="bg-white rounded-lg shadow-sm border border-rock-200">
+        <div className="border-b border-rock-200">
           <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <Bone className="h-6 w-20" />
             <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-12">
@@ -32,7 +32,7 @@ export function ToursSkeleton() {
               <Bone className="h-4 w-40" />
             </div>
           </div>
-          <div className="border-t border-gray-100 bg-gray-50/60 px-6 py-4 flex flex-col gap-4">
+          <div className="border-t border-rock-100 bg-rock-50/60 px-6 py-4 flex flex-col gap-4">
             {FILTER_ROWS.map((chips, i) => (
               <div key={i} className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-y-1.5 gap-x-4 items-start">
                 <Bone className="h-3 w-16 sm:mt-1.5" />
@@ -43,26 +43,26 @@ export function ToursSkeleton() {
                 </div>
               </div>
             ))}
-            <div className="border-t border-gray-100 pt-4">
+            <div className="border-t border-rock-100 pt-4">
               <Bone className="h-5 w-32" />
             </div>
           </div>
         </div>
-        <hr className="border-t-2 border-gray-200 m-0" />
-        <div className="hidden sm:flex gap-6 bg-gray-50 border-b border-gray-200 px-4 py-3.5">
+        <hr className="border-t-2 border-rock-200 m-0" />
+        <div className="hidden sm:flex gap-6 bg-rock-50 border-b border-rock-200 px-4 py-3.5">
           {["w-10", "w-8", "w-12", "w-10", "w-20", "w-14", "w-24", "w-16"].map((w, i) => (
             <Bone key={i} className={`h-3.5 ${w}`} />
           ))}
         </div>
         {DATE_GROUPS.map((rows, g) => (
           <div key={g}>
-            <div className="bg-gray-100 border-t-2 border-gray-300 px-4 py-2.5">
+            <div className="bg-rock-100 border-t-2 border-rock-300 px-4 py-2.5">
               <Bone className="h-4 w-56 max-w-full" />
             </div>
             {Array.from({ length: rows }, () => {
               const width = TITLE_WIDTHS[row++ % TITLE_WIDTHS.length];
               return (
-                <div key={row} className="flex items-center gap-6 border-b border-gray-100 px-4 py-3 sm:py-3.5">
+                <div key={row} className="flex items-center gap-6 border-b border-rock-100 px-4 py-3 sm:py-3.5">
                   <Bone className="hidden sm:block h-3 w-3 shrink-0 rounded-full" />
                   <Bone className="hidden sm:block h-4 w-8 shrink-0" />
                   <Bone className="hidden sm:block h-4 w-12 shrink-0" />
@@ -97,16 +97,16 @@ export function CalendarSkeleton() {
           <Bone className="h-9 w-20 rounded-md" />
         </div>
       </div>
-      <div className="grid grid-cols-7 gap-px rounded border border-gray-200 bg-gray-200 overflow-hidden">
+      <div className="grid grid-cols-7 gap-px rounded border border-rock-200 bg-rock-200 overflow-hidden">
         {Array.from({ length: 7 }, (_, i) => (
-          <div key={`h${i}`} className="bg-gray-50 px-1 py-2">
+          <div key={`h${i}`} className="bg-rock-50 px-1 py-2">
             <Bone className="h-3 w-6 mx-auto" />
           </div>
         ))}
         {Array.from({ length: 35 }, (_, i) => (
           <div key={i} className="bg-white h-10 sm:h-36 p-1">
             <Bone className="h-3 w-4 ml-auto" />
-            {i % 4 === 1 && <Bone className="h-3 w-full mt-2" tone="bg-blue-100" />}
+            {i % 4 === 1 && <Bone className="h-3 w-full mt-2" tone="bg-glacier-100" />}
           </div>
         ))}
       </div>
@@ -122,7 +122,7 @@ export function MenuSkeleton() {
         <Bone className="h-3.5 w-3.5 shrink-0" />
         <Bone className="h-3 w-36" />
       </div>
-      <div className="border-t border-gray-100 my-1" />
+      <div className="border-t border-rock-100 my-1" />
       <div className="flex items-center gap-2 px-3 py-2.5">
         <Bone className="h-3.5 w-3.5 shrink-0" />
         <Bone className="h-3 w-32" />

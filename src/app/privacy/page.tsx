@@ -1,3 +1,4 @@
+import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
 
@@ -11,18 +12,17 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="flex-1">
+      <BrandHeader compact>
+        <HomeLink size="md" />
+      </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
-        <Link href="/" className="text-sm text-blue-600 hover:underline mb-6 inline-block">
-          <span aria-hidden="true">←</span> Zurück zu UtoTouren
-        </Link>
+        <h1 className="text-2xl font-bold text-rock-900 mb-2">Datenschutzerklärung</h1>
+        <p className="text-sm text-rock-500 mb-8">Stand: November 2026</p>
 
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Datenschutzerklärung</h1>
-        <p className="text-sm text-gray-500 mb-8">Stand: November 2026</p>
-
-        <div className="prose prose-sm prose-gray max-w-none space-y-6 text-gray-700">
+        <div className="prose prose-sm prose-gray max-w-none space-y-6 text-rock-700">
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Überblick</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Überblick</h2>
             <p>
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Verantwortliche Stelle</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Verantwortliche Stelle</h2>
             <p>
               Verantwortlich für die Datenverarbeitung im Zusammenhang mit UtoTouren ist die Person, die diese Anwendung
               unter dem GitHub-Konto{" "}
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 github.com/weiligao
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 GitHub Issue Tracker
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Von uns selbst erhobene Daten</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Von uns selbst erhobene Daten</h2>
             <p>UtoTouren selbst erhebt, speichert oder verarbeitet keine der folgenden Daten:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>Namen, E-Mail-Adressen oder sonstige Kontoinformationen</li>
@@ -71,14 +71,14 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Hosting und Server-Logs (Vercel)</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Hosting und Server-Logs (Vercel)</h2>
             <p>
               Diese Anwendung wird von{" "}
               <a
                 href="https://vercel.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Vercel Inc.
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -92,7 +92,7 @@ export default function PrivacyPage() {
                 href="https://vercel.com/legal/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Datenschutzerklärung von Vercel
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -108,10 +108,10 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Anfragebegrenzung und MCP-Schnittstelle</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Anfragebegrenzung und MCP-Schnittstelle</h2>
             <p>
               Über die öffentliche{" "}
-              <Link href="/mcp" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">
+              <Link href="/mcp" className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800">
                 MCP-Schnittstelle
               </Link>{" "}
               können KI-Assistenten die Tourendaten abfragen. Dabei werden keine Suchanfragen gespeichert. Um Missbrauch
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
                 href="https://upstash.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Upstash
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -135,7 +135,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Internationale Datenübermittlung</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Internationale Datenübermittlung</h2>
             <p>
               Da UtoTouren auf Vercel gehostet wird, werden Server-Logdaten in den USA verarbeitet. Vercel ist nach dem
               Swiss-U.S. Data Privacy Framework zertifiziert; die Schweiz anerkennt für Unternehmen mit dieser
@@ -145,7 +145,7 @@ export default function PrivacyPage() {
                 href="https://vercel.com/legal/privacy-policy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Datenschutzerklärung von Vercel
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -160,7 +160,7 @@ export default function PrivacyPage() {
                 href="https://upstash.com/trust/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Datenschutzerklärung von Upstash
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -170,14 +170,14 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Drittanbieter-Datenquelle</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Drittanbieter-Datenquelle</h2>
             <p>
               UtoTouren zeigt Tourdaten an, die von{" "}
               <a
                 href="https://www.sac-uto.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 sac-uto.ch
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -191,7 +191,7 @@ export default function PrivacyPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-gray-900 mb-2">Ihre Rechte nach nDSG</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Ihre Rechte nach nDSG</h2>
             <p>
               Das Schweizer Bundesgesetz über den Datenschutz gewährt Ihnen folgende Rechte in Bezug auf Ihre
               personenbezogenen Daten:
@@ -224,7 +224,7 @@ export default function PrivacyPage() {
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 GitHub Issue Tracker
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -234,7 +234,7 @@ export default function PrivacyPage() {
                 href="https://www.edoeb.admin.ch"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-blue-600 underline underline-offset-2 hover:text-blue-800"
+                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
               >
                 Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)
                 <span className="sr-only"> (öffnet neuen Tab)</span>

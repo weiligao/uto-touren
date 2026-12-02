@@ -1,6 +1,7 @@
 "use client";
 
-import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_COLORS, STATUS_LABELS } from "@/lib/constants";
+import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_LABELS } from "@/lib/constants";
+import { StatusMark } from "@/app/components/StatusMark";
 import type { Tour } from "@/lib/types";
 import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
 import type { RefObject } from "react";
@@ -180,18 +181,18 @@ export function TourTooltip({
           }
         }
       }}
-      className="fixed z-50 bg-white border border-gray-200 rounded-lg p-3 shadow-lg"
+      className="fixed z-50 bg-white border border-rock-200 rounded-lg p-3 shadow-lg"
       style={dialogStyle}
     >
       <div className="flex items-start justify-between gap-2 mb-3">
-        <p id={titleId} className="font-semibold text-sm text-gray-900">
+        <p id={titleId} className="font-semibold text-sm text-rock-900">
           <TourTitle title={tour.title} url={tour.detail_url} />
         </p>
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
-          className="shrink-0 p-0.5 rounded text-gray-500 hover:text-gray-700 cursor-pointer"
+          className="shrink-0 p-0.5 rounded text-rock-500 hover:text-rock-700 cursor-pointer"
           aria-label="Schliessen"
         >
           <svg
@@ -208,38 +209,35 @@ export function TourTooltip({
       </div>
       <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
-          <dt className="font-medium text-gray-500">Status</dt>
-          <dd className="flex items-center gap-1.5 text-gray-800">
-            <span
-              aria-hidden="true"
-              className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
-            />
+          <dt className="font-medium text-rock-500">Status</dt>
+          <dd className="flex items-center gap-1.5 text-rock-800">
+            <StatusMark status={tour.status} />
             {STATUS_LABELS[tour.status]}
           </dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Typ</dt>
-          <dd className="text-gray-800">{unknownIfEmpty(tour.tour_type)}</dd>
+          <dt className="font-medium text-rock-500">Typ</dt>
+          <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Anlass</dt>
-          <dd className="text-gray-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
+          <dt className="font-medium text-rock-500">Anlass</dt>
+          <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Dauer</dt>
-          <dd className="text-gray-800">{formatDuration(tour.duration_days)}</dd>
+          <dt className="font-medium text-rock-500">Dauer</dt>
+          <dd className="text-rock-800">{formatDuration(tour.duration_days)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Schwierigkeit</dt>
-          <dd className="text-gray-800">{unknownIfEmpty(tour.difficulty)}</dd>
+          <dt className="font-medium text-rock-500">Schwierigkeit</dt>
+          <dd className="text-rock-800">{unknownIfEmpty(tour.difficulty)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Gruppe</dt>
-          <dd className="text-gray-800">{formatGroups(tour.group)}</dd>
+          <dt className="font-medium text-rock-500">Gruppe</dt>
+          <dd className="text-rock-800">{formatGroups(tour.group)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-gray-500">Leiter/in</dt>
-          <dd className="text-gray-800">{unknownIfEmpty(tour.leader)}</dd>
+          <dt className="font-medium text-rock-500">Leiter/in</dt>
+          <dd className="text-rock-800">{unknownIfEmpty(tour.leader)}</dd>
         </div>
       </dl>
       <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />

@@ -2,14 +2,25 @@ import { Footer } from "@/app/components/Footer";
 import { APP_URL, SITE_OPEN_GRAPH } from "@/app/seo";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+// Designed for legibility at small sizes and for low-vision readers: suits a dense
+// tour table read on a phone outdoors. Variable font, self-hosted by next/font.
+// Next has no fallback metrics for this font yet, so the metric-matched fallback
+// ("Atkinson Fallback") is declared in globals.css to avoid layout shift on swap.
+const atkinson = Atkinson_Hyperlegible_Next({
+  variable: "--font-atkinson",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["Atkinson Fallback", "Arial", "sans-serif"],
 });
+
+export const viewport: Viewport = {
+  themeColor: "#18211f",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
@@ -85,7 +96,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de-CH" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="de-CH" className={`${atkinson.variable} h-full antialiased`}>
       <head>
         {/* JSON-LD must be raw script content. Safe: fixed data from this file, and "<" is
             escaped so no value could ever close the script tag. */}
@@ -98,7 +109,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-white focus:text-blue-700 focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-blue-600"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-white focus:text-glacier-700 focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-glacier-600"
         >
           Zum Hauptinhalt springen
         </a>

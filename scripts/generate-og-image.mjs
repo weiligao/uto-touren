@@ -1,66 +1,44 @@
-// Generates the OG image:
+// Generates the OG image from the brand (scripts/brand.mjs):
 //   public/og-image.png — 1200×630 landscape (Facebook, LinkedIn, Twitter/X, WhatsApp, etc.)
-// Run with: node scripts/generate-og-image.mjs
-// Requires: npm install -D sharp
+// The layout echoes the app header: ink field, map contour lines, blaze mark, left-aligned text.
+// Run with: npm run generate-og-image
 
 import { dirname, resolve } from "path";
 import sharp from "sharp";
 import { fileURLToPath } from "url";
+import { contourPaths, INK, MARK_PATHS, PAPER_MUTED } from "./brand.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-function buildLandscapeSvg(W, H) {
-  const CX = W / 2;
+const W = 1200;
+const H = 630;
+const FONT = "'Atkinson Hyperlegible Next', 'Helvetica Neue', Arial, sans-serif";
 
-  // Mountain: scale so width ≈ 35% of canvas width
-  const MTN_S = (W * 0.35) / 20;
-  const MTN_W = 20 * MTN_S;
-  const MTN_H = 13 * MTN_S;
-  const MTN_TX = (W - MTN_W) / 2;
-
-  // Title: ~13% of canvas height
-  const NAME_SIZE = Math.round(H * 0.13);
-  const NAME_CAP = Math.round(NAME_SIZE * 0.72);
-  const NAME_DESC = Math.round(NAME_SIZE * 0.2);
-
-  // Slogan: ~6% of canvas height
-  const SLOGAN_SIZE = Math.round(H * 0.06);
-  const SLOGAN_CAP = Math.round(SLOGAN_SIZE * 0.72);
-
-  const GAP1 = Math.round(H * 0.04);
-  const GAP2 = Math.round(H * 0.05);
-  const BLOCK_H = MTN_H + GAP1 + NAME_CAP + NAME_DESC + GAP2 + SLOGAN_CAP;
-  const MTN_TY = Math.round((H - BLOCK_H) / 2);
-  const NAME_Y = MTN_TY + MTN_H + GAP1 + NAME_CAP;
-  const SLOGAN_Y = NAME_Y + NAME_DESC + GAP2 + SLOGAN_CAP;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-  <rect width="${W}" height="${H}" fill="#2563eb"/>
-  <g transform="translate(${MTN_TX},${MTN_TY}) scale(${MTN_S})">
-    <path d="M0 13 L7 0 L11 6 L14 2 L20 13 Z" fill="white"/>
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
+  <defs>
+    <linearGradient id="fade" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="${W}" height="${H}" fill="${INK}"/>
+  <g mask="url(#m)">
+    <svg x="560" y="-40" width="720" height="710" viewBox="250 -20 380 160" preserveAspectRatio="none">${contourPaths(0.35)}</svg>
   </g>
-  <text x="${CX}" y="${NAME_Y}"
-        text-anchor="middle"
-        font-family="'Segoe UI', Arial, Helvetica, sans-serif"
-        font-size="${NAME_SIZE}" font-weight="700" fill="white" letter-spacing="-1">UtoTouren</text>
-  <text x="${CX}" y="${SLOGAN_Y}"
-        text-anchor="middle"
-        font-family="'Segoe UI', Arial, Helvetica, sans-serif"
-        font-size="${SLOGAN_SIZE}" fill="#bfdbfe">SAC Uto Touren suchen, filtern und exportieren.</text>
+  <g transform="translate(88,150) scale(4.4)"><g transform="translate(-3,-5)">${MARK_PATHS}</g></g>
+  <text x="84" y="380" font-family="${FONT}" font-size="104" font-weight="700" fill="#fff" letter-spacing="-2">UtoTouren</text>
+  <text x="88" y="450" font-family="${FONT}" font-size="34" fill="${PAPER_MUTED}">Touren und Kurse der SAC-Sektion Uto</text>
+  <text x="88" y="496" font-family="${FONT}" font-size="34" fill="${PAPER_MUTED}">finden, filtern und in den Kalender übernehmen</text>
 </svg>`;
-}
 
-async function generate(svg, filename) {
-  const outPath = resolve(__dirname, `../public/${filename}`);
-  try {
-    await sharp(Buffer.from(svg)).png().toFile(outPath);
-    // eslint-disable-next-line no-console
-    console.log(`Written: ${outPath}`);
-  } catch (err) {
-    // eslint-disable-next-line no-console
-    console.error(`Failed to write ${filename}:`, err.message);
-    process.exit(1);
-  }
+const outPath = resolve(__dirname, "../public/og-image.png");
+try {
+  await sharp(Buffer.from(svg)).png().toFile(outPath);
+  // eslint-disable-next-line no-console
+  console.log(`Written: ${outPath}`);
+} catch (err) {
+  // eslint-disable-next-line no-console
+  console.error("Failed to write og-image.png:", err.message);
+  process.exit(1);
 }
-
-await generate(buildLandscapeSvg(1200, 630), "og-image.png");

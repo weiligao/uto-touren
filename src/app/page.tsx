@@ -1,4 +1,6 @@
 import HomeClient from "@/app/HomeClient";
+import { BrandHeader } from "@/app/components/BrandHeader";
+import { LogoMark } from "@/app/components/LogoMark";
 import { getUpcomingCachedTours } from "@/server/upcoming-tours";
 import { Suspense } from "react";
 
@@ -12,29 +14,18 @@ export default async function Home() {
   const initialTours = await getUpcomingCachedTours();
 
   return (
-    <div className="bg-gray-50 flex-1">
+    <div className="flex-1">
       {/* Header rendered server-side: h1 and description are in the initial HTML
           for crawlers and LCP without requiring JavaScript. */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 leading-none">
-            <svg
-              aria-hidden="true"
-              className="h-6 w-6 text-blue-600 shrink-0 self-center"
-              fill="none"
-              viewBox="0 0 20 14"
-              stroke="currentColor"
-              strokeWidth={1.5}
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M0 13 L7 0 L11 6 L14 2 L20 13 Z" />
-            </svg>
-            UtoTouren
-          </h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Touren von sac-uto.ch suchen, filtern und in Google Kalender oder als .ics exportieren
-          </p>
-        </div>
-      </header>
+      <BrandHeader>
+        <h1 className="flex items-center gap-3 text-[1.75rem] font-bold leading-none tracking-tight">
+          <LogoMark className="h-8 w-9" />
+          UtoTouren
+        </h1>
+        <p className="mt-2 text-sm text-rock-300 max-w-[60ch]">
+          Touren und Kurse der SAC-Sektion Uto finden, filtern und in den Kalender übernehmen
+        </p>
+      </BrandHeader>
       {/* Suspense required because HomeClient uses useSearchParams. */}
       <Suspense>
         <HomeClient initialTours={initialTours} />

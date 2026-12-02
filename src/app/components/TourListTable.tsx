@@ -1,5 +1,6 @@
 import { TourTitle } from "@/app/components/TourTitle";
-import { STATUS_COLORS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
+import { StatusMark } from "@/app/components/StatusMark";
+import { STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
 import type { Tour } from "@/lib/types";
 import { formatDuration, formatGroups, unknownIfEmpty } from "@/lib/utils";
 
@@ -25,9 +26,9 @@ function formatDate(startDate: string): string {
  */
 export function TourListTable({ tours, showType }: { tours: Tour[]; showType: boolean }) {
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-lg shadow-sm border border-rock-200 overflow-hidden">
       <table className="w-full text-sm">
-        <thead className="hidden sm:table-header-group bg-gray-50 border-b border-gray-200 text-left text-gray-600">
+        <thead className="hidden sm:table-header-group bg-rock-50 border-b border-rock-200 text-left text-rock-600">
           <tr>
             <th scope="col" className="px-4 py-3 font-medium">
               Datum
@@ -56,16 +57,16 @@ export function TourListTable({ tours, showType }: { tours: Tour[]; showType: bo
         </thead>
         <tbody>
           {tours.map((tour, i) => (
-            <tr key={tour.detail_url ?? i} className="border-b border-gray-100 last:border-b-0 align-top">
-              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+            <tr key={tour.detail_url ?? i} className="border-b border-rock-100 last:border-b-0 align-top">
+              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
                 <time dateTime={tour.start_date}>{formatDate(tour.start_date)}</time>
               </td>
-              <td className="px-4 py-3 text-gray-900">
-                <span className="sm:hidden block text-xs text-gray-600 mb-0.5">
+              <td className="px-4 py-3 text-rock-900">
+                <span className="sm:hidden block text-xs text-rock-600 mb-0.5">
                   <time dateTime={tour.start_date}>{formatDate(tour.start_date)}</time>
                 </span>
                 <TourTitle title={tour.title} url={tour.detail_url} />
-                <span className="sm:hidden block text-xs text-gray-600 mt-1">
+                <span className="sm:hidden block text-xs text-rock-600 mt-1">
                   {[
                     showType ? (TYPE_LABELS.get(tour.tour_type) ?? tour.tour_type) : null,
                     unknownIfEmpty(tour.difficulty),
@@ -78,23 +79,20 @@ export function TourListTable({ tours, showType }: { tours: Tour[]; showType: bo
                 </span>
               </td>
               {showType && (
-                <td className="hidden sm:table-cell px-4 py-3 text-gray-700">
+                <td className="hidden sm:table-cell px-4 py-3 text-rock-700">
                   {TYPE_LABELS.get(tour.tour_type) ?? unknownIfEmpty(tour.tour_type)}
                 </td>
               )}
-              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
                 {unknownIfEmpty(tour.difficulty)}
               </td>
-              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
+              <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
                 {formatDuration(tour.duration_days)}
               </td>
-              <td className="hidden sm:table-cell px-4 py-3 text-gray-700">{formatGroups(tour.group)}</td>
-              <td className="hidden sm:table-cell px-4 py-3 text-gray-700">
+              <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(tour.group)}</td>
+              <td className="hidden sm:table-cell px-4 py-3 text-rock-700">
                 <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <span
-                    aria-hidden="true"
-                    className={`inline-block h-2.5 w-2.5 rounded-full ${STATUS_COLORS[tour.status]}`}
-                  />
+                  <StatusMark status={tour.status} />
                   {STATUS_LABELS[tour.status]}
                 </span>
               </td>
