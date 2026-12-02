@@ -1,0 +1,94 @@
+import { TourListTable } from "@/app/components/TourListTable";
+import { pageMetadata } from "@/app/seo";
+import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
+import type { Tour } from "@/lib/types";
+import { encodeList } from "@/lib/url-list";
+import { getUpcomingCachedTours } from "@/server/upcoming-tours";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+// Render on every request, like the home page, so the listed tours are current.
+export const dynamic = "force-dynamic";
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+async function pageFor(props: Props): Promise<TourTypePage> {
+  const { slug } = await props.params;
+  const page = findTourTypePage(slug);
+  if (!page) {
+    notFound();
+  }
+  return page;
+}
+
+function toursOf(tours: Tour[], page: TourTypePage): Tour[] {
+  const types = new Set(page.types);
+  return tours
+    .filter((tour) => types.has(tour.tour_type))
+    .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.title.localeCompare(b.title));
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const page = await pageFor(props);
+  return pageMetadata({
+    path: `/touren/${page.slug}`,
+    title: `${page.name} der SAC-Sektion Uto`,
+    description: `${page.intro} Mit Datum, Schwierigkeit und Status, zum Filtern und Exportieren in den Kalender.`,
+  });
+}
+
+export default async function TourTypePageView(props: Props) {
+  const page = await pageFor(props);
+  const tours = toursOf(await getUpcomingCachedTours(), page);
+  // Same URL format as the app's own filter links (see serializeFilters).
+  const appLink = `/?${new URLSearchParams({ types: encodeList(page.types) })}`;
+
+  return (
+    <div className="bg-gray-50 flex-1">
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <p className="text-sm mb-1">
+            <Link href="/" className="text-blue-600 hover:underline">
+              UtoTouren
+            </Link>
+          </p>
+          <h1 className="text-2xl font-bold text-gray-900">{page.name} der SAC-Sektion Uto</h1>
+          <p className="text-sm text-gray-600 mt-1">{page.intro}</p>
+        </div>
+      </header>
+      <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <h2 className="text-lg font-semibold text-gray-800">
+            {tours.length === 1 ? "1 ausgeschriebene Tour" : `${tours.length} ausgeschriebene Touren`}
+          </h2>
+          <Link
+            href={appLink}
+            className="inline-block self-start rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Im Tourenfinder filtern und exportieren
+          </Link>
+        </div>
+        {tours.length > 0 ? (
+          <TourListTable tours={tours} showType={page.types.length > 1} />
+        ) : (
+          <p className="bg-white rounded-lg border border-gray-200 px-4 py-8 text-center text-sm text-gray-600">
+            Zurzeit sind keine {page.name} ausgeschrieben. Vergangene Touren finden Sie im{" "}
+            <Link
+              href={`/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`}
+              className="text-blue-600 underline underline-offset-2"
+            >
+              Tourenfinder
+            </Link>
+            .
+          </p>
+        )}
+        <p className="text-xs text-gray-500 mt-4">
+          Daten von sac-uto.ch, täglich aktualisiert. Anmeldung über den Link zur Tour auf sac-uto.ch.
+        </p>
+      </main>
+    </div>
+  );
+}

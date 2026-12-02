@@ -1,37 +1,15 @@
 import HomeClient from "@/app/HomeClient";
-import { getCachedToursOnly } from "@/server/tours";
-import { withCurrentIsPast } from "@/lib/tour-query";
-import { yearsToLoad } from "@/lib/tour-years";
-import type { Tour } from "@/lib/types";
-import { unstable_rethrow } from "next/navigation";
+import { getUpcomingCachedTours } from "@/server/upcoming-tours";
 import { Suspense } from "react";
 
 // Render on every request. Without this, Next prerenders the page at build time and
 // the tours in the initial HTML would be frozen until the next deploy.
 export const dynamic = "force-dynamic";
 
-/**
- * Cached tours of one year, or [] if the year isn't cached or can't be read. Never
- * scrapes: a cache miss would otherwise hold the HTML for a whole scrape (up to a
- * minute). The client loads missing years from /api/scrape after mount instead.
- */
-async function cachedToursOrEmpty(year: string): Promise<Tour[]> {
-  try {
-    return (await getCachedToursOnly(year)) ?? [];
-  } catch (err) {
-    // Let Next handle its own control-flow errors (e.g. dynamic rendering bailouts).
-    unstable_rethrow(err);
-    return [];
-  }
-}
-
 export default async function Home() {
-  // The default view shows upcoming tours, which are all in the current or next year.
-  // Send only those, so the first render shows the full default view (in December
-  // mostly next year's tours) without sending past tours the view hides anyway.
-  const years = yearsToLoad({ showPastTours: false, selectedYears: new Set() });
-  const perYear = await Promise.all(years.map(cachedToursOrEmpty));
-  const initialTours = withCurrentIsPast(perYear.flat()).filter((tour) => !tour.isPast);
+  // The default view shows upcoming tours. Send only those, so the first render shows
+  // the full default view without sending past tours the view hides anyway.
+  const initialTours = await getUpcomingCachedTours();
 
   return (
     <div className="bg-gray-50 flex-1">
