@@ -1,5 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/*.mjs", ".claude/hooks/*.mjs"],
+  "entry": ["scripts/*.mjs", ".claude/hooks/*.mjs", "e2e/*.mjs"],
   "ignoreExportsUsedInFile": false
 }

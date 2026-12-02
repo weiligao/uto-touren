@@ -69,6 +69,27 @@ describe("tour type page", () => {
     expect(html).toContain('href="/?types=Sk"');
   });
 
+  it("lists every upcoming tour in the HTML, not just the first page of the table", async () => {
+    const many = Array.from({ length: 25 }, (_, i) =>
+      tour(`2026-08-${String(i + 1).padStart(2, "0")}`, "Sk", `Tour-${i}`),
+    );
+    mocks.getCachedToursOnly.mockImplementation(async (year: string) => (year === "2026" ? many : []));
+
+    const html = await render("skitouren");
+
+    expect([...html.matchAll(/detail\/(Tour-\d+)\//g)]).toHaveLength(25);
+    expect(html).not.toContain("Mehr anzeigen");
+  });
+
+  it("shows the type column only on pages with several types", async () => {
+    mocks.getCachedToursOnly.mockImplementation(async (year: string) =>
+      year === "2026" ? [tour("2026-08-01", "Sk", "Ski"), tour("2026-08-02", "JS", "Jugend-Ski")] : [],
+    );
+
+    expect(await render("skitouren")).not.toMatch(/<th[^>]*>Typ<\/th>/);
+    expect(await render("jugend")).toMatch(/<th[^>]*>Typ<\/th>/);
+  });
+
   it("shows an empty state that links to past tours when nothing is cached", async () => {
     mocks.getCachedToursOnly.mockResolvedValue(null);
 

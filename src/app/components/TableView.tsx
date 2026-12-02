@@ -5,13 +5,16 @@ import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { Difficulty } from "./Difficulty";
 import { CalendarExportButtons } from "./IcsButton";
 import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
 
+const TYPE_COLUMN = "Typ";
+
 const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
   { label: "Status", center: true },
-  { label: "Typ" },
+  { label: TYPE_COLUMN },
   { label: "Anlass" },
   { label: "Dauer" },
   { label: "Schwierigkeit" },
@@ -19,8 +22,10 @@ const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
   { label: "Titel" },
   { label: "Leiter/in" },
 ];
-// +1 calendar-button column (desktop only) +1 expand-button column (mobile only)
-const TABLE_COLSPAN = TABLE_COLUMNS.length + 2;
+/** Columns shown, without "Typ" where every tour has the same type. */
+function visibleColumns(showType: boolean) {
+  return showType ? TABLE_COLUMNS : TABLE_COLUMNS.filter((col) => col.label !== TYPE_COLUMN);
+}
 
 // --- Date grouping helpers ---
 
@@ -77,11 +82,15 @@ const TourRow = memo(function TourRow({
   i,
   expanded,
   onToggle,
+  showType,
+  colSpan,
 }: {
   tour: Tour;
   i: number;
   expanded: boolean;
   onToggle: (i: number) => void;
+  showType: boolean;
+  colSpan: number;
 }) {
   return (
     <>
@@ -89,9 +98,11 @@ const TourRow = memo(function TourRow({
         <td className="hidden sm:table-cell px-4 py-3 text-center">
           <StatusMark status={tour.status} labelled className="h-3 w-3" />
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          {unknownIfEmpty(tour.tour_type)}
-        </td>
+        {showType && (
+          <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
+            {unknownIfEmpty(tour.tour_type)}
+          </td>
+        )}
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           {isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}
         </td>
@@ -99,7 +110,7 @@ const TourRow = memo(function TourRow({
           {formatDuration(tour.duration_days)}
         </td>
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          {unknownIfEmpty(tour.difficulty)}
+          <Difficulty value={tour.difficulty} />
         </td>
         <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(tour.group)}</td>
         <td className="px-4 py-3 text-rock-900">
@@ -136,7 +147,7 @@ const TourRow = memo(function TourRow({
         </td>
       </tr>
       <tr id={`tour-detail-${i}`} hidden={!expanded} className="sm:hidden bg-rock-50 border-b border-rock-100">
-        <td colSpan={TABLE_COLSPAN} className="px-4 py-3">
+        <td colSpan={colSpan} className="px-4 py-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div>
               <dt className="font-medium text-rock-500">Status</dt>
@@ -145,10 +156,12 @@ const TourRow = memo(function TourRow({
                 {STATUS_LABELS[tour.status]}
               </dd>
             </div>
-            <div>
-              <dt className="font-medium text-rock-500">Typ</dt>
-              <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
-            </div>
+            {showType && (
+              <div>
+                <dt className="font-medium text-rock-500">Typ</dt>
+                <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
+              </div>
+            )}
             <div>
               <dt className="font-medium text-rock-500">Anlass</dt>
               <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
@@ -159,7 +172,9 @@ const TourRow = memo(function TourRow({
             </div>
             <div>
               <dt className="font-medium text-rock-500">Schwierigkeit</dt>
-              <dd className="text-rock-800">{unknownIfEmpty(tour.difficulty)}</dd>
+              <dd className="text-rock-800">
+                <Difficulty value={tour.difficulty} />
+              </dd>
             </div>
             <div>
               <dt className="font-medium text-rock-500">Gruppe</dt>
@@ -179,20 +194,34 @@ const TourRow = memo(function TourRow({
   );
 });
 
-/** Table of the tours that pass the filters (filtering happens in HomeClient). */
+/**
+ * Table of tours, grouped by start date. On the home page it shows the tours that pass
+ * the filters (filtering happens in HomeClient); the tour type pages show all their
+ * upcoming tours in one page.
+ */
 export function TableView({
   tours,
   totalCount,
   onResetFilters,
+  pageSize = TABLE_ROWS_PER_PAGE,
+  showType = true,
 }: {
   /** Tours to show, already filtered. */
   tours: Tour[];
   /** Number of loaded tours before filtering, to tell "no tours" from "no matches". */
   totalCount: number;
-  onResetFilters: () => void;
+  /** Shown as a button when no tour matches the filters. Optional: server pages can't pass functions. */
+  onResetFilters?: () => void;
+  /** Rows shown at first and added by each "Mehr anzeigen". */
+  pageSize?: number;
+  /** Show the tour type; off where every tour has the same type, e.g. a single-type page. */
+  showType?: boolean;
 }) {
+  const columns = visibleColumns(showType);
+  // +1 calendar-button column (desktop only) +1 expand-button column (mobile only)
+  const colSpan = columns.length + 2;
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
-  const [itemsToShow, setItemsToShow] = useState(TABLE_ROWS_PER_PAGE);
+  const [itemsToShow, setItemsToShow] = useState(pageSize);
   const [, startTransition] = useTransition();
   const tableScrollRef = useRef<HTMLDivElement>(null);
 
@@ -224,7 +253,7 @@ export function TableView({
   if (pagedTours !== tours) {
     setPagedTours(tours);
     setExpandedRows(new Set());
-    setItemsToShow(TABLE_ROWS_PER_PAGE);
+    setItemsToShow(pageSize);
   }
 
   // Update scroll shadow visibility based on scroll position and overflow
@@ -265,7 +294,7 @@ export function TableView({
           <table className="w-full text-sm" aria-label="Tourenliste">
             <thead className="hidden sm:table-header-group bg-rock-50 border-b border-rock-200">
               <tr>
-                {TABLE_COLUMNS.map((col) => (
+                {columns.map((col) => (
                   <th
                     key={col.label}
                     scope="col"
@@ -280,36 +309,40 @@ export function TableView({
             {visibleTours.length === 0 ? (
               <tbody>
                 <tr>
-                  <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-rock-500">
+                  <td colSpan={colSpan} className="px-6 py-16 text-center text-sm text-rock-500">
                     {totalCount === 0 ? (
                       "Keine Touren gefunden."
                     ) : (
                       <>
                         <p className="mb-3">Keine Touren für diese Filter.</p>
-                        <button
-                          type="button"
-                          onClick={onResetFilters}
-                          className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
-                        >
-                          Filter zurücksetzen
-                        </button>
+                        {onResetFilters && (
+                          <button
+                            type="button"
+                            onClick={onResetFilters}
+                            className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
+                          >
+                            Filter zurücksetzen
+                          </button>
+                        )}
                       </>
                     )}
                   </td>
                 </tr>
               </tbody>
             ) : (
-              groupedTours.map((group) => (
+              groupedTours.map((group, groupIndex) => (
                 <tbody
                   key={group.startKey || "__unknown__"}
                   aria-labelledby={`date-group-${group.startKey || "unknown"}`}
                 >
                   {/* Date group header — scope="rowgroup" + aria-labelledby covers both spec-compliant and legacy AT */}
-                  <tr className="bg-rock-50 border-t border-rock-800/70">
+                  {/* On phones the column headers are hidden, so the first group's rule would sit on
+                      the panel's top edge; it starts below the headers from sm up. */}
+                  <tr className={`bg-rock-50 border-rock-800/70 ${groupIndex === 0 ? "sm:border-t" : "border-t"}`}>
                     <th
                       id={`date-group-${group.startKey || "unknown"}`}
                       scope="rowgroup"
-                      colSpan={TABLE_COLSPAN}
+                      colSpan={colSpan}
                       className="px-4 pt-3 pb-1.5 text-left font-normal"
                     >
                       <time
@@ -327,6 +360,8 @@ export function TableView({
                       i={i}
                       expanded={expandedRows.has(i)}
                       onToggle={toggleRow}
+                      showType={showType}
+                      colSpan={colSpan}
                     />
                   ))}
                 </tbody>
@@ -342,7 +377,7 @@ export function TableView({
               only shows for keyboard focus. */}
           <button
             type="button"
-            onClick={() => startTransition(() => setItemsToShow((prev) => prev + TABLE_ROWS_PER_PAGE))}
+            onClick={() => startTransition(() => setItemsToShow((prev) => prev + pageSize))}
             className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-white text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
             Mehr anzeigen ({itemsToShow} von {visibleTours.length})

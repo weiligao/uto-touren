@@ -7,12 +7,14 @@ const SHAPES: Record<TourStatus, React.ReactNode> = {
     <path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" />
   ),
   not_yet_open: <circle cx="6" cy="6" r="4.2" stroke="currentColor" strokeWidth="1.8" fill="none" />,
-  unknown: <circle cx="6" cy="6" r="4.2" stroke="currentColor" strokeWidth="1.6" strokeDasharray="2 1.6" fill="none" />,
+  // A bar ("no value"), not a dashed ring: dashes blur into a solid ring at 8 px, which
+  // made unknown look like not_yet_open, its same-coloured neighbour.
+  unknown: <path d="M2 6h8" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none" />,
 };
 
 /**
  * Tour status as a coloured shape: filled dot (open), cross (full or cancelled),
- * ring (not yet open), dashed ring (unknown). The shape carries the meaning as well as
+ * ring (not yet open), bar (unknown). The shape carries the meaning as well as
  * the colour, so the status can be told apart without colour vision (WCAG 1.4.1).
  * Decorative by default; pass `labelled` where no visible status text sits next to it.
  */
