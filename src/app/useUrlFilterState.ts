@@ -41,6 +41,9 @@ export function useUrlFilterState(): UrlFilterState {
   }, []);
   const setViewMode = useMemo(() => (view: ViewMode) => setValues((prev) => ({ ...prev, view })), []);
 
+  // Depends on each filter field, not on `values` as a whole: `values` also holds the
+  // view, and switching between table and calendar must not hand out a new object,
+  // which would make HomeClient filter the tours and rebuild the options again.
   const selectedFilters = useMemo<SelectedFilters>(
     () => ({
       selectedYears: values.years,
@@ -56,7 +59,20 @@ export function useUrlFilterState(): UrlFilterState {
       showPastTours: values.showPastTours,
       ...setters,
     }),
-    [values, setters],
+    [
+      values.years,
+      values.tourTypes,
+      values.statuses,
+      values.weekdays,
+      values.durations,
+      values.difficulties,
+      values.eventTypes,
+      values.groups,
+      values.leaders,
+      values.titles,
+      values.showPastTours,
+      setters,
+    ],
   );
 
   useEffect(() => {
