@@ -244,7 +244,9 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     [selected, enrichedTourMap, computeMatchVector],
   );
 
-  return {
+  // Memoized so components receiving the whole state (e.g. the memoized ResultsHeader)
+  // only re-render when filters or options actually change.
+  return useMemo(() => ({
     ...selected,
     years,
     tourTypes,
@@ -257,5 +259,5 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     titles,
     resetFilters,
     matchesTour,
-  };
+  }), [selected, years, tourTypes, statuses, durations, difficulties, eventTypes, groups, leaders, titles, resetFilters, matchesTour]);
 }
