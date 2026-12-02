@@ -108,7 +108,9 @@ test.describe("calendar view", () => {
         el.querySelector("[aria-label^='Tour öffnen: ']")?.getAttribute("aria-label") ??
         "",
     );
-    const title = label.replace("Tour öffnen: ", "");
+    // The name is "Tour öffnen: <title> (<status>)"; the status is checked below.
+    const [, title = "", status = ""] = /^Tour öffnen: (.+) \(([^()]+)\)$/.exec(label) ?? [];
+    expect(status).toBe("Offen");
     expect(title).not.toBe("");
 
     await entry.click();
@@ -237,7 +239,7 @@ test.describe("calendar range", () => {
 
     await page.goto("/?view=calendar");
     // FullCalendar wraps each entry in its own role="button" element, so take the first match.
-    await expect(page.getByRole("button", { name: "Tour öffnen: Silvesterwanderung" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tour öffnen: Silvesterwanderung (Offen)" }).first()).toBeVisible();
   });
 });
 

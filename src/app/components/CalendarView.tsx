@@ -1,6 +1,7 @@
 "use client";
 
 import { StatusMark } from "@/app/components/StatusMark";
+import { STATUS_ARIA_LABELS } from "@/lib/constants";
 import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import type { CalendarRef, EventClickInfo, EventDisplayInfo } from "@fullcalendar/react";
@@ -195,7 +196,9 @@ export function CalendarView({
             eventAnchorRef.current = e.currentTarget;
             setSelectedEventId(event.id);
           }}
-          aria-label={`Tour öffnen: ${tour.title}`}
+          // The status mark is decorative here, so the name carries the status, as the
+          // table does; the visible title stays at the start (WCAG 2.5.3).
+          aria-label={`Tour öffnen: ${tour.title} (${STATUS_ARIA_LABELS[tour.status]})`}
         >
           <StatusMark status={tour.status} className="h-2 w-2" />
           <span className="truncate font-medium">{tour.title}</span>
