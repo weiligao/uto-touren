@@ -2,7 +2,7 @@
 
 import { STATUS_COLORS } from "@/lib/constants";
 import type { Tour } from "@/lib/types";
-import { parseDateString } from "@/lib/utils";
+import { parseDateString } from "@/lib/dates";
 import type { CalendarRef, EventClickInfo, EventDisplayInfo } from "@fullcalendar/react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";

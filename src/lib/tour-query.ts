@@ -8,7 +8,8 @@
  */
 import { DIFFICULTY_SCALES, EVENT_TYPE_KURS, SPECIAL_GROUP_ALLE, TOUR_TYPES } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
-import { getTourWeekdays, isKurs, parseDateString, parseLeaders } from "@/lib/utils";
+import { getTourWeekdays, parseDateString, todayInZurich } from "@/lib/dates";
+import { isKurs, parseLeaders } from "@/lib/utils";
 
 export interface TourQuery {
   /** Inclusive lower bound on start_date (YYYY-MM-DD). */
@@ -90,11 +91,6 @@ function normalizedFields(tour: Tour): { title: string; leader: string } {
     normalizedCache.set(tour, entry);
   }
   return entry;
-}
-
-/** Today's date (YYYY-MM-DD) in Zurich, where the tours take place. */
-export function todayInZurich(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(now);
 }
 
 function addDays(isoDate: string, days: number): string {

@@ -23,7 +23,7 @@ Before saying a change is done, run lint, typecheck and tests; also run the buil
 
 Three layers, enforced by `npm run lint:architecture` (dependency-cruiser, `.dependency-cruiser.cjs`):
 
-- **`src/lib/`**: pure logic that runs anywhere, server or browser. May only import `src/lib/`. `constants.ts` (tour types, difficulty scales, rate limits), `types.ts`, `utils.ts` (dates, `.ics` export), `tour-query.ts` (filtering), `tour-years.ts` (which years a view needs), `url-list.ts` (filter lists in URLs).
+- **`src/lib/`**: pure logic that runs anywhere, server or browser. May only import `src/lib/`. `constants.ts` (tour types, difficulty scales, rate limits), `types.ts`, `dates.ts` (German dates, YYYY-MM-DD, today in Zurich), `ics.ts` (`.ics` files and Google Calendar links), `utils.ts` (small tour-field helpers), `tour-query.ts` (filtering), `tour-years.ts` (which years a view needs), `url-list.ts` (filter lists in URLs).
 - **`src/server/`**: server-only code. Every file starts with `import "server-only";` (add it to new files), so the build fails if browser code imports it. Never imports `src/app/`.
   - `tours.ts`: the tour cache. Memory → Redis → scrape from SAC. `resolveTours` may scrape (behind a per-year lock); `getCachedToursOnly` never does; `replaceCachedTours` is the guarded write used by the cron job.
   - `scrape/scraper.ts` fetches SAC result pages, `scrape/parser.ts` parses them with cheerio. `SCRAPE_DISABLED=1` turns scraping off.

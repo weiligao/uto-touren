@@ -1,7 +1,8 @@
 import "server-only";
 import { GROUP_DELIMITER } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
-import { parseDuration, parseGermanDate } from "@/lib/utils";
+import { parseGermanDate } from "@/lib/dates";
+import { parseDuration } from "@/lib/utils";
 import * as cheerio from "cheerio";
 import type { Element } from "domhandler";
 

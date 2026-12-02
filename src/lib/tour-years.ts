@@ -1,5 +1,5 @@
 import { YEARS } from "@/lib/constants";
-import { todayInZurich } from "@/lib/tour-query";
+import { todayInZurich } from "@/lib/dates";
 
 /**
  * Which years of tours the home page needs to load.

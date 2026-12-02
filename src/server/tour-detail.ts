@@ -7,7 +7,7 @@ import "server-only";
 import { getCachedToursOnly } from "@/server/tours";
 import { YEARS } from "@/lib/constants";
 import type { TourDetail } from "@/lib/types";
-import { calendarDate, germanMonthIndex } from "@/lib/utils";
+import { calendarDate, germanMonthIndex } from "@/lib/dates";
 import * as cheerio from "cheerio";
 import { unstable_cache } from "next/cache";
 import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
