@@ -57,8 +57,10 @@ test.describe("calendar export menu", () => {
   test("stays inside a very short viewport and keeps every entry reachable", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/");
     await expect(resultCount(page)).toBeVisible();
-    // Shorter than the open menu: e.g. a phone in landscape with zoomed text.
-    await page.setViewportSize({ width: 640, height: 120 });
+    // Shorter than the open menu (about 80px with the fixture's two entries), so it is
+    // capped and scrolls: e.g. a phone in landscape with zoomed text.
+    const viewportHeight = 70;
+    await page.setViewportSize({ width: 640, height: viewportHeight });
 
     const button = page
       .getByRole("table", { name: "Tourenliste" })
@@ -72,7 +74,28 @@ test.describe("calendar export menu", () => {
     await expect(page.getByRole("menuitem").first()).toBeVisible();
     const box = await menu.boundingBox();
     expect(box?.y).toBeGreaterThanOrEqual(0);
-    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(120);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(viewportHeight);
+
+    // Scrolling inside the capped menu sticks: it must not jump back to the top on the
+    // next frame (the menu repositions itself on scroll events).
+    const scrolledTo = await menu.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop;
+    });
+    expect(scrolledTo).toBeGreaterThan(0);
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50)))),
+    );
+    expect(await menu.evaluate((el) => el.scrollTop)).toBe(scrolledTo);
+    // A scroll elsewhere repositions the menu; that must keep its scroll position too.
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          document.dispatchEvent(new Event("scroll"));
+          requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 50)));
+        }),
+    );
+    expect(await menu.evaluate((el) => el.scrollTop)).toBe(scrolledTo);
 
     // Each entry can be scrolled to within the menu and is then on top.
     const items = page.getByRole("menuitem");

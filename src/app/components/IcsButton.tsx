@@ -90,7 +90,9 @@ export function CalendarExportButtons({
       // block of a fixed element, so measure where top/left 0 actually lands.
       menu.style.top = "0px";
       menu.style.left = "0px";
-      // Measure the menu's full height, not a cap left over from the last update.
+      // Measure the menu's full height, not a cap left over from the last update. Lifting
+      // the cap resets the menu's own scroll position, so keep it and put it back.
+      const { scrollTop } = menu;
       menu.style.maxHeight = "";
       const origin = menu.getBoundingClientRect();
       const { top, left, maxHeight } = placeMenu({
@@ -101,6 +103,7 @@ export function CalendarExportButtons({
       menu.style.top = `${top - origin.top}px`;
       menu.style.left = `${left - origin.left}px`;
       menu.style.maxHeight = maxHeight === undefined ? "" : `${maxHeight}px`;
+      menu.scrollTop = scrollTop;
     };
     update();
     let frame = 0;
@@ -108,12 +111,19 @@ export function CalendarExportButtons({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(update);
     };
-    // Capture phase: also catches scrolling inside the table's own scroll container.
-    window.addEventListener("scroll", schedule, { capture: true, passive: true });
+    // Capture phase: also catches scrolling inside the table's own scroll container. The
+    // menu's own scrolling (when capped) doesn't move its trigger, so it is ignored.
+    const onScroll = (e: Event) => {
+      if (e.target instanceof Node && menu.contains(e.target)) {
+        return;
+      }
+      schedule();
+    };
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule, { capture: true });
+      window.removeEventListener("scroll", onScroll, { capture: true });
       window.removeEventListener("resize", schedule);
     };
   }, [open, detailLoading]);
