@@ -1,15 +1,15 @@
+import { APP_URL, pageMetadata } from "@/app/seo";
 import { RATE_LIMITS } from "@/lib/constants";
-import type { Metadata } from "next";
 import Link from "next/link";
 
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://uto-touren.vercel.app";
-const MCP_URL = `${BASE_URL}/api/mcp`;
+const MCP_URL = `${APP_URL}/api/mcp`;
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/mcp",
   title: "MCP-Schnittstelle",
   description:
     "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
-};
+});
 
 const inlineCodeClass = "bg-gray-100 rounded px-1 py-0.5 text-xs";
 const linkClass = "text-blue-600 underline underline-offset-2 hover:text-blue-800";

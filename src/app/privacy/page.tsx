@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Datenschutz",
   description:
     "Datenschutzerklärung für UtoTouren. Keine Nutzerkonten, minimale Datenerhebung. Gehostet auf Vercel mit anonymisierten Analysen.",
-  robots: { index: false },
-};
+  noindex: true,
+});
 
 export default function PrivacyPage() {
   return (

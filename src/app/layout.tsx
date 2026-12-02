@@ -1,4 +1,5 @@
 import { Footer } from "@/app/components/Footer";
+import { APP_URL, SITE_OPEN_GRAPH } from "@/app/seo";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
@@ -10,19 +11,17 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://uto-touren.vercel.app";
-
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
   alternates: {
     canonical: "/",
   },
   title: {
-    default: "UtoTouren",
+    default: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     template: "%s — UtoTouren",
   },
   description:
-    "Touren und Kurse der SAC-Sektion Uto suchen, filtern und in Google Kalender oder als .ics-Datei exportieren. Nach Jahr, Typ und Gruppe filtern.",
+    "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, nach Jahr, Typ und Gruppe filtern und in Google Kalender oder als .ics-Datei exportieren.",
   keywords: [
     "SAC Uto",
     "SAC-Sektion Uto",
@@ -38,20 +37,17 @@ export const metadata: Metadata = {
     "ics",
   ],
   openGraph: {
-    type: "website",
+    ...SITE_OPEN_GRAPH,
     url: "/",
-    locale: "de_CH",
-    siteName: "UtoTouren",
-    title: "UtoTouren",
+    title: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     description:
-      "Touren und Kurse der SAC-Sektion Uto suchen, filtern und in Google Kalender oder als .ics exportieren.",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "UtoTouren" }],
+      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, filtern und in Google Kalender oder als .ics exportieren.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "UtoTouren",
+    title: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     description:
-      "Touren und Kurse der SAC-Sektion Uto suchen, filtern und in Google Kalender oder als .ics exportieren.",
+      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, filtern und in Google Kalender oder als .ics exportieren.",
     images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
@@ -89,7 +85,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de" className={`${geistSans.variable} h-full antialiased`}>
+    <html lang="de-CH" className={`${geistSans.variable} h-full antialiased`}>
       <head>
         {/* JSON-LD must be raw script content. Safe: fixed data from this file, and "<" is
             escaped so no value could ever close the script tag. */}
