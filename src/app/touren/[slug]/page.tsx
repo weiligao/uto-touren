@@ -70,8 +70,11 @@ export default async function TourTypePageView(props: Props) {
           </Link>
         </div>
         {tours.length > 0 ? (
-          <div className="bg-white rounded-lg border border-rock-200">
-            {/* All upcoming tours in one page, so the HTML lists every tour, as before. */}
+          <div className="bg-white rounded-lg border border-rock-200 overflow-hidden">
+            {/* overflow-hidden keeps the table's square header and row backgrounds inside the
+                rounded corners. Safe here: the export menus open inside the table's own
+                scroll container, which clips them anyway. All upcoming tours are on one
+                page, so the HTML lists every tour, as before. */}
             <TableView tours={tours} totalCount={tours.length} pageSize={Math.max(tours.length, TABLE_ROWS_PER_PAGE)} />
           </div>
         ) : (
