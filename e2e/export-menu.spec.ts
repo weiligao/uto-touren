@@ -125,4 +125,42 @@ test.describe("calendar export menu", () => {
     await expect(page.getByRole("menu")).toBeHidden();
     await expect(dialog.getByRole("button", { name: /^Kalender: Export für / })).toBeFocused();
   });
+
+  test("keeps its size while the tour details load, so nothing jumps", async ({
+    page,
+    isMobile,
+    tourApi: _tourApi,
+  }) => {
+    // Hold the details back so the placeholder shows, then answer with a registration
+    // date: the usual case, with both Google Kalender entries and the .ics download.
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route("**/api/tour-detail?*", async (route) => {
+      await gate;
+      await route.fulfill({
+        json: {
+          route_details: null,
+          additional_info: null,
+          equipment: null,
+          travel_route: null,
+          accommodation: null,
+          costs: null,
+          registration_start: "2026-01-15",
+        },
+      });
+    });
+
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await (await lastRowExportButton(page, isMobile)).click();
+
+    const menu = page.getByRole("menu");
+    await expect(menu).toHaveAttribute("aria-busy", "true");
+    const loadingHeight = (await menu.boundingBox())?.height;
+
+    release();
+    await expect(page.getByRole("menuitem")).toHaveCount(3);
+    const loadedHeight = (await menu.boundingBox())?.height;
+    expect(loadingHeight).toBe(loadedHeight);
+  });
 });
