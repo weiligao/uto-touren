@@ -1,5 +1,6 @@
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
-import { TourListTable } from "@/app/components/TourListTable";
+import { TableView } from "@/app/components/TableView";
+import { TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import { pageMetadata } from "@/app/seo";
 import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
 import type { Tour } from "@/lib/types";
@@ -69,7 +70,10 @@ export default async function TourTypePageView(props: Props) {
           </Link>
         </div>
         {tours.length > 0 ? (
-          <TourListTable tours={tours} showType={page.types.length > 1} />
+          <div className="bg-white rounded-lg border border-rock-200">
+            {/* All upcoming tours in one page, so the HTML lists every tour, as before. */}
+            <TableView tours={tours} totalCount={tours.length} pageSize={Math.max(tours.length, TABLE_ROWS_PER_PAGE)} />
+          </div>
         ) : (
           <p className="bg-white rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
             Zurzeit sind keine {page.name} ausgeschrieben. Vergangene Touren finden Sie im{" "}

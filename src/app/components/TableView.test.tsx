@@ -59,3 +59,30 @@ describe("TableView paging", () => {
     expect(screen.queryByRole("button", { name: /^Mehr anzeigen/ })).toBeNull();
   });
 });
+
+describe("TableView page size", () => {
+  it("shows and adds pageSize rows at a time", async () => {
+    const user = userEvent.setup();
+    render(<TableView tours={tours("Hochtour", 25)} totalCount={25} pageSize={10} />);
+
+    await user.click(screen.getByRole("button", { name: "Mehr anzeigen (10 von 25)" }));
+
+    expect(screen.getByRole("button", { name: "Mehr anzeigen (20 von 25)" })).toBeTruthy();
+  });
+
+  it("shows every tour without a 'Mehr anzeigen' button when they all fit", () => {
+    render(<TableView tours={tours("Hochtour", 25)} totalCount={25} pageSize={25} />);
+
+    expect(screen.queryByRole("button", { name: /^Mehr anzeigen/ })).toBeNull();
+    expect(screen.getAllByRole("link", { name: /^Hochtour / })).toHaveLength(25);
+  });
+});
+
+describe("TableView without filters", () => {
+  it("offers no reset button when no reset handler is given", () => {
+    render(<TableView tours={[]} totalCount={5} />);
+
+    expect(screen.getByText("Keine Touren für diese Filter.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Filter zurücksetzen" })).toBeNull();
+  });
+});
