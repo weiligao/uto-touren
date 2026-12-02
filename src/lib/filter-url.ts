@@ -5,7 +5,7 @@
  * links people have already shared.
  */
 import { YEARS } from "@/lib/constants";
-import type { TourStatus } from "@/lib/types";
+import { isTourStatus, type TourStatus } from "@/lib/types";
 import { decodeList, encodeList } from "@/lib/url-list";
 
 export type ViewMode = "table" | "calendar";
@@ -30,7 +30,6 @@ interface ParamReader {
   get(name: string): string | null;
 }
 
-const STATUSES: ReadonlySet<string> = new Set<TourStatus>(["open", "full_or_cancelled", "not_yet_open", "unknown"]);
 const KNOWN_YEARS: ReadonlySet<string> = new Set(YEARS);
 
 function stringSet(params: ParamReader, name: string): Set<string> {
@@ -53,7 +52,7 @@ export function parseFilters(params: ParamReader): FilterValues {
     // A link with any unknown year falls back to "all years", as before.
     years: [...years].every((y) => KNOWN_YEARS.has(y)) ? years : new Set(),
     tourTypes: stringSet(params, "types"),
-    statuses: new Set([...stringSet(params, "statuses")].filter((s): s is TourStatus => STATUSES.has(s))),
+    statuses: new Set([...stringSet(params, "statuses")].filter(isTourStatus)),
     weekdays: numberSet(params, "weekdays"),
     durations: numberSet(params, "durations"),
     difficulties: stringSet(params, "difficulties"),

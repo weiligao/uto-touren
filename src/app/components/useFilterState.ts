@@ -1,10 +1,8 @@
 import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, GROUPS, SPECIAL_GROUP_ALLE, TOUR_TYPES, YEARS } from "@/lib/constants";
-import type { Tour, TourStatus } from "@/lib/types";
+import { TOUR_STATUSES, type Tour, type TourStatus } from "@/lib/types";
 import { getTourWeekdays } from "@/lib/dates";
 import { compareDifficulties, isKurs, parseLeaders } from "@/lib/utils";
 import { useCallback, useMemo } from "react";
-
-const STATUS_ORDER: readonly TourStatus[] = ["open", "not_yet_open", "full_or_cancelled", "unknown"];
 
 const GROUP_ORDER: string[] = GROUPS.map((g) => g.value);
 
@@ -213,7 +211,7 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     return {
       years: YEARS.filter((y) => yearsSet.has(y)),
       tourTypes: TOUR_TYPES.map((t) => t.value).filter((v) => tourTypesSet.has(v)),
-      statuses: STATUS_ORDER.filter((s) => statusesSet.has(s)),
+      statuses: TOUR_STATUSES.filter((s) => statusesSet.has(s)),
       durations: [...durationsSet].sort((a, b) => a - b),
       difficulties: [...difficultiesSet].sort(compareDifficulties),
       eventTypes: eventTypesResult,

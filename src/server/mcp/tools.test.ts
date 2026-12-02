@@ -195,8 +195,8 @@ describe("getReferenceData", () => {
     expect(data.tour_types).toContainEqual({ value: "Ht", label: "Hochtour" });
     expect(data.statuses.map((s: { value: string }) => s.value)).toEqual([
       "open",
-      "full_or_cancelled",
       "not_yet_open",
+      "full_or_cancelled",
       "unknown",
     ]);
     expect(data.difficulty_scales.find((s: { id: string }) => s.id === "hiking").values).toEqual([

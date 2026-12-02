@@ -8,7 +8,7 @@ import "server-only";
 import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
 import { redis } from "@/server/redis";
-import type { Tour, TourStatus } from "@/lib/types";
+import { isTourStatus, type Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
 
 /** Cache TTL in milliseconds. Derived from CACHE_REVALIDATE_SECONDS to avoid repeating the unit conversion at call sites. */
@@ -93,9 +93,6 @@ function getStaleTours(year: string): Tour[] | null {
   return entry.tours;
 }
 
-// Valid tour statuses to prevent inconsistency with Tour type.
-const VALID_TOUR_STATUSES = new Set<TourStatus>(["open", "full_or_cancelled", "not_yet_open", "unknown"]);
-
 /** Validate that a string is non-empty. */
 function isNonEmptyString(val: unknown): val is string {
   return typeof val === "string" && val.length > 0;
@@ -119,8 +116,7 @@ function isTour(obj: unknown): obj is Tour {
     tour.group.every((g) => isNonEmptyString(g)) &&
     isNonEmptyString(tour.title) &&
     typeof tour.leader === "string" &&
-    typeof tour.status === "string" &&
-    VALID_TOUR_STATUSES.has(tour.status as TourStatus) &&
+    isTourStatus(tour.status) &&
     (tour.detail_url === null || isNonEmptyString(tour.detail_url)) &&
     typeof tour.isPast === "boolean"
   );
