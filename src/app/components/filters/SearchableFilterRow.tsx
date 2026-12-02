@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/app/components/LocaleProvider";
 import type { KeyboardEvent } from "react";
 import { memo, useEffect, useId, useMemo, useState } from "react";
 import { chipActive, chipBase, toggleSet } from "./chips";
@@ -39,6 +40,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
   const [activeIndex, setActiveIndex] = useState(-1);
   const listboxId = useId();
   const optionIdPrefix = useId();
+  const m = useMessages();
   const optionId = (index: number) => `${optionIdPrefix}-${index}`;
 
   const availableItems = useMemo(() => {
@@ -209,7 +211,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
                 key={item}
                 type="button"
                 aria-pressed={true}
-                aria-label={`${item} entfernen`}
+                aria-label={m.filters.remove(item)}
                 onClick={() => onItemsChange?.(toggleSet(selected, item))}
                 className={`${chipBase} ${chipActive}`}
               >

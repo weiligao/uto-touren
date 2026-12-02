@@ -1,9 +1,11 @@
 "use client";
 
-import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_LABELS } from "@/lib/constants";
+import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR } from "@/lib/constants";
+import { formatGroups, orUnknown } from "@/lib/i18n";
+import { useMessages } from "./LocaleProvider";
 import { StatusMark } from "@/app/components/StatusMark";
 import type { Tour } from "@/lib/types";
-import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
+import { isKurs } from "@/lib/utils";
 import type { RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Difficulty } from "./Difficulty";
@@ -27,6 +29,7 @@ export function TourTooltip({
   anchorRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }) {
+  const m = useMessages();
   const titleId = useId();
   const detailsId = useId();
   const [dialogStyle, setDialogStyle] = useState<{
@@ -195,7 +198,7 @@ export function TourTooltip({
           type="button"
           onClick={onClose}
           className="shrink-0 p-0.5 rounded text-rock-500 hover:text-rock-700 cursor-pointer"
-          aria-label="Schliessen"
+          aria-label={m.common.close}
         >
           <svg
             aria-hidden="true"
@@ -211,37 +214,39 @@ export function TourTooltip({
       </div>
       <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
-          <dt className="font-medium text-rock-500">Status</dt>
+          <dt className="font-medium text-rock-500">{m.table.columns.status}</dt>
           <dd className="flex items-center gap-1.5 text-rock-800">
             <StatusMark status={tour.status} />
-            {STATUS_LABELS[tour.status]}
+            {m.data.status[tour.status]}
           </dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Typ</dt>
-          <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
+          <dt className="font-medium text-rock-500">{m.table.columns.type}</dt>
+          <dd className="text-rock-800">{orUnknown(m, tour.tour_type)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Anlass</dt>
-          <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
+          <dt className="font-medium text-rock-500">{m.table.columns.eventType}</dt>
+          <dd className="text-rock-800">
+            {m.data.eventType(isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR)}
+          </dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Dauer</dt>
-          <dd className="text-rock-800">{formatDuration(tour.duration_days)}</dd>
+          <dt className="font-medium text-rock-500">{m.table.columns.duration}</dt>
+          <dd className="text-rock-800">{m.data.duration(tour.duration_days)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Schwierigkeit</dt>
+          <dt className="font-medium text-rock-500">{m.table.columns.difficulty}</dt>
           <dd className="text-rock-800">
             <Difficulty value={tour.difficulty} />
           </dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Gruppe</dt>
-          <dd className="text-rock-800">{formatGroups(tour.group)}</dd>
+          <dt className="font-medium text-rock-500">{m.table.columns.group}</dt>
+          <dd className="text-rock-800">{formatGroups(m, tour.group)}</dd>
         </div>
         <div>
-          <dt className="font-medium text-rock-500">Leiter/in</dt>
-          <dd className="text-rock-800">{unknownIfEmpty(tour.leader)}</dd>
+          <dt className="font-medium text-rock-500">{m.table.columns.leader}</dt>
+          <dd className="text-rock-800">{orUnknown(m, tour.leader)}</dd>
         </div>
       </dl>
       <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />

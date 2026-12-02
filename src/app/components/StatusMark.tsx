@@ -1,6 +1,7 @@
-import { STATUS_ARIA_LABELS, STATUS_COLORS } from "@/lib/constants";
+import { STATUS_COLORS } from "@/lib/constants";
 import type { TourStatus } from "@/lib/types";
 import { useId } from "react";
+import { useMessages } from "./LocaleProvider";
 
 const SHAPES: Record<TourStatus, React.ReactNode> = {
   open: <circle cx="6" cy="6" r="5" fill="currentColor" />,
@@ -39,6 +40,7 @@ export function StatusMark({
   className?: string;
 }) {
   const titleId = useId();
+  const m = useMessages();
   const showTitle = labelled || tooltip;
   const a11y = labelled ? ({ role: "img", "aria-labelledby": titleId } as const) : ({ "aria-hidden": true } as const);
   return (
@@ -47,7 +49,7 @@ export function StatusMark({
       {...a11y}
       className={`inline-block shrink-0 ${inverted ? "text-white" : STATUS_COLORS[status]} ${className}`}
     >
-      {showTitle && <title id={titleId}>{STATUS_ARIA_LABELS[status]}</title>}
+      {showTitle && <title id={titleId}>{m.data.statusSpoken[status]}</title>}
       {SHAPES[status]}
     </svg>
   );

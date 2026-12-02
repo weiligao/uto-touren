@@ -1,4 +1,5 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
+import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
@@ -15,10 +16,10 @@ export default function PrivacyPage() {
   return (
     <div className="flex-1">
       <BrandHeader compact>
-        <HomeLink size="md" />
+        <HomeLink locale={DEFAULT_LOCALE} size="md" />
       </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
-        <BackToHomeLink />
+        <BackToHomeLink locale={DEFAULT_LOCALE} />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">Datenschutzerklärung</h1>
         <p className="text-sm text-rock-500 mb-8">Stand: Dezember 2026</p>
 

@@ -2,34 +2,30 @@
 
 import type { Tour, TourDetail } from "@/lib/types";
 import { buildGoogleCalendarRegistrationUrl, buildGoogleCalendarUrl, generateIcs, icsFileName } from "@/lib/ics";
+import type { Messages } from "@/lib/i18n";
 import { placeMenu } from "@/lib/menu-position";
+import { useMessages } from "./LocaleProvider";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { MenuSkeleton } from "./Skeletons";
 
-// Ordered list of detail fields and their German display labels.
-const DETAIL_LABELS: [keyof TourDetail, string][] = [
-  ["route_details", "Route / Details"],
-  ["additional_info", "Zusatzinfo"],
-  ["equipment", "Ausrüstung"],
-  ["travel_route", "Reiseroute"],
-  ["accommodation", "Unterkunft / Verpflegung"],
-  ["costs", "Kosten"],
-];
+type CalendarEntryMessages = Messages["calendarEntry"];
 
-function buildDescription(detail: TourDetail | null): string | undefined {
+/** The tour's detail texts under their headings, in the order of `detailHeadings`. */
+function buildDescription(labels: CalendarEntryMessages, detail: TourDetail | null): string | undefined {
   if (!detail) {
     return undefined;
   }
-  const parts = DETAIL_LABELS.flatMap(([key, label]) => {
+  const headings = Object.entries(labels.detailHeadings) as [keyof TourDetail, string][];
+  const parts = headings.flatMap(([key, heading]) => {
     const val = detail[key];
-    return val ? [`${label}:\n${val}`] : [];
+    return val ? [`${heading}:\n${val}`] : [];
   });
   return parts.length > 0 ? parts.join("\n\n") : undefined;
 }
 
 /** Trigger a browser download of the tour's .ics file. */
-function downloadIcs(tour: Tour, description?: string, registrationDate?: string): void {
-  const content = generateIcs(tour, description, registrationDate);
+function downloadIcs(labels: CalendarEntryMessages, tour: Tour, description?: string, registrationDate?: string): void {
+  const content = generateIcs(labels, tour, description, registrationDate);
   const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -55,6 +51,7 @@ export function CalendarExportButtons({
   compact?: boolean;
   fullWidth?: boolean;
 }) {
+  const m = useMessages();
   const [open, setOpen] = useState(false);
   const [icsLoading, setIcsLoading] = useState(false);
   const [detail, setDetail] = useState<TourDetail | null>(null);
@@ -187,23 +184,23 @@ export function CalendarExportButtons({
     try {
       // Awaits the same in-flight fetch that started when the dropdown opened.
       const d = await loadDetail();
-      downloadIcs(tour, buildDescription(d), d?.registration_start ?? undefined);
+      downloadIcs(m.calendarEntry, tour, buildDescription(m.calendarEntry, d), d?.registration_start ?? undefined);
       onAfterDownload?.();
     } finally {
       // Always re-enable the button, even if creating the file fails.
       setIcsLoading(false);
     }
-  }, [loadDetail, tour, onAfterDownload]);
+  }, [loadDetail, tour, onAfterDownload, m]);
 
-  const description = buildDescription(detail);
-  const googleTourUrl = buildGoogleCalendarUrl(tour, description);
+  const description = buildDescription(m.calendarEntry, detail);
+  const googleTourUrl = buildGoogleCalendarUrl(m.calendarEntry, tour, description);
   const googleRegUrl = detail?.registration_start
-    ? buildGoogleCalendarRegistrationUrl(tour, detail.registration_start, description)
+    ? buildGoogleCalendarRegistrationUrl(m.calendarEntry, tour, detail.registration_start, description)
     : null;
 
   const sizeClass = compact ? "gap-1 px-2 py-1" : "gap-1.5 px-2 py-1.5";
 
-  const buttonText = compact ? "Kal." : "Kalender";
+  const buttonText = compact ? m.exportMenu.buttonShort : m.exportMenu.buttonLong;
 
   return (
     <div ref={containerRef} className={["relative", fullWidth ? "w-full mt-3" : ""].filter(Boolean).join(" ")}>
@@ -216,8 +213,10 @@ export function CalendarExportButtons({
         aria-haspopup="menu"
         aria-expanded={open}
         // Starts with the visible text (WCAG 2.5.3 label in name), then says which tour.
-        aria-label={icsLoading ? `${buttonText}: wird geladen\u2026` : `${buttonText}: Export f\u00fcr ${tour.title}`}
-        title={icsLoading ? "Wird geladen\u2026" : "Kalender-Export"}
+        aria-label={
+          icsLoading ? m.exportMenu.buttonLoadingLabel(buttonText) : m.exportMenu.buttonLabel(buttonText, tour.title)
+        }
+        title={icsLoading ? m.exportMenu.loadingTitle : m.exportMenu.buttonTitle}
         className={[
           BTN_BASE,
           sizeClass,
@@ -311,7 +310,7 @@ export function CalendarExportButtons({
           {detailLoading ? (
             <>
               <MenuSkeleton />
-              <span className="sr-only">Tour-Details werden geladen…</span>
+              <span className="sr-only">{m.exportMenu.detailsLoading}</span>
             </>
           ) : (
             <>
@@ -338,8 +337,8 @@ export function CalendarExportButtons({
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                Google Kalender: Tour
-                <span className="sr-only"> (öffnet neuen Tab)</span>
+                {m.exportMenu.googleTour}
+                <span className="sr-only">{m.common.opensInNewTab}</span>
               </a>
               {googleRegUrl && (
                 <a
@@ -365,8 +364,8 @@ export function CalendarExportButtons({
                       d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
                     />
                   </svg>
-                  Google Kalender: Anmeldung
-                  <span className="sr-only"> (öffnet neuen Tab)</span>
+                  {m.exportMenu.googleRegistration}
+                  <span className="sr-only">{m.common.opensInNewTab}</span>
                 </a>
               )}
               <div role="separator" className="border-t border-rock-100 my-1" />
@@ -393,7 +392,7 @@ export function CalendarExportButtons({
                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                   />
                 </svg>
-                Als .ics herunterladen
+                {m.exportMenu.downloadIcs}
               </button>
             </>
           )}

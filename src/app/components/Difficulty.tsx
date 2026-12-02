@@ -1,5 +1,6 @@
-import { TRAIL_MARKING_LABELS, trailMarking, type TrailMarking } from "@/lib/trail-marking";
-import { unknownIfEmpty } from "@/lib/utils";
+import { orUnknown } from "@/lib/i18n";
+import { trailMarking, type TrailMarking } from "@/lib/trail-marking";
+import { useMessages } from "./LocaleProvider";
 
 /** Colours of the Swiss trail signs. */
 const SIGN_YELLOW = "#f5c400";
@@ -32,15 +33,16 @@ function Marker({ marking }: { marking: TrailMarking }) {
  * marking's name is spoken to screen readers, so its meaning doesn't rest on colour.
  */
 export function Difficulty({ value }: { value: string }) {
+  const m = useMessages();
   const marking = trailMarking(value);
   if (!marking) {
-    return <>{unknownIfEmpty(value)}</>;
+    return <>{orUnknown(m, value)}</>;
   }
   return (
-    <span className="inline-flex items-center gap-1.5" title={TRAIL_MARKING_LABELS[marking]}>
+    <span className="inline-flex items-center gap-1.5" title={m.data.trailMarking[marking]}>
       <Marker marking={marking} />
       {value}
-      <span className="sr-only"> ({TRAIL_MARKING_LABELS[marking]})</span>
+      <span className="sr-only"> ({m.data.trailMarking[marking]})</span>
     </span>
   );
 }

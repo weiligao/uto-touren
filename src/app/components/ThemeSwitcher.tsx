@@ -2,12 +2,9 @@
 
 import { parseThemeChoice, THEME_STORAGE_KEY, type ThemeChoice } from "@/lib/theme";
 import { useId, useSyncExternalStore } from "react";
+import { useMessages } from "./LocaleProvider";
 
-const OPTIONS: { value: ThemeChoice; label: string }[] = [
-  { value: "system", label: "Automatisch" },
-  { value: "light", label: "Hell" },
-  { value: "dark", label: "Dunkel" },
-];
+const OPTIONS: ThemeChoice[] = ["system", "light", "dark"];
 
 // The current choice lives on <html> (set before paint by the script in layout.tsx);
 // listeners re-render the switcher when it changes.
@@ -44,27 +41,28 @@ function applyChoice(choice: ThemeChoice) {
 export function ThemeSwitcher() {
   const choice = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const name = useId();
+  const m = useMessages();
   return (
     <fieldset className="flex items-center gap-2">
-      <legend className="sr-only">Darstellung</legend>
+      <legend className="sr-only">{m.theme.legend}</legend>
       <span aria-hidden="true" className="text-rock-500">
-        Darstellung
+        {m.theme.legend}
       </span>
       <div className="inline-flex rounded-md border border-rock-300 bg-surface p-0.5">
         {OPTIONS.map((option) => (
           <label
-            key={option.value}
+            key={option}
             className="cursor-pointer rounded px-2 py-0.5 text-rock-700 has-checked:bg-accent has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-glacier-600"
           >
             <input
               type="radio"
               name={name}
-              value={option.value}
-              checked={choice === option.value}
-              onChange={() => applyChoice(option.value)}
+              value={option}
+              checked={choice === option}
+              onChange={() => applyChoice(option)}
               className="sr-only"
             />
-            {option.label}
+            {m.theme[option]}
           </label>
         ))}
       </div>

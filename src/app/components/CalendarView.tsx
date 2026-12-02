@@ -1,13 +1,14 @@
 "use client";
 
 import { StatusMark } from "@/app/components/StatusMark";
-import { STATUS_ARIA_LABELS } from "@/lib/constants";
 import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import type { CalendarRef, EventClickInfo, EventDisplayInfo } from "@fullcalendar/react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import deLocale from "@fullcalendar/react/locales/de";
+import type { Locale } from "@/lib/i18n";
+import { useLocale, useMessages } from "./LocaleProvider";
 import "@fullcalendar/react/skeleton.css";
 import classicThemePlugin from "@fullcalendar/react/themes/classic";
 import "@fullcalendar/react/themes/classic/palette.css";
@@ -18,6 +19,9 @@ import { TourTooltip } from "./TourTooltip";
 
 // Swipe gesture constants
 const SWIPE_THRESHOLD_PX = 50;
+
+/** FullCalendar's own texts (buttons, weekday headers) per UI language. */
+const CALENDAR_LOCALES: Record<Locale, typeof deLocale> = { de: deLocale };
 
 /** Format a Date to YYYY-MM-DD string in local timezone (no ISO conversion) */
 function formatLocalDate(date: Date): string {
@@ -42,6 +46,8 @@ export function CalendarView({
   tours: Tour[];
   year: string;
 }) {
+  const m = useMessages();
+  const locale = useLocale();
   const yearNum = parseInt(year, 10);
   const calendarRef = useRef<CalendarRef>(null);
 
@@ -198,14 +204,14 @@ export function CalendarView({
           }}
           // The status mark is decorative here, so the name carries the status, as the
           // table does; the visible title stays at the start (WCAG 2.5.3).
-          aria-label={`Tour öffnen: ${tour.title} (${STATUS_ARIA_LABELS[tour.status]})`}
+          aria-label={m.calendar.openTour(tour.title, m.data.statusSpoken[tour.status])}
         >
           <StatusMark status={tour.status} tooltip className="h-2 w-2" />
           <span className="truncate font-medium">{tour.title}</span>
         </button>
       );
     },
-    [setSelectedEventId],
+    [setSelectedEventId, m],
   );
 
   // Create event map for O(1) lookup instead of O(n) search
@@ -229,7 +235,7 @@ export function CalendarView({
         className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-glacier-500 rounded"
         role="region"
         tabIndex={0}
-        aria-label="Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste"
+        aria-label={m.calendar.regionLabel}
       >
         <FullCalendar
           ref={calendarRef}
@@ -243,7 +249,7 @@ export function CalendarView({
           buttonClass="text-xs font-medium"
           initialDate={initialDate}
           events={events}
-          locale={deLocale}
+          locale={CALENDAR_LOCALES[locale]}
           eventContent={renderEventContent}
           height="auto"
           contentHeight="auto"

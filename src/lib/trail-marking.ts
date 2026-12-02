@@ -1,16 +1,10 @@
 /**
  * Swiss trail markings for the SAC hiking scale (T1–T6): T1 is a yellow-marked
  * Wanderweg, T2–T3 a white-red-white Bergwanderweg, T4–T6 a white-blue-white
- * Alpinwanderweg. Other scales have no trail marking.
+ * Alpinwanderweg. Other scales have no trail marking. Display names are in the UI
+ * dictionaries (src/lib/i18n).
  */
 export type TrailMarking = "wanderweg" | "bergwanderweg" | "alpinwanderweg";
-
-/** German names, as on the signs. */
-export const TRAIL_MARKING_LABELS: Record<TrailMarking, string> = {
-  wanderweg: "Wanderweg",
-  bergwanderweg: "Bergwanderweg",
-  alpinwanderweg: "Alpinwanderweg",
-};
 
 /** The trail marking for a difficulty value, or null if it isn't on the hiking scale. */
 export function trailMarking(difficulty: string): TrailMarking | null {
