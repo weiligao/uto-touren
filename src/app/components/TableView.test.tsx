@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+import type { Tour } from "@/lib/types";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { TableView } from "./TableView";
+
+function tours(prefix: string, count: number): Tour[] {
+  return Array.from({ length: count }, (_, i) => ({
+    date: "",
+    start_date: `2026-07-${String((i % 28) + 1).padStart(2, "0")}`,
+    duration_days: 1,
+    tour_type: "Ht",
+    difficulty: "WS",
+    group: ["Alle"],
+    title: `${prefix} ${i}`,
+    leader: "",
+    status: "open",
+    detail_url: `https://sac-uto.ch/de/?page=detail&touren_nummer=${prefix}${i}`,
+    isPast: false,
+  }));
+}
+
+beforeAll(() => {
+  // jsdom has no ResizeObserver; the table uses it only for its scroll shadows.
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+});
+afterEach(cleanup);
+
+describe("TableView paging", () => {
+  it("starts again at the first page when the filtered tours change, even if their number doesn't", async () => {
+    const user = userEvent.setup();
+    const hochtouren = tours("Hochtour", 25);
+    const { rerender } = render(<TableView tours={hochtouren} totalCount={50} onResetFilters={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Mehr anzeigen (20 von 25)" }));
+    expect(screen.queryByRole("button", { name: /^Mehr anzeigen/ })).toBeNull(); // all 25 shown
+
+    // Another filter with the same number of results (e.g. a different tour type).
+    rerender(<TableView tours={tours("Skitour", 25)} totalCount={50} onResetFilters={vi.fn()} />);
+
+    expect(screen.getByRole("button", { name: "Mehr anzeigen (20 von 25)" })).toBeTruthy();
+  });
+
+  it("keeps the page when re-rendered with the same tours", async () => {
+    const user = userEvent.setup();
+    const hochtouren = tours("Hochtour", 25);
+    const { rerender } = render(<TableView tours={hochtouren} totalCount={50} onResetFilters={vi.fn()} />);
+
+    await user.click(screen.getByRole("button", { name: "Mehr anzeigen (20 von 25)" }));
+    rerender(<TableView tours={hochtouren} totalCount={50} onResetFilters={vi.fn()} />);
+
+    expect(screen.queryByRole("button", { name: /^Mehr anzeigen/ })).toBeNull();
+  });
+});
