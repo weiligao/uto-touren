@@ -114,19 +114,31 @@ export function CalendarSkeleton() {
   );
 }
 
-/** The calendar export menu's usual items (Google Kalender, separator, .ics download). */
+/** Placeholder row, the size of one export menu entry (px-3 py-2 around a 16px text line). */
+function MenuRowBone({ width }: { width: string }) {
+  return (
+    <div className="flex items-center gap-2 px-3 py-2">
+      <Bone className="h-3.5 w-3.5 shrink-0" />
+      <span className="flex h-4 items-center">
+        <Bone className={`h-3 ${width}`} />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The calendar export menu as it usually loads: "Google Kalender: Tour" and
+ * "Google Kalender: Anmeldung", a separator, "Als .ics herunterladen". Same rows and
+ * heights as the loaded menu, so it doesn't jump when the details arrive. (Without a
+ * registration date the Anmeldung entry is left out, and the menu shrinks by one row.)
+ */
 export function MenuSkeleton() {
   return (
     <div aria-hidden="true">
-      <div className="flex items-center gap-2 px-3 py-2.5">
-        <Bone className="h-3.5 w-3.5 shrink-0" />
-        <Bone className="h-3 w-36" />
-      </div>
+      <MenuRowBone width="w-32" />
+      <MenuRowBone width="w-40" />
       <div className="border-t border-rock-100 my-1" />
-      <div className="flex items-center gap-2 px-3 py-2.5">
-        <Bone className="h-3.5 w-3.5 shrink-0" />
-        <Bone className="h-3 w-32" />
-      </div>
+      <MenuRowBone width="w-32" />
     </div>
   );
 }
