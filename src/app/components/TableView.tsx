@@ -179,20 +179,28 @@ const TourRow = memo(function TourRow({
   );
 });
 
-/** Table of the tours that pass the filters (filtering happens in HomeClient). */
+/**
+ * Table of tours, grouped by start date. On the home page it shows the tours that pass
+ * the filters (filtering happens in HomeClient); the tour type pages show all their
+ * upcoming tours in one page.
+ */
 export function TableView({
   tours,
   totalCount,
   onResetFilters,
+  pageSize = TABLE_ROWS_PER_PAGE,
 }: {
   /** Tours to show, already filtered. */
   tours: Tour[];
   /** Number of loaded tours before filtering, to tell "no tours" from "no matches". */
   totalCount: number;
-  onResetFilters: () => void;
+  /** Shown as a button when no tour matches the filters. Optional: server pages can't pass functions. */
+  onResetFilters?: () => void;
+  /** Rows shown at first and added by each "Mehr anzeigen". */
+  pageSize?: number;
 }) {
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
-  const [itemsToShow, setItemsToShow] = useState(TABLE_ROWS_PER_PAGE);
+  const [itemsToShow, setItemsToShow] = useState(pageSize);
   const [, startTransition] = useTransition();
   const tableScrollRef = useRef<HTMLDivElement>(null);
 
@@ -224,7 +232,7 @@ export function TableView({
   if (pagedTours !== tours) {
     setPagedTours(tours);
     setExpandedRows(new Set());
-    setItemsToShow(TABLE_ROWS_PER_PAGE);
+    setItemsToShow(pageSize);
   }
 
   // Update scroll shadow visibility based on scroll position and overflow
@@ -286,26 +294,30 @@ export function TableView({
                     ) : (
                       <>
                         <p className="mb-3">Keine Touren für diese Filter.</p>
-                        <button
-                          type="button"
-                          onClick={onResetFilters}
-                          className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
-                        >
-                          Filter zurücksetzen
-                        </button>
+                        {onResetFilters && (
+                          <button
+                            type="button"
+                            onClick={onResetFilters}
+                            className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
+                          >
+                            Filter zurücksetzen
+                          </button>
+                        )}
                       </>
                     )}
                   </td>
                 </tr>
               </tbody>
             ) : (
-              groupedTours.map((group) => (
+              groupedTours.map((group, groupIndex) => (
                 <tbody
                   key={group.startKey || "__unknown__"}
                   aria-labelledby={`date-group-${group.startKey || "unknown"}`}
                 >
                   {/* Date group header — scope="rowgroup" + aria-labelledby covers both spec-compliant and legacy AT */}
-                  <tr className="bg-rock-50 border-t border-rock-800/70">
+                  {/* On phones the column headers are hidden, so the first group's rule would sit on
+                      the panel's top edge; it starts below the headers from sm up. */}
+                  <tr className={`bg-rock-50 border-rock-800/70 ${groupIndex === 0 ? "sm:border-t" : "border-t"}`}>
                     <th
                       id={`date-group-${group.startKey || "unknown"}`}
                       scope="rowgroup"
@@ -342,7 +354,7 @@ export function TableView({
               only shows for keyboard focus. */}
           <button
             type="button"
-            onClick={() => startTransition(() => setItemsToShow((prev) => prev + TABLE_ROWS_PER_PAGE))}
+            onClick={() => startTransition(() => setItemsToShow((prev) => prev + pageSize))}
             className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-white text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
             Mehr anzeigen ({itemsToShow} von {visibleTours.length})
