@@ -240,3 +240,24 @@ test.describe("calendar range", () => {
     await expect(page.getByRole("button", { name: "Tour öffnen: Silvesterwanderung" }).first()).toBeVisible();
   });
 });
+
+test.describe("loading state", () => {
+  test("shows a table-shaped placeholder until the tours arrive, and announces the loading", async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    // Hold every year's data back until the placeholder has been checked.
+    await page.route("**/api/scrape?year=*", async (route) => {
+      await gate;
+      const year = new URL(route.request().url()).searchParams.get("year") ?? "";
+      await route.fulfill({ json: { year, tours: [] } });
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("tours-skeleton")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Touren werden geladen…" })).toBeAttached();
+
+    release();
+    await expect(page.getByTestId("tours-skeleton")).toBeHidden();
+    await expect(page.getByText("Keine Touren gefunden.")).toBeVisible();
+  });
+});
