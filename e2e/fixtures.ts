@@ -97,6 +97,9 @@ export const test = base.extend<{ tourApi: TourApi }>({
 
 export { expect };
 
+/** WCAG 2.2 A and AA rules for axe scans, the project's accessibility target. */
+export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
 /**
  * The result counter in the filter header. Phones show a short form ("12 / 24 Touren"),
  * so match on its title, which always holds the full "12 von 24 Touren angezeigt".

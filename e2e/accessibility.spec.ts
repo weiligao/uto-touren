@@ -1,9 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
-import { expect, resultCount, test } from "./fixtures";
-
-/** WCAG 2.2 A and AA rules, the project's accessibility target. */
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+import { expect, resultCount, test, WCAG_TAGS } from "./fixtures";
 
 const PAGES = [
   { path: "/", ready: (page: Page) => expect(resultCount(page)).toBeVisible() },
