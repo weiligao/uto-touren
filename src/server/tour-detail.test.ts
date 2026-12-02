@@ -71,6 +71,18 @@ describe("cachedFetchDetail", () => {
     expect(detail.additional_info).toMatch(/Gruppen/);
   });
 
+  it("never fetches when SCRAPE_DISABLED=1, rejecting so nothing is cached", async () => {
+    vi.stubEnv("SCRAPE_DISABLED", "1");
+    const fetchMock = vi.fn().mockResolvedValue(new Response("<html></html>", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow("SCRAPE_DISABLED");
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("rejects on an upstream error so the failure is not cached", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("down", { status: 503 })));
     await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow("503");
