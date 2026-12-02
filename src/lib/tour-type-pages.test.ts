@@ -18,6 +18,11 @@ describe("TOUR_TYPE_PAGES", () => {
     expect(new Set(codes).size).toBe(codes.length);
   });
 
+  it("is sorted alphabetically by name, as the footer lists it", () => {
+    const names = TOUR_TYPE_PAGES.map((page) => page.name);
+    expect(names).toEqual([...names].sort(new Intl.Collator("de-CH").compare));
+  });
+
   it("writes UI text in Swiss Standard German (no ß)", () => {
     for (const page of TOUR_TYPE_PAGES) {
       expect(`${page.name} ${page.intro}`).not.toContain("ß");
