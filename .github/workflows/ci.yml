@@ -47,8 +47,8 @@ jobs:
       - name: Unused code
         run: npm run lint:unused
 
-      - name: Test
-        run: npm run test
+      - name: Test (with coverage floors, see vitest.config.ts)
+        run: npm run test:coverage
 
       - name: Build
         run: npm run build
