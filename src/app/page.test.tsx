@@ -34,13 +34,19 @@ function tour(start_date: string): Tour {
 
 /** Find the initialTours prop the page passes to HomeClient. */
 function initialTours(node: unknown): Tour[] | undefined {
-  if (!node || typeof node !== "object") { return undefined; }
+  if (!node || typeof node !== "object") {
+    return undefined;
+  }
   const props = (node as ReactElement<{ initialTours?: Tour[]; children?: unknown }>).props;
-  if (props.initialTours) { return props.initialTours; }
+  if (props.initialTours) {
+    return props.initialTours;
+  }
   const children = Array.isArray(props.children) ? props.children : [props.children];
   for (const child of children) {
     const found = initialTours(child);
-    if (found) { return found; }
+    if (found) {
+      return found;
+    }
   }
   return undefined;
 }
@@ -59,7 +65,8 @@ afterEach(() => {
 describe("home page", () => {
   it("reads the current and next year from the cache and never scrapes", async () => {
     mocks.getCachedToursOnly.mockImplementation(async (year: string) =>
-      year === "2026" ? [tour("2026-01-10"), tour("2026-07-01")] : [tour("2027-02-01")]);
+      year === "2026" ? [tour("2026-01-10"), tour("2026-07-01")] : [tour("2027-02-01")],
+    );
 
     const page = await Home();
 
@@ -71,7 +78,9 @@ describe("home page", () => {
 
   it("renders without the years that aren't cached or can't be read", async () => {
     mocks.getCachedToursOnly.mockImplementation(async (year: string) => {
-      if (year === "2026") { return null; }
+      if (year === "2026") {
+        return null;
+      }
       throw new Error("Redis down");
     });
 

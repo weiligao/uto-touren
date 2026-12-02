@@ -5,10 +5,19 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: lint
-      glob: "*.{ts,tsx,mjs,js}"
-      run: npx eslint --fix {staged_files}
-      stage_fixed: true
+    # ESLint first, then Prettier, in order: both rewrite staged files, so they must
+    # not run at the same time, and Prettier should format ESLint's fixes.
+    - name: lint and format
+      group:
+        piped: true
+        jobs:
+          - name: lint
+            glob: "*.{ts,tsx,mjs,js}"
+            run: npx eslint --fix {staged_files}
+            stage_fixed: true
+          - name: format
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
     - name: typecheck
       glob: "*.{ts,tsx}"
       run: npm run typecheck --silent

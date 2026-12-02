@@ -38,7 +38,9 @@ function scrapedYearKey(year: string): string {
  * if that year has not yet been scraped. Returns null if the Redis call fails.
  */
 async function readYearMarkers(): Promise<(string | null)[] | null> {
-  if (!redis) { return null; }
+  if (!redis) {
+    return null;
+  }
   try {
     const keys = YEARS.map(scrapedYearKey);
     // mget returns one entry per key; missing keys come back as null.
@@ -49,7 +51,9 @@ async function readYearMarkers(): Promise<(string | null)[] | null> {
 }
 
 function countPending(markers: (string | null)[] | null): number {
-  if (!markers) { return HISTORICAL_YEARS_COUNT; }
+  if (!markers) {
+    return HISTORICAL_YEARS_COUNT;
+  }
   return markers.filter((m) => !m).length;
 }
 
@@ -64,9 +68,13 @@ function countPending(markers: (string | null)[] | null): number {
  * the write would be refused anyway, and the next run tries again.
  */
 async function previousYearTask(): Promise<{ year: string } | null> {
-  if (!redis) { return null; }
+  if (!redis) {
+    return null;
+  }
   const year = String(new Date().getFullYear() - 1);
-  if (!YEARS.includes(year)) { return null; }
+  if (!YEARS.includes(year)) {
+    return null;
+  }
   try {
     return (await redis.ttl(year)) === -1 ? null : { year };
   } catch {
@@ -113,7 +121,9 @@ async function planScrape(): Promise<{ mode: ScrapeMode; tasks: Array<{ year: st
 }
 
 async function markYearScraped(year: string): Promise<void> {
-  if (!redis) { return; }
+  if (!redis) {
+    return;
+  }
   try {
     await redis.set(scrapedYearKey(year), new Date().toISOString());
   } catch {
@@ -123,7 +133,9 @@ async function markYearScraped(year: string): Promise<void> {
 }
 
 async function markFullScraperComplete(): Promise<void> {
-  if (!redis) { return; }
+  if (!redis) {
+    return;
+  }
   try {
     const now = new Date().toISOString();
     // Use SET NX to prevent duplicate marks if multiple requests complete simultaneously
@@ -185,10 +197,7 @@ export async function GET(request: Request) {
     if (!secret) {
       // eslint-disable-next-line no-console
       console.error("Cron endpoint accessed but CRON_SECRET is not configured");
-      return NextResponse.json(
-        { error: "CRON_SECRET is not configured" },
-        { status: 500 },
-      );
+      return NextResponse.json({ error: "CRON_SECRET is not configured" }, { status: 500 });
     }
     const auth = request.headers.get("authorization");
     if (!isAuthorized(auth, secret)) {

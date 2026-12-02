@@ -1,6 +1,13 @@
 "use client";
 
-import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_ARIA_LABELS, STATUS_COLORS, STATUS_LABELS, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
+import {
+  EVENT_TYPE_KURS,
+  EVENT_TYPE_TOUR,
+  STATUS_ARIA_LABELS,
+  STATUS_COLORS,
+  STATUS_LABELS,
+  TABLE_ROWS_PER_PAGE,
+} from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
 import { formatDuration, formatGroups, isKurs, parseDateString, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
@@ -109,12 +116,13 @@ const TourRow = memo(function TourRow({
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-gray-700">
           {unknownIfEmpty(tour.difficulty)}
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 text-gray-700">
-          {formatGroups(tour.group)}
-        </td>
+        <td className="hidden sm:table-cell px-4 py-3 text-gray-700">{formatGroups(tour.group)}</td>
         <td className="px-4 py-3 text-gray-900">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+            <span
+              aria-hidden="true"
+              className={`sm:hidden inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
+            />
             <span className="sr-only sm:hidden">{STATUS_LABELS[tour.status]}</span>
             <TourTitle title={tour.title} url={tour.detail_url} />
           </span>
@@ -135,24 +143,26 @@ const TourRow = memo(function TourRow({
             <svg
               aria-hidden="true"
               className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={2}
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
           </button>
         </td>
       </tr>
-      <tr
-        id={`tour-detail-${i}`}
-        hidden={!expanded}
-        className="sm:hidden bg-gray-50 border-b border-gray-100"
-      >
+      <tr id={`tour-detail-${i}`} hidden={!expanded} className="sm:hidden bg-gray-50 border-b border-gray-100">
         <td colSpan={TABLE_COLSPAN} className="px-4 py-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div>
               <dt className="font-medium text-gray-500">Status</dt>
               <dd className="flex items-center gap-1.5 text-gray-800">
-                <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+                <span
+                  aria-hidden="true"
+                  className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
+                />
                 {STATUS_LABELS[tour.status]}
               </dd>
             </div>
@@ -212,17 +222,18 @@ export function TableView({
   const toggleRow = useCallback((i: number) => {
     setExpandedRows((prev) => {
       const next = new Set(prev);
-      if (next.has(i)) { next.delete(i); } else { next.add(i); }
+      if (next.has(i)) {
+        next.delete(i);
+      } else {
+        next.add(i);
+      }
       return next;
     });
   }, []);
 
   const visibleTours = useMemo(() => tours.map((tour, i) => ({ tour, i })), [tours]);
 
-  const paginatedTours = useMemo(
-    () => visibleTours.slice(0, itemsToShow),
-    [visibleTours, itemsToShow],
-  );
+  const paginatedTours = useMemo(() => visibleTours.slice(0, itemsToShow), [visibleTours, itemsToShow]);
 
   const groupedTours = useMemo(() => groupByDate(paginatedTours), [paginatedTours]);
 
@@ -232,7 +243,8 @@ export function TableView({
   // - visibleTours.length: detects when filters are applied/removed
   useEffect(() => {
     const tourCountChanged = previousTourLengthRef.current !== totalCount;
-    const filterChanged = previousVisibleCountRef.current !== null && previousVisibleCountRef.current !== visibleTours.length;
+    const filterChanged =
+      previousVisibleCountRef.current !== null && previousVisibleCountRef.current !== visibleTours.length;
 
     if (tourCountChanged) {
       previousTourLengthRef.current = totalCount;
@@ -283,62 +295,73 @@ export function TableView({
       <div className="scroll-shadow-wrapper">
         <div ref={tableScrollRef} className="overflow-x-auto">
           <table className="w-full text-sm" aria-label="Tourenliste">
-          <thead className="hidden sm:table-header-group bg-gray-50 border-b border-gray-200">
-            <tr>
-              {TABLE_COLUMNS.map((col) => (
-                <th
-                  key={col.label}
-                  scope="col"
-                  className={`px-4 py-3 font-medium text-gray-600 ${col.center ? "text-center" : "text-left"}`}
-                >
-                  {col.label}
-                </th>
-              ))}
-              <th scope="col" className="px-2 py-3 w-8" aria-label="Zum Kalender hinzufügen" />
-            </tr>
-          </thead>
-          {visibleTours.length === 0 ? (
-            <tbody>
+            <thead className="hidden sm:table-header-group bg-gray-50 border-b border-gray-200">
               <tr>
-                <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-gray-500">
-                  {totalCount === 0 ? (
-                    "Keine Touren gefunden."
-                  ) : (
-                    <>
-                      <p className="mb-3">Keine Touren für diese Filter.</p>
-                      <button
-                        type="button"
-                        onClick={onResetFilters}
-                        className="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        Filter zurücksetzen
-                      </button>
-                    </>
-                  )}
-                </td>
+                {TABLE_COLUMNS.map((col) => (
+                  <th
+                    key={col.label}
+                    scope="col"
+                    className={`px-4 py-3 font-medium text-gray-600 ${col.center ? "text-center" : "text-left"}`}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+                <th scope="col" className="px-2 py-3 w-8" aria-label="Zum Kalender hinzufügen" />
               </tr>
-            </tbody>
-          ) : groupedTours.map((group) => (
-            <tbody key={group.startKey || "__unknown__"} aria-labelledby={`date-group-${group.startKey || "unknown"}`}>
-              {/* Date group header — scope="rowgroup" + aria-labelledby covers both spec-compliant and legacy AT */}
-              <tr className="bg-gray-100 border-t-2 border-gray-300">
-                <th
-                  id={`date-group-${group.startKey || "unknown"}`}
-                  scope="rowgroup"
-                  colSpan={TABLE_COLSPAN}
-                  className="px-4 py-2 text-left font-normal"
+            </thead>
+            {visibleTours.length === 0 ? (
+              <tbody>
+                <tr>
+                  <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-gray-500">
+                    {totalCount === 0 ? (
+                      "Keine Touren gefunden."
+                    ) : (
+                      <>
+                        <p className="mb-3">Keine Touren für diese Filter.</p>
+                        <button
+                          type="button"
+                          onClick={onResetFilters}
+                          className="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                          Filter zurücksetzen
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            ) : (
+              groupedTours.map((group) => (
+                <tbody
+                  key={group.startKey || "__unknown__"}
+                  aria-labelledby={`date-group-${group.startKey || "unknown"}`}
                 >
-                  <time dateTime={group.startKey || undefined} className="text-sm font-semibold text-gray-700">
-                    {formatGroupDate(group.startKey)}
-                  </time>
-                </th>
-              </tr>
-              {group.items.map(({ tour, i }) => (
-                <TourRow key={tour.detail_url ?? i} tour={tour} i={i} expanded={expandedRows.has(i)} onToggle={toggleRow} />
-              ))}
-            </tbody>
-          ))}
-        </table>
+                  {/* Date group header — scope="rowgroup" + aria-labelledby covers both spec-compliant and legacy AT */}
+                  <tr className="bg-gray-100 border-t-2 border-gray-300">
+                    <th
+                      id={`date-group-${group.startKey || "unknown"}`}
+                      scope="rowgroup"
+                      colSpan={TABLE_COLSPAN}
+                      className="px-4 py-2 text-left font-normal"
+                    >
+                      <time dateTime={group.startKey || undefined} className="text-sm font-semibold text-gray-700">
+                        {formatGroupDate(group.startKey)}
+                      </time>
+                    </th>
+                  </tr>
+                  {group.items.map(({ tour, i }) => (
+                    <TourRow
+                      key={tour.detail_url ?? i}
+                      tour={tour}
+                      i={i}
+                      expanded={expandedRows.has(i)}
+                      onToggle={toggleRow}
+                    />
+                  ))}
+                </tbody>
+              ))
+            )}
+          </table>
         </div>
       </div>
       {itemsToShow < visibleTours.length && (

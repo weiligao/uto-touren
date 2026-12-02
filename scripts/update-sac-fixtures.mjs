@@ -22,10 +22,19 @@ import path from "node:path";
 const YEAR = "2025"; // a complete past year, so the page content no longer changes
 const LIST_URL = `https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=touren&selected_jahr=${YEAR}`;
 const HEADERS = {
-  "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
   "Accept-Language": "de-CH,de;q=0.9,en;q=0.8",
 };
-const DETAIL_LABELS = ["Route / Details", "Zusatzinfo", "Ausrüstung", "Reiseroute", "Unterkunft / Verpflegung", "Kosten", "Anmeldung"];
+const DETAIL_LABELS = [
+  "Route / Details",
+  "Zusatzinfo",
+  "Ausrüstung",
+  "Reiseroute",
+  "Unterkunft / Verpflegung",
+  "Kosten",
+  "Anmeldung",
+];
 const OUT_DIR = path.join(import.meta.dirname, "..", "src", "server", "scrape", "__fixtures__");
 
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
@@ -36,8 +45,9 @@ function scrub(html) {
 }
 
 function assertNoContactData(name, html) {
-  const leftovers = [...(html.match(EMAIL) ?? []), ...(html.match(PHONE) ?? [])]
-    .filter((m) => m !== "person@example.org" && m !== "000 000 00 00");
+  const leftovers = [...(html.match(EMAIL) ?? []), ...(html.match(PHONE) ?? [])].filter(
+    (m) => m !== "person@example.org" && m !== "000 000 00 00",
+  );
   if (leftovers.length > 0) {
     throw new Error(`${name} still contains contact data (${leftovers.length} matches); not saving.`);
   }
@@ -45,7 +55,9 @@ function assertNoContactData(name, html) {
 
 async function get(url) {
   const response = await fetch(url, { headers: HEADERS });
-  if (!response.ok) { throw new Error(`${url} returned HTTP ${response.status}`); }
+  if (!response.ok) {
+    throw new Error(`${url} returned HTTP ${response.status}`);
+  }
   return response.text();
 }
 
@@ -53,27 +65,36 @@ async function get(url) {
 //    and anonymise the leader column (cell 10).
 const $page = cheerio.load(await get(LIST_URL));
 const content = $page("#col1");
-if (content.length === 0) { throw new Error("#col1 not found: SAC's page layout changed"); }
+if (content.length === 0) {
+  throw new Error("#col1 not found: SAC's page layout changed");
+}
 const $list = cheerio.load(`<!doctype html>\n<html lang="de"><body>\n${$page.html(content)}\n</body></html>\n`);
 $list("script, style, noscript, iframe").remove();
 let leaderNumber = 0;
 $list("table tr").each((_, row) => {
   const cells = $list(row).find("td");
-  if (cells.length >= 11) { cells.eq(10).text(`Leiter ${++leaderNumber}`); }
+  if (cells.length >= 11) {
+    cells.eq(10).text(`Leiter ${++leaderNumber}`);
+  }
 });
 const listHtml = scrub($list.html());
 assertNoContactData("tour-list", listHtml);
 
 // 2. Detail page of the first tour: keep only the rows the parser reads.
 const firstDetail = $list("table tr td a[href*='page=detail']").first().attr("href");
-if (!firstDetail) { throw new Error("No detail link found on the result page"); }
+if (!firstDetail) {
+  throw new Error("No detail link found on the result page");
+}
 const detailUrl = new URL(firstDetail, "https://sac-uto.ch").href;
 const $detail = cheerio.load(await get(detailUrl));
-const rows = $detail("#droptours-detail tr").toArray()
+const rows = $detail("#droptours-detail tr")
+  .toArray()
   .filter((row) => DETAIL_LABELS.includes($detail(row).find("td.touren_bold").text().trim()))
   .map((row) => $detail.html(row))
   .join("\n");
-const detailHtml = scrub(`<!doctype html>\n<html lang="de"><body>\n<table id="droptours-detail">\n${rows}\n</table>\n</body></html>\n`);
+const detailHtml = scrub(
+  `<!doctype html>\n<html lang="de"><body>\n<table id="droptours-detail">\n${rows}\n</table>\n</body></html>\n`,
+);
 assertNoContactData("tour-detail", detailHtml);
 
 writeFileSync(path.join(OUT_DIR, `tour-list-${YEAR}.html`), listHtml);

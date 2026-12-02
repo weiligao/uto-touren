@@ -15,7 +15,10 @@ const EMPTY_PAGE_RETRIES = 2;
 const RETRY_DELAY_MS = 3000;
 
 export class UpstreamError extends Error {
-  constructor(message: string, public readonly httpStatus: number) {
+  constructor(
+    message: string,
+    public readonly httpStatus: number,
+  ) {
     super(message);
   }
 }
@@ -42,7 +45,9 @@ async function fetchPage(url: string): Promise<string | null> {
       signal: controller.signal,
       headers: SAC_FETCH_HEADERS,
     }).catch(() => null);
-    if (!resp) { return null; }
+    if (!resp) {
+      return null;
+    }
     if (!resp.ok) {
       if (resp.status === 429) {
         const retryAfter = resp.headers.get("Retry-After");
@@ -62,7 +67,9 @@ async function fetchPage(url: string): Promise<string | null> {
 
 function buildUrl(year: string, offset: number): string {
   const searchParams = new URLSearchParams({ page: "touren", selected_jahr: year });
-  if (offset > 0) { searchParams.set("offset", String(offset)); }
+  if (offset > 0) {
+    searchParams.set("offset", String(offset));
+  }
   return `${BASE_URL}?${searchParams.toString()}`;
 }
 
@@ -88,7 +95,9 @@ export async function scrapeTours(
 
   while (true) {
     const html = await fetchPage(buildUrl(year, offset));
-    if (!html) { throw new UpstreamError("Upstream request failed", 502); }
+    if (!html) {
+      throw new UpstreamError("Upstream request failed", 502);
+    }
 
     total ??= getTotalCount(html);
     let tours = parseTourRows(html, yearNum);
@@ -104,13 +113,17 @@ export async function scrapeTours(
         if (retryHtml) {
           total ??= getTotalCount(retryHtml);
           tours = parseTourRows(retryHtml, yearNum);
-          if (tours.length > 0) { break; }
+          if (tours.length > 0) {
+            break;
+          }
         }
       }
     }
 
     // eslint-disable-next-line no-console
-    console.log(`Scrape ${year} offset=${offset}: found ${tours.length} tours, total=${total}, allTours=${allTours.length}`);
+    console.log(
+      `Scrape ${year} offset=${offset}: found ${tours.length} tours, total=${total}, allTours=${allTours.length}`,
+    );
 
     if (tours.length > 0) {
       pagesLoaded++;
@@ -122,10 +135,14 @@ export async function scrapeTours(
     }
 
     // If we've reached the total count, stop
-    if (total !== null && allTours.length >= total) { break; }
+    if (total !== null && allTours.length >= total) {
+      break;
+    }
 
     offset += PAGE_SIZE;
-    if (offset > MAX_OFFSET) { break; }
+    if (offset > MAX_OFFSET) {
+      break;
+    }
 
     await sleep(DELAY_BETWEEN_PAGES_MS);
   }

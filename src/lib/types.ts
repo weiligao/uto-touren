@@ -1,8 +1,4 @@
-export type TourStatus =
-  | "open"
-  | "full_or_cancelled"
-  | "not_yet_open"
-  | "unknown";
+export type TourStatus = "open" | "full_or_cancelled" | "not_yet_open" | "unknown";
 
 export interface Tour {
   date: string;
@@ -17,7 +13,6 @@ export interface Tour {
   detail_url: string | null;
   isPast: boolean;
 }
-
 
 /** Shape of the /api/tour-detail response. */
 export interface TourDetail {

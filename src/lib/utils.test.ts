@@ -14,7 +14,7 @@ import {
   parseDuration,
   parseGermanDate,
   parseLeaders,
-  unknownIfEmpty
+  unknownIfEmpty,
 } from "./utils";
 
 describe("isKurs", () => {
@@ -26,7 +26,6 @@ describe("isKurs", () => {
     expect(isKurs(d)).toBe(false);
   });
 });
-
 
 describe("compareDifficulties", () => {
   it("orders known values by scale", () => {

@@ -13,10 +13,13 @@ import type { KeyboardEvent } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 // Dynamically import CalendarView with SSR disabled to avoid hydration issues with FullCalendar
-const CalendarView = dynamic(() => import("@/app/components/CalendarView").then((mod) => ({ default: mod.CalendarView })), {
-  ssr: false,
-  loading: () => <div className="p-8 text-center text-gray-500">Kalender wird geladen...</div>,
-});
+const CalendarView = dynamic(
+  () => import("@/app/components/CalendarView").then((mod) => ({ default: mod.CalendarView })),
+  {
+    ssr: false,
+    loading: () => <div className="p-8 text-center text-gray-500">Kalender wird geladen...</div>,
+  },
+);
 
 interface HomeClientProps {
   /** Upcoming tours of the current and next year, read from the cache by the server component. Missing years are empty. */
@@ -29,10 +32,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
   // upcoming tours are shown until their years have loaded.
-  const neededYears = useMemo(
-    () => yearsToLoad({ showPastTours, selectedYears }),
-    [showPastTours, selectedYears],
-  );
+  const neededYears = useMemo(() => yearsToLoad({ showPastTours, selectedYears }), [showPastTours, selectedYears]);
   const { tours: allTours, loading, loadingMore, failedYears, retry } = useTourData(neededYears, initialTours);
   const nothingLoaded = !loading && allTours.length === 0 && failedYears.length > 0;
 
@@ -52,14 +52,18 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
   // Derive year for CalendarView: use the single selected year, minimum year from allTours if no selection, or current year as fallback.
   const calendarYear = useMemo(() => {
     const [onlyYear] = selectedYears;
-    if (selectedYears.size === 1 && onlyYear) { return onlyYear; }
+    if (selectedYears.size === 1 && onlyYear) {
+      return onlyYear;
+    }
     if (selectedYears.size === 0 && allTours.length > 0) {
       const parsedYears = allTours
         .map((t) => parseInt(t.start_date.slice(0, 4), 10))
         .filter((year) => Number.isFinite(year));
       if (parsedYears.length > 0) {
-        const minYear = parsedYears.reduce((a, b) => a < b ? a : b);
-        if (Number.isFinite(minYear)) { return String(minYear); }
+        const minYear = parsedYears.reduce((a, b) => (a < b ? a : b));
+        if (Number.isFinite(minYear)) {
+          return String(minYear);
+        }
       }
     }
     return String(new Date().getFullYear());
@@ -78,7 +82,9 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
       ArrowRight: otherTab,
     };
     const target = targets[e.key];
-    if (!target) { return; }
+    if (!target) {
+      return;
+    }
     e.preventDefault();
     setViewMode(target);
     (target === "table" ? tableTabRef : calendarTabRef).current?.focus();
@@ -121,7 +127,10 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
         </div>
 
         {loading && (
-          <div aria-hidden="true" className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-6 flex flex-col items-center justify-center gap-3 text-gray-500 text-sm">
+          <div
+            aria-hidden="true"
+            className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-6 flex flex-col items-center justify-center gap-3 text-gray-500 text-sm"
+          >
             <svg aria-hidden="true" className="animate-spin h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -148,9 +157,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 onClick={() => setViewMode("table")}
                 onKeyDown={handleTabKeyDown}
                 className={`flex-1 px-4 py-1.5 text-sm font-medium transition-colors cursor-pointer ${
-                  viewMode === "table"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
+                  viewMode === "table" ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 Tabelle
@@ -166,9 +173,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 onClick={() => setViewMode("calendar")}
                 onKeyDown={handleTabKeyDown}
                 className={`flex-1 px-4 py-1.5 text-sm font-medium border-l border-gray-300 transition-colors cursor-pointer ${
-                  viewMode === "calendar"
-                    ? "bg-blue-600 text-white"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
+                  viewMode === "calendar" ? "bg-blue-600 text-white" : "bg-white text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 Kalender
@@ -198,11 +203,23 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
       {showScrollTop && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+            })
+          }
           className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-blue-600 text-white shadow-lg hover:bg-blue-700 transition-colors cursor-pointer"
           aria-label="Nach oben"
         >
-          <svg aria-hidden="true" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            aria-hidden="true"
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" />
           </svg>
         </button>

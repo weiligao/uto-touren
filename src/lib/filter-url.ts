@@ -40,7 +40,9 @@ function stringSet(params: ParamReader, name: string): Set<string> {
 /** Comma-separated integers; anything that isn't one is dropped. */
 function numberSet(params: ParamReader, name: string): Set<number> {
   const raw = params.get(name);
-  if (!raw) { return new Set(); }
+  if (!raw) {
+    return new Set();
+  }
   return new Set(raw.split(",").map(Number).filter(Number.isInteger));
 }
 
@@ -68,14 +70,20 @@ export function parseFilters(params: ParamReader): FilterValues {
 export function serializeFilters(values: FilterValues): URLSearchParams {
   const params = new URLSearchParams();
   const setList = (name: string, set: Set<string>) => {
-    if (set.size > 0) { params.set(name, encodeList(set)); }
+    if (set.size > 0) {
+      params.set(name, encodeList(set));
+    }
   };
   const setNumbers = (name: string, set: Set<number>) => {
-    if (set.size > 0) { params.set(name, [...set].join(",")); }
+    if (set.size > 0) {
+      params.set(name, [...set].join(","));
+    }
   };
   setList("years", values.years);
   setList("types", values.tourTypes);
-  if (values.view !== "table") { params.set("view", values.view); }
+  if (values.view !== "table") {
+    params.set("view", values.view);
+  }
   setList("statuses", values.statuses);
   setNumbers("weekdays", values.weekdays);
   setNumbers("durations", values.durations);
@@ -84,6 +92,8 @@ export function serializeFilters(values: FilterValues): URLSearchParams {
   setList("groups", values.groups);
   setList("leaders", values.leaders);
   setList("titles", values.titles);
-  if (values.showPastTours) { params.set("showPast", "true"); }
+  if (values.showPastTours) {
+    params.set("showPast", "true");
+  }
   return params;
 }

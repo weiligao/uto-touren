@@ -11,7 +11,9 @@ import { Redis } from "@upstash/redis";
 export function selectRedisToken(env: NodeJS.ProcessEnv = process.env): string | undefined {
   const isDev = env.NODE_ENV === "development";
   const readOnly = env.KV_REST_API_READ_ONLY_TOKEN;
-  if (isDev && readOnly && env.REDIS_ALLOW_DEV_WRITES !== "1") { return readOnly; }
+  if (isDev && readOnly && env.REDIS_ALLOW_DEV_WRITES !== "1") {
+    return readOnly;
+  }
   return env.KV_REST_API_TOKEN;
 }
 
@@ -24,7 +26,9 @@ export function selectRedisToken(env: NodeJS.ProcessEnv = process.env): string |
 function createRedisClient(): Redis | null {
   const url = process.env.KV_REST_API_URL;
   const token = selectRedisToken();
-  if (!url || !token) { return null; }
+  if (!url || !token) {
+    return null;
+  }
   return new Redis({ url, token });
 }
 

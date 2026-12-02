@@ -39,7 +39,8 @@ function parse(result: { content: Array<{ text: string }>; isError?: boolean }) 
   return JSON.parse(result.content[0]?.text ?? "");
 }
 
-const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";
+const DETAIL_URL =
+  "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";
 
 const EMPTY = {
   route_details: null,
@@ -96,7 +97,9 @@ describe("searchTours", () => {
   });
 
   it("reports uncached years instead of failing", async () => {
-    mocks.getCachedToursOnly.mockImplementation(async (year: string) => (year === "2023" ? null : [tour(`${year}-05-01`)]));
+    mocks.getCachedToursOnly.mockImplementation(async (year: string) =>
+      year === "2023" ? null : [tour(`${year}-05-01`)],
+    );
     const data = parse(await searchTours({ years: ["2022", "2023"] }));
     expect(data.unavailable_years).toEqual(["2023"]);
     expect(data.total).toBe(1);
@@ -190,7 +193,19 @@ describe("getReferenceData", () => {
   it("lists filter values and difficulty scales", async () => {
     const data = parse(await getReferenceData({}));
     expect(data.tour_types).toContainEqual({ value: "Ht", label: "Hochtour" });
-    expect(data.statuses.map((s: { value: string }) => s.value)).toEqual(["open", "full_or_cancelled", "not_yet_open", "unknown"]);
-    expect(data.difficulty_scales.find((s: { id: string }) => s.id === "hiking").values).toEqual(["T1", "T2", "T3", "T4", "T5", "T6"]);
+    expect(data.statuses.map((s: { value: string }) => s.value)).toEqual([
+      "open",
+      "full_or_cancelled",
+      "not_yet_open",
+      "unknown",
+    ]);
+    expect(data.difficulty_scales.find((s: { id: string }) => s.id === "hiking").values).toEqual([
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6",
+    ]);
   });
 });

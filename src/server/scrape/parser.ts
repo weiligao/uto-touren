@@ -51,11 +51,15 @@ function parseStatus(className: string): TourStatus {
 
 function parseDetailUrl($cell: cheerio.Cheerio<Element>): string | null {
   const href = $cell.find("a").attr("href");
-  if (!href) { return null; }
+  if (!href) {
+    return null;
+  }
   const url = href.startsWith("/") ? `${SAC_BASE}${href}` : href;
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== "https:") { return null; }
+    if (parsed.protocol !== "https:") {
+      return null;
+    }
     if (parsed.hostname !== "sac-uto.ch" && !parsed.hostname.endsWith(".sac-uto.ch")) {
       return null;
     }
@@ -73,7 +77,9 @@ export function parseTourRows(html: string, year: number): Tour[] {
 
   $("table tr").each((_i, row) => {
     const cells = $(row).find("td");
-    if (cells.length < CELL.MIN_LENGTH) { return; }
+    if (cells.length < CELL.MIN_LENGTH) {
+      return;
+    }
 
     const text = cells.map((_j, c) => $(c).text().trim()).get();
     // Rows are at least CELL.MIN_LENGTH long (checked above); "" guards the type.
@@ -81,7 +87,9 @@ export function parseTourRows(html: string, year: number): Tour[] {
 
     const dateStr = cell(CELL.DATE);
     const startDate = parseGermanDate(dateStr, year);
-    if (!startDate) { return; } // Skip tours with unparseable dates
+    if (!startDate) {
+      return;
+    } // Skip tours with unparseable dates
 
     const isoStartDate = toIsoDate(startDate);
     tours.push({
@@ -112,9 +120,13 @@ export function parseTourRows(html: string, year: number): Tour[] {
 export function getTotalCount(html: string): number | null {
   // Paginated format: "X - Y / N"
   const paginatedMatch = html.match(/\d+(?:&nbsp;|\s)*-(?:&nbsp;|\s)*\d+(?:&nbsp;|\s)*\/(?:&nbsp;|\s)*(\d+)/);
-  if (paginatedMatch?.[1]) { return parseInt(paginatedMatch[1], 10); }
+  if (paginatedMatch?.[1]) {
+    return parseInt(paginatedMatch[1], 10);
+  }
   // Single-page format: standalone number immediately before </form>...<div class="table-responsive">
   const singlePageMatch = html.match(/(\d+)\s*<\/form>[\s\S]*?<div class="table-responsive">/);
-  if (singlePageMatch?.[1]) { return parseInt(singlePageMatch[1], 10); }
+  if (singlePageMatch?.[1]) {
+    return parseInt(singlePageMatch[1], 10);
+  }
   return null;
 }

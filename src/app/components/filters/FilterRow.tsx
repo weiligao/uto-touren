@@ -8,7 +8,10 @@ import type { ReactNode } from "react";
 export function ResetButton({ label, onReset, visible }: { label: string; onReset: () => void; visible: boolean }) {
   return (
     <div className={`group relative shrink-0 h-4 w-4 ${visible ? "" : "invisible"}`}>
-      <span aria-hidden="true" className="flex items-center justify-center h-4 w-4 rounded-full bg-blue-600 group-hover:bg-red-500 transition-colors pointer-events-none">
+      <span
+        aria-hidden="true"
+        className="flex items-center justify-center h-4 w-4 rounded-full bg-blue-600 group-hover:bg-red-500 transition-colors pointer-events-none"
+      >
         <svg className="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
         </svg>
@@ -46,10 +49,7 @@ export function FilterRow({
       className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-y-1.5 gap-x-4 items-start"
     >
       <div className="flex items-center gap-1.5 sm:pt-1">
-        <span
-          id={labelId}
-          className="text-[11px] font-semibold uppercase tracking-wider text-gray-600 shrink-0"
-        >
+        <span id={labelId} className="text-[11px] font-semibold uppercase tracking-wider text-gray-600 shrink-0">
           {label}
         </span>
         <ResetButton label={resetLabel} onReset={onReset} visible={hasActive} />

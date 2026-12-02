@@ -17,7 +17,9 @@ export interface TourData {
 
 async function fetchYear(year: string): Promise<Tour[]> {
   const response = await fetch(`/api/scrape?year=${year}`);
-  if (!response.ok) { throw new Error(`HTTP ${response.status}`); }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
   const body = (await response.json()) as { tours: Tour[] };
   return body.tours;
 }
@@ -38,25 +40,37 @@ export function useTourData(years: readonly string[], initialTours: Tour[]): Tou
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
     for (const year of years) {
-      if (year in toursByYear || failedYears.includes(year) || inFlight.current.has(year)) { continue; }
+      if (year in toursByYear || failedYears.includes(year) || inFlight.current.has(year)) {
+        continue;
+      }
       inFlight.current.add(year);
       fetchYear(year)
         .then((tours) => {
-          if (mounted.current) { setToursByYear((prev) => ({ ...prev, [year]: tours })); }
+          if (mounted.current) {
+            setToursByYear((prev) => ({ ...prev, [year]: tours }));
+          }
         })
         .catch(() => {
-          if (mounted.current) { setFailedYears((prev) => (prev.includes(year) ? prev : [...prev, year])); }
+          if (mounted.current) {
+            setFailedYears((prev) => (prev.includes(year) ? prev : [...prev, year]));
+          }
         })
-        .finally(() => { inFlight.current.delete(year); });
+        .finally(() => {
+          inFlight.current.delete(year);
+        });
     }
   }, [years, toursByYear, failedYears]);
 
-  const retry = useCallback(() => { setFailedYears([]); }, []);
+  const retry = useCallback(() => {
+    setFailedYears([]);
+  }, []);
 
   const tours = useMemo(() => {
     const loaded = Object.values(toursByYear).flat();

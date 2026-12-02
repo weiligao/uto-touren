@@ -70,7 +70,11 @@ const DIFFICULTY_POSITION = new Map<string, { scale: string; rank: number }>(
 
 /** Lowercase and strip diacritics, so "Palü" and "palu" compare equal. */
 export function normalizeText(s: string): string {
-  return s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+  return s
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
 }
 
 /**
@@ -105,20 +109,30 @@ function addDays(isoDate: string, days: number): string {
  * Throws InvalidQueryError for unknown values or bounds from different scales.
  */
 function buildDifficultyRange(min?: string, max?: string): ((difficulty: string) => boolean) | null {
-  if (!min && !max) { return null; }
+  if (!min && !max) {
+    return null;
+  }
   const lo = min ? DIFFICULTY_POSITION.get(min) : undefined;
   const hi = max ? DIFFICULTY_POSITION.get(max) : undefined;
-  if (min && !lo) { throw new InvalidQueryError(`Unknown difficulty_min "${min}". Use get_reference_data for valid values.`); }
-  if (max && !hi) { throw new InvalidQueryError(`Unknown difficulty_max "${max}". Use get_reference_data for valid values.`); }
+  if (min && !lo) {
+    throw new InvalidQueryError(`Unknown difficulty_min "${min}". Use get_reference_data for valid values.`);
+  }
+  if (max && !hi) {
+    throw new InvalidQueryError(`Unknown difficulty_max "${max}". Use get_reference_data for valid values.`);
+  }
   if (lo && hi && lo.scale !== hi.scale) {
     throw new InvalidQueryError(`difficulty_min "${min}" and difficulty_max "${max}" are on different scales.`);
   }
   const bound = lo ?? hi;
-  if (!bound) { return null; }
+  if (!bound) {
+    return null;
+  }
   const scale = bound.scale;
   return (difficulty) => {
     const pos = DIFFICULTY_POSITION.get(difficulty);
-    if (pos?.scale !== scale) { return false; }
+    if (pos?.scale !== scale) {
+      return false;
+    }
     return (!lo || pos.rank >= lo.rank) && (!hi || pos.rank <= hi.rank);
   };
 }
@@ -153,20 +167,46 @@ export function queryTours(tours: Tour[], query: TourQuery): TourQueryResult {
   const leader = query.leader ? normalizeText(query.leader) : null;
 
   const matches = tours.filter((tour) => {
-    if (query.dateFrom && tour.start_date < query.dateFrom) { return false; }
-    if (query.dateTo && tour.start_date > query.dateTo) { return false; }
-    if (tourTypes && !tourTypes.has(tour.tour_type)) { return false; }
-    if (query.eventType && (query.eventType === EVENT_TYPE_KURS) !== isKurs(tour.difficulty)) { return false; }
+    if (query.dateFrom && tour.start_date < query.dateFrom) {
+      return false;
+    }
+    if (query.dateTo && tour.start_date > query.dateTo) {
+      return false;
+    }
+    if (tourTypes && !tourTypes.has(tour.tour_type)) {
+      return false;
+    }
+    if (query.eventType && (query.eventType === EVENT_TYPE_KURS) !== isKurs(tour.difficulty)) {
+      return false;
+    }
     // Same rule as the website: tours for "Alle" match every group filter.
-    if (groups && !tour.group.includes(SPECIAL_GROUP_ALLE) && !tour.group.some((g) => groups.has(g))) { return false; }
-    if (statuses && !statuses.has(tour.status)) { return false; }
-    if (difficulties && !difficulties.has(tour.difficulty)) { return false; }
-    if (inDifficultyRange && !inDifficultyRange(tour.difficulty)) { return false; }
-    if (query.durationMin !== undefined && tour.duration_days < query.durationMin) { return false; }
-    if (query.durationMax !== undefined && tour.duration_days > query.durationMax) { return false; }
-    if (weekdays && !getTourWeekdays(tour.start_date, tour.duration_days).every((d) => weekdays.has(d))) { return false; }
-    if (title && !normalizedFields(tour).title.includes(title)) { return false; }
-    if (leader && !normalizedFields(tour).leader.includes(leader)) { return false; }
+    if (groups && !tour.group.includes(SPECIAL_GROUP_ALLE) && !tour.group.some((g) => groups.has(g))) {
+      return false;
+    }
+    if (statuses && !statuses.has(tour.status)) {
+      return false;
+    }
+    if (difficulties && !difficulties.has(tour.difficulty)) {
+      return false;
+    }
+    if (inDifficultyRange && !inDifficultyRange(tour.difficulty)) {
+      return false;
+    }
+    if (query.durationMin !== undefined && tour.duration_days < query.durationMin) {
+      return false;
+    }
+    if (query.durationMax !== undefined && tour.duration_days > query.durationMax) {
+      return false;
+    }
+    if (weekdays && !getTourWeekdays(tour.start_date, tour.duration_days).every((d) => weekdays.has(d))) {
+      return false;
+    }
+    if (title && !normalizedFields(tour).title.includes(title)) {
+      return false;
+    }
+    if (leader && !normalizedFields(tour).leader.includes(leader)) {
+      return false;
+    }
     return true;
   });
 

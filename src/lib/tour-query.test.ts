@@ -1,6 +1,13 @@
 import type { Tour } from "@/lib/types";
 import { describe, expect, it } from "vitest";
-import { InvalidQueryError, normalizeText, queryTours, todayInZurich, withCurrentIsPast, type TourQuery } from "./tour-query";
+import {
+  InvalidQueryError,
+  normalizeText,
+  queryTours,
+  todayInZurich,
+  withCurrentIsPast,
+  type TourQuery,
+} from "./tour-query";
 
 function tour(overrides: Partial<Tour>): Tour {
   return {

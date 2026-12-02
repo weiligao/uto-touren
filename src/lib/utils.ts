@@ -14,7 +14,9 @@ export function isKurs(difficulty: string): boolean {
 export function compareDifficulties(a: string, b: string): number {
   const ra = DIFFICULTY_RANK.get(a) ?? Number.MAX_SAFE_INTEGER;
   const rb = DIFFICULTY_RANK.get(b) ?? Number.MAX_SAFE_INTEGER;
-  if (ra !== rb) { return ra - rb; }
+  if (ra !== rb) {
+    return ra - rb;
+  }
   return a.localeCompare(b);
 }
 
@@ -39,12 +41,16 @@ const GERMAN_MONTHS: Record<string, number> = {
  */
 export function parseGermanDate(dateStr: string, year: number): Date | null {
   const match = dateStr.match(/(\d+)\.\s*([A-Za-zÄäÖöÜü]+)/);
-  if (!match?.[1] || !match[2]) {return null;}
+  if (!match?.[1] || !match[2]) {
+    return null;
+  }
 
   const day = parseInt(match[1], 10);
   const month = GERMAN_MONTHS[match[2]];
 
-  if (month === undefined) {return null;}
+  if (month === undefined) {
+    return null;
+  }
   return new Date(year, month, day);
 }
 
@@ -63,15 +69,16 @@ const DATE_FORMAT = new Intl.DateTimeFormat("de-CH", {
 });
 
 /** Parse a YYYY-MM-DD date string as a local-time Date, avoiding UTC midnight shifting. */
-export function
-  parseDateString(s: string): Date {
+export function parseDateString(s: string): Date {
   // Missing parts become NaN, giving an Invalid Date as before for malformed input.
   const [y = NaN, m = NaN, d = NaN] = s.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
 export function formatDate(startDate: string | null, fallback: string): string {
-  if (!startDate) {return fallback;}
+  if (!startDate) {
+    return fallback;
+  }
   return DATE_FORMAT.format(parseDateString(startDate));
 }
 
@@ -122,7 +129,10 @@ function icsDate(dt: Date): string {
 
 /** Slugify a tour title for use in UIDs and filenames. */
 function tourSlug(title: string, maxLen: number): string {
-  return title.replace(/[^a-z0-9]/gi, "-").toLowerCase().slice(0, maxLen);
+  return title
+    .replace(/[^a-z0-9]/gi, "-")
+    .toLowerCase()
+    .slice(0, maxLen);
 }
 
 /**
@@ -178,7 +188,9 @@ const _icsDecoder = new TextDecoder();
  */
 function foldIcsLine(line: string): string {
   const bytes = _icsEncoder.encode(line);
-  if (bytes.length <= 75) {return line;}
+  if (bytes.length <= 75) {
+    return line;
+  }
 
   const parts: string[] = [];
   let pos = 0;
@@ -187,7 +199,9 @@ function foldIcsLine(line: string): string {
     let end = Math.min(pos + limit, bytes.length);
     // Step back to avoid splitting a multi-byte UTF-8 sequence (continuation bytes are 10xxxxxx)
     // At end === bytes.length there is no next byte: treat it as a sequence start.
-    while (end > pos && ((bytes[end] ?? 0) & 0xc0) === 0x80) {end--;}
+    while (end > pos && ((bytes[end] ?? 0) & 0xc0) === 0x80) {
+      end--;
+    }
     parts.push(_icsDecoder.decode(bytes.subarray(pos, end)));
     pos = end;
     limit = 74; // continuation lines: 1 byte for leading space + 74 content bytes = 75
@@ -203,10 +217,7 @@ function buildDetailsParam(detailUrl: string | null, description?: string): stri
 /**
  * Build a Google Calendar "Add event" URL for the tour's main event.
  */
-export function buildGoogleCalendarUrl(
-  tour: Tour,
-  description?: string,
-): string {
+export function buildGoogleCalendarUrl(tour: Tour, description?: string): string {
   const start = parseDateString(tour.start_date);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + tour.duration_days);
   const params = new URLSearchParams({
@@ -215,18 +226,16 @@ export function buildGoogleCalendarUrl(
     dates: `${icsDate(start)}/${icsDate(end)}`,
   });
   const details = buildDetailsParam(tour.detail_url, description);
-  if (details) { params.set("details", details); }
+  if (details) {
+    params.set("details", details);
+  }
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 /**
  * Build a Google Calendar "Add event" URL for the registration reminder.
  */
-export function buildGoogleCalendarRegistrationUrl(
-  tour: Tour,
-  registrationDate: string,
-  description?: string,
-): string {
+export function buildGoogleCalendarRegistrationUrl(tour: Tour, registrationDate: string, description?: string): string {
   const regStart = parseDateString(registrationDate);
   const regEnd = new Date(regStart.getFullYear(), regStart.getMonth(), regStart.getDate() + 1);
   const params = new URLSearchParams({
@@ -235,18 +244,16 @@ export function buildGoogleCalendarRegistrationUrl(
     dates: `${icsDate(regStart)}/${icsDate(regEnd)}`,
   });
   const details = buildDetailsParam(tour.detail_url, description);
-  if (details) { params.set("details", details); }
+  if (details) {
+    params.set("details", details);
+  }
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 /**
  * Trigger a browser download of an ICS file for the given tour.
  */
-export function downloadIcs(
-  tour: Tour,
-  description?: string,
-  registrationDate?: string,
-): void {
+export function downloadIcs(tour: Tour, description?: string, registrationDate?: string): void {
   const content = generateIcs(tour, description, registrationDate);
   const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
@@ -293,9 +300,15 @@ export function generateIcs(
     `SUMMARY:${escapeIcs(tour.title)}`,
   ];
 
-  if (description) { lines.push(`DESCRIPTION:${escapeIcs(description)}`); }
-  if (tour.detail_url) { lines.push(`URL:${tour.detail_url}`); }
-  if (regUid) { lines.push(`RELATED-TO;RELTYPE=CHILD:${regUid}`); }
+  if (description) {
+    lines.push(`DESCRIPTION:${escapeIcs(description)}`);
+  }
+  if (tour.detail_url) {
+    lines.push(`URL:${tour.detail_url}`);
+  }
+  if (regUid) {
+    lines.push(`RELATED-TO;RELTYPE=CHILD:${regUid}`);
+  }
   lines.push("END:VEVENT");
 
   if (registrationDate && regStart && regUid) {
@@ -309,8 +322,12 @@ export function generateIcs(
       `SUMMARY:Anmeldung: ${escapeIcs(tour.title)}`,
       `RELATED-TO;RELTYPE=PARENT:${uid}`,
     );
-    if (description) { lines.push(`DESCRIPTION:${escapeIcs(description)}`); }
-    if (tour.detail_url) { lines.push(`URL:${tour.detail_url}`); }
+    if (description) {
+      lines.push(`DESCRIPTION:${escapeIcs(description)}`);
+    }
+    if (tour.detail_url) {
+      lines.push(`URL:${tour.detail_url}`);
+    }
     lines.push(
       "BEGIN:VALARM",
       "ACTION:DISPLAY",

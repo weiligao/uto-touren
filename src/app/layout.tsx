@@ -45,9 +45,7 @@ export const metadata: Metadata = {
     title: "UtoTouren",
     description:
       "Touren und Kurse der SAC-Sektion Uto suchen, filtern und in Google Kalender oder als .ics exportieren.",
-    images: [
-      { url: "/og-image.png", width: 1200, height: 630, alt: "UtoTouren" },
-    ],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "UtoTouren" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -91,15 +89,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="de"
-      className={`${geistSans.variable} h-full antialiased`}
-    >
+    <html lang="de" className={`${geistSans.variable} h-full antialiased`}>
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </head>
       <body className="min-h-full flex flex-col">
         <a

@@ -56,9 +56,8 @@ const HISTORY_END_YEAR = STARTUP_YEAR + 1;
  * All years from HISTORY_START_YEAR to HISTORY_END_YEAR.
  * Used for initial full historical scrape. Calculated once at app startup.
  */
-export const YEARS = Array.from(
-  { length: HISTORY_END_YEAR + 1 - HISTORY_START_YEAR },
-  (_, i) => String(HISTORY_START_YEAR + i),
+export const YEARS = Array.from({ length: HISTORY_END_YEAR + 1 - HISTORY_START_YEAR }, (_, i) =>
+  String(HISTORY_START_YEAR + i),
 );
 
 /** First and last year of YEARS (2013 and next year). */
@@ -77,10 +76,7 @@ export const HISTORICAL_YEARS_COUNT = YEARS.length;
 export function getRegularUpdateScrapeTasks(): Array<{ year: string }> {
   const now = new Date();
   const currentYear = now.getFullYear();
-  return [
-    { year: String(currentYear) },
-    { year: String(currentYear + 1) },
-  ];
+  return [{ year: String(currentYear) }, { year: String(currentYear + 1) }];
 }
 
 /** Number of rows to display per page in the tours table */
@@ -113,7 +109,11 @@ export const STATUS_ARIA_LABELS: Record<TourStatus, string> = {
  * Range comparisons (e.g. "WS to ZS") are only meaningful within one scale.
  */
 export const DIFFICULTY_SCALES = [
-  { id: "alpine", label: "SAC-Hochtourenskala", values: ["L", "WS-", "WS", "WS+", "ZS-", "ZS", "ZS+", "S-", "S", "S+", "SS"] },
+  {
+    id: "alpine",
+    label: "SAC-Hochtourenskala",
+    values: ["L", "WS-", "WS", "WS+", "ZS-", "ZS", "ZS+", "S-", "S", "S+", "SS"],
+  },
   { id: "hiking", label: "SAC-Wanderskala", values: ["T1", "T2", "T3", "T4", "T5", "T6"] },
   { id: "uiaa", label: "UIAA-Kletterskala", values: ["I", "II", "III", "IV", "V", "VI"] },
   {
@@ -129,11 +129,26 @@ export const DIFFICULTY_SCALES = [
     id: "ice",
     label: "Eiskletterskala",
     values: [
-      "Wi1-I", "Wi1-II", "Wi1-III", "Wi1-IV",
-      "Wi2-I", "Wi2-II", "Wi2-III", "Wi2-IV",
-      "Wi3-I", "Wi3-II", "Wi3-III", "Wi3-IV",
-      "Wi4-I", "Wi4-II", "Wi4-III", "Wi4-IV",
-      "Wi5-I", "Wi5-II", "Wi5-III", "Wi5-IV",
+      "Wi1-I",
+      "Wi1-II",
+      "Wi1-III",
+      "Wi1-IV",
+      "Wi2-I",
+      "Wi2-II",
+      "Wi2-III",
+      "Wi2-IV",
+      "Wi3-I",
+      "Wi3-II",
+      "Wi3-III",
+      "Wi3-IV",
+      "Wi4-I",
+      "Wi4-II",
+      "Wi4-III",
+      "Wi4-IV",
+      "Wi5-I",
+      "Wi5-II",
+      "Wi5-III",
+      "Wi5-IV",
     ],
   },
 ] as const satisfies ReadonlyArray<{ id: string; label: string; values: readonly string[] }>;

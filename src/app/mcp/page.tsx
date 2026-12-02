@@ -7,7 +7,8 @@ const MCP_URL = `${BASE_URL}/api/mcp`;
 
 export const metadata: Metadata = {
   title: "MCP-Schnittstelle",
-  description: "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+  description:
+    "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 };
 
 const inlineCodeClass = "bg-gray-100 rounded px-1 py-0.5 text-xs";
@@ -82,14 +83,12 @@ export default function McpPage() {
                 Model Context Protocol (MCP)
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>{" "}
-              ist ein offener Standard, über den KI-Assistenten auf externe Daten zugreifen. Über die
-              MCP-Schnittstelle von UtoTouren kann ein Assistent dieselben Tourendaten abfragen, die du auf
-              dieser Website siehst, zum Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?»
-              oder «Wie oft wurde der Piz Palü seit 2015 angeboten?»
+              ist ein offener Standard, über den KI-Assistenten auf externe Daten zugreifen. Über die MCP-Schnittstelle
+              von UtoTouren kann ein Assistent dieselben Tourendaten abfragen, die du auf dieser Website siehst, zum
+              Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?» oder «Wie oft wurde der Piz Palü
+              seit 2015 angeboten?»
             </p>
-            <p className="mt-2">
-              Die Schnittstelle ist öffentlich und benötigt keine Anmeldung.
-            </p>
+            <p className="mt-2">Die Schnittstelle ist öffentlich und benötigt keine Anmeldung.</p>
           </section>
 
           <section>
@@ -117,9 +116,8 @@ export default function McpPage() {
 
             <h3 className="font-semibold text-gray-900 mt-4 mb-1">Andere MCP-Clients</h3>
             <p>
-              Clients mit Unterstützung für «Streamable HTTP» verbinden sich direkt mit der Server-URL.
-              Clients, die nur lokale Server (stdio) unterstützen, können{" "}
-              <code className={inlineCodeClass}>mcp-remote</code> verwenden:
+              Clients mit Unterstützung für «Streamable HTTP» verbinden sich direkt mit der Server-URL. Clients, die nur
+              lokale Server (stdio) unterstützen, können <code className={inlineCodeClass}>mcp-remote</code> verwenden:
             </p>
             <CodeBlock label="Konfiguration für mcp-remote" className="mt-2">{`{
   "mcpServers": {
@@ -140,12 +138,12 @@ export default function McpPage() {
                 suchen. Ohne Datumsangabe werden nur kommende Touren geliefert.
               </li>
               <li>
-                <code className={inlineCodeClass}>get_tour_details</code> – Route, Ausrüstung, Reiseroute,
-                Unterkunft, Kosten und Anmeldebeginn einer Tour.
+                <code className={inlineCodeClass}>get_tour_details</code> – Route, Ausrüstung, Reiseroute, Unterkunft,
+                Kosten und Anmeldebeginn einer Tour.
               </li>
               <li>
-                <code className={inlineCodeClass}>get_reference_data</code> – gültige Tourenarten, Gruppen,
-                Status und Schwierigkeitsskalen.
+                <code className={inlineCodeClass}>get_reference_data</code> – gültige Tourenarten, Gruppen, Status und
+                Schwierigkeitsskalen.
               </li>
             </ul>
           </section>
@@ -164,17 +162,20 @@ export default function McpPage() {
                   sac-uto.ch
                   <span className="sr-only"> (öffnet neuen Tab)</span>
                 </a>{" "}
-                und werden täglich aktualisiert. Massgebend sind immer die Angaben auf sac-uto.ch; die Anmeldung
-                erfolgt ausschliesslich dort.
+                und werden täglich aktualisiert. Massgebend sind immer die Angaben auf sac-uto.ch; die Anmeldung erfolgt
+                ausschliesslich dort.
               </li>
               <li>
-                Pro Client sind {RATE_LIMITS.mcp} Anfragen pro Minute möglich, davon höchstens{" "}
-                {RATE_LIMITS.mcpDetails} Abfragen von Tourendetails.
+                Pro Client sind {RATE_LIMITS.mcp} Anfragen pro Minute möglich, davon höchstens {RATE_LIMITS.mcpDetails}{" "}
+                Abfragen von Tourendetails.
               </li>
               <li>Suchergebnisse werden seitenweise geliefert (höchstens 100 Touren pro Anfrage).</li>
               <li>
                 Hinweise zum Datenschutz findest du in der{" "}
-                <Link href="/privacy" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">Datenschutzerklärung</Link>.
+                <Link href="/privacy" className="text-blue-600 underline underline-offset-2 hover:text-blue-800">
+                  Datenschutzerklärung
+                </Link>
+                .
               </li>
             </ul>
           </section>

@@ -17,7 +17,9 @@ const ALLOWED_HOSTNAME = "sac-uto.ch";
 export function validateDetailUrl(raw: string): URL | null {
   try {
     const url = new URL(raw);
-    if (url.protocol !== "https:") { return null; }
+    if (url.protocol !== "https:") {
+      return null;
+    }
     if (url.hostname !== ALLOWED_HOSTNAME && !url.hostname.endsWith(`.${ALLOWED_HOSTNAME}`)) {
       return null;
     }
@@ -28,9 +30,20 @@ export function validateDetailUrl(raw: string): URL | null {
 }
 
 const REGISTRATION_MONTHS: Record<string, number> = {
-  Jan: 1, Feb: 2, März: 3, Apr: 4, Mai: 5,
-  Jun: 6, Jul: 7, Juli: 7, Aug: 8, Sep: 9, Sept: 9,
-  Okt: 10, Nov: 11, Dez: 12,
+  Jan: 1,
+  Feb: 2,
+  März: 3,
+  Apr: 4,
+  Mai: 5,
+  Jun: 6,
+  Jul: 7,
+  Juli: 7,
+  Aug: 8,
+  Sep: 9,
+  Sept: 9,
+  Okt: 10,
+  Nov: 11,
+  Dez: 12,
 };
 
 /**
@@ -39,14 +52,16 @@ const REGISTRATION_MONTHS: Record<string, number> = {
  * Returns a YYYY-MM-DD string or null.
  */
 function parseRegistrationStart(text: string): string | null {
-  const match = text.match(
-    /von\s+(?:Mo|Di|Mi|Do|Fr|Sa|So)\s+(\d{1,2})\.\s+([A-Za-zÄäÖöÜüß]+)\.?\s+(\d{4})/,
-  );
-  if (!match?.[1] || !match[2] || !match[3]) { return null; }
+  const match = text.match(/von\s+(?:Mo|Di|Mi|Do|Fr|Sa|So)\s+(\d{1,2})\.\s+([A-Za-zÄäÖöÜüß]+)\.?\s+(\d{4})/);
+  if (!match?.[1] || !match[2] || !match[3]) {
+    return null;
+  }
   const day = parseInt(match[1], 10);
   const month = REGISTRATION_MONTHS[match[2]];
   const year = parseInt(match[3], 10);
-  if (!month) { return null; }
+  if (!month) {
+    return null;
+  }
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
@@ -57,16 +72,21 @@ function parseRegistrationStart(text: string): string | null {
 function extractLabelValue($: cheerio.CheerioAPI, label: string): string | null {
   let result: string | null = null;
   $("#droptours-detail td.touren_bold").each((_, el) => {
-    if ($(el).text().trim() !== label) { return; }
+    if ($(el).text().trim() !== label) {
+      return;
+    }
     const td = $(el).next("td");
     // Replace <br> with newline before extracting text (cheerio .text() ignores <br>).
     const html = (td.html() ?? "").replace(/<br\s*\/?>/gi, "\n");
-    const text = cheerio.load(html)("body")
+    const text = cheerio
+      .load(html)("body")
       .text()
       .replace(/[ \t]{2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-    if (text) { result = text; }
+    if (text) {
+      result = text;
+    }
     return false; // stop iterating
   });
   return result;
@@ -93,7 +113,9 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
     // Throw instead of returning EMPTY_DETAIL: unstable_cache does not store rejections,
     // so a temporary SAC outage is retried on the next request instead of caching
     // empty details for CACHE_REVALIDATE_SECONDS. Callers map errors to EMPTY_DETAIL.
-    if (!resp.ok) { throw new Error(`SAC detail page returned HTTP ${resp.status}`); }
+    if (!resp.ok) {
+      throw new Error(`SAC detail page returned HTTP ${resp.status}`);
+    }
     html = await resp.text();
   } finally {
     clearTimeout(timeoutId);
@@ -113,11 +135,9 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
 }
 
 /** Fetch and parse a detail page, cached for CACHE_REVALIDATE_SECONDS. */
-export const cachedFetchDetail = unstable_cache(
-  fetchDetailUncached,
-  ["tour-detail"],
-  { revalidate: CACHE_REVALIDATE_SECONDS },
-);
+export const cachedFetchDetail = unstable_cache(fetchDetailUncached, ["tour-detail"], {
+  revalidate: CACHE_REVALIDATE_SECONDS,
+});
 
 const KNOWN_YEARS = new Set(YEARS);
 
@@ -142,6 +162,8 @@ export async function checkDetailUrl(url: URL): Promise<DetailUrlStatus> {
   // Parallel: a URL without selected_jahr may need every year, and on a cold instance
   // sequential Redis reads would add up.
   const perYear = await Promise.all(years.map((year) => getCachedToursOnly(year)));
-  if (perYear.some((tours) => tours?.some((t) => t.detail_url === url.href))) { return "known"; }
+  if (perYear.some((tours) => tours?.some((t) => t.detail_url === url.href))) {
+    return "known";
+  }
   return perYear.includes(null) ? "unverifiable" : "unknown";
 }

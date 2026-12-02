@@ -192,7 +192,11 @@ export function CalendarView({
         <button
           type="button"
           className="w-full flex items-center gap-1 px-1 py-0.5 rounded text-[10px] leading-tight text-gray-700 bg-blue-50 hover:bg-blue-100 cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-400"
-          onClick={(e) => { e.stopPropagation(); eventAnchorRef.current = e.currentTarget; setSelectedEventId(event.id); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            eventAnchorRef.current = e.currentTarget;
+            setSelectedEventId(event.id);
+          }}
           aria-label={`Tour öffnen: ${tour.title}`}
         >
           <span aria-hidden="true" className={`shrink-0 inline-block h-2 w-2 rounded-full ${dotColor}`} />
@@ -204,21 +208,28 @@ export function CalendarView({
   );
 
   // Create event map for O(1) lookup instead of O(n) search
-  const eventMap = useMemo(
-    () => new Map(events.map((e) => [e.id, e])),
-    [events],
-  );
+  const eventMap = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
 
   const selectedTour = useMemo(() => {
-    if (!selectedEventId) { return null; }
+    if (!selectedEventId) {
+      return null;
+    }
     const event = eventMap.get(selectedEventId);
-    if (!event) { return null; }
+    if (!event) {
+      return null;
+    }
     return event.extendedProps.tour;
   }, [selectedEventId, eventMap]);
 
   return (
     <>
-      <div ref={calendarContainerRef} className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded" role="region" tabIndex={0} aria-label="Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste">
+      <div
+        ref={calendarContainerRef}
+        className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded"
+        role="region"
+        tabIndex={0}
+        aria-label="Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste"
+      >
         <FullCalendar
           ref={calendarRef}
           plugins={[classicThemePlugin, dayGridPlugin]}
@@ -248,11 +259,7 @@ export function CalendarView({
       </div>
 
       {selectedTour && selectedEventId && (
-        <TourTooltip
-          tour={selectedTour}
-          anchorRef={eventAnchorRef}
-          onClose={() => setSelectedEventId(null)}
-        />
+        <TourTooltip tour={selectedTour} anchorRef={eventAnchorRef} onClose={() => setSelectedEventId(null)} />
       )}
     </>
   );

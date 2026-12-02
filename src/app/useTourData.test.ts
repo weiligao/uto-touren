@@ -93,7 +93,9 @@ describe("useTourData", () => {
     const { result } = renderHook(() => useTourData(years, []));
     await waitFor(() => expect(result.current.failedYears).toEqual(["2026"]));
     serve({ "2026": [tour("2026-07-01")] });
-    act(() => { result.current.retry(); });
+    act(() => {
+      result.current.retry();
+    });
     await waitFor(() => expect(result.current.tours).toHaveLength(1));
     expect(result.current.failedYears).toEqual([]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -109,7 +111,10 @@ describe("useTourData", () => {
   });
 
   it("reports loading while nothing can be shown yet", () => {
-    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {})),
+    );
     const years = ["2026"];
     const { result } = renderHook(() => useTourData(years, []));
     expect(result.current.loading).toBe(true);

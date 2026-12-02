@@ -22,7 +22,10 @@ test.describe("home page data loading", () => {
     await expect.poll(() => new Set(tourApi.requestedYears).size).toBe(allYears.length);
     expect([...new Set(tourApi.requestedYears)].sort()).toEqual(allYears);
     // Every year has 12 fixture tours, all shown now.
-    await expect(resultCount(page)).toHaveAttribute("title", `${allYears.length * 12} von ${allYears.length * 12} Touren angezeigt`);
+    await expect(resultCount(page)).toHaveAttribute(
+      "title",
+      `${allYears.length * 12} von ${allYears.length * 12} Touren angezeigt`,
+    );
   });
 
   test("a failed year shows a notice while other tours stay visible, and retry recovers", async ({ page, tourApi }) => {
@@ -98,8 +101,12 @@ test.describe("calendar view", () => {
     const entry = page.getByRole("button", { name: /^Tour öffnen: / }).first();
     await expect(entry).toBeVisible();
     // The matched element may get its name from a child, so read the label where it is.
-    const label = await entry.evaluate((el) =>
-      el.getAttribute("aria-label") ?? el.querySelector("[aria-label^='Tour öffnen: ']")?.getAttribute("aria-label") ?? "");
+    const label = await entry.evaluate(
+      (el) =>
+        el.getAttribute("aria-label") ??
+        el.querySelector("[aria-label^='Tour öffnen: ']")?.getAttribute("aria-label") ??
+        "",
+    );
     const title = label.replace("Tour öffnen: ", "");
     expect(title).not.toBe("");
 
@@ -140,7 +147,10 @@ test.describe("searchable filters", () => {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     await expect(titleSearch).toBeFocused();
-    await expect(titleSearch).toHaveAttribute("aria-activedescendant", (await options.nth(2).getAttribute("id")) ?? "missing");
+    await expect(titleSearch).toHaveAttribute(
+      "aria-activedescendant",
+      (await options.nth(2).getAttribute("id")) ?? "missing",
+    );
 
     await page.keyboard.press("Enter");
     await expect(page.getByRole("button", { name: `${third} entfernen` })).toBeVisible();
@@ -183,7 +193,10 @@ test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
 });
 
 test.describe("filter panel", () => {
-  test("keeps its state and the filters when switching between table and calendar", async ({ page, tourApi: _tourApi }) => {
+  test("keeps its state and the filters when switching between table and calendar", async ({
+    page,
+    tourApi: _tourApi,
+  }) => {
     await page.goto("/");
     await expect(resultCount(page)).toBeVisible();
     const advanced = page.getByRole("button", { name: "Erweiterte Filter" });

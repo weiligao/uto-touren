@@ -15,8 +15,13 @@ export function encodeList(values: Iterable<string>): string {
 
 /** Split a URL parameter value produced by encodeList (or an older plain comma list). */
 export function decodeList(param: string | null): string[] {
-  if (!param) { return []; }
-  return param.split(",").map(safeDecode).filter((v) => v.length > 0);
+  if (!param) {
+    return [];
+  }
+  return param
+    .split(",")
+    .map(safeDecode)
+    .filter((v) => v.length > 0);
 }
 
 /** decodeURIComponent that leaves malformed input (e.g. a literal "%" in an old link) unchanged. */
