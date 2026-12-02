@@ -7,6 +7,7 @@ import "server-only";
 import { getCachedToursOnly } from "@/server/tours";
 import { YEARS } from "@/lib/constants";
 import type { TourDetail } from "@/lib/types";
+import { calendarDate, germanMonthIndex } from "@/lib/utils";
 import * as cheerio from "cheerio";
 import { unstable_cache } from "next/cache";
 import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
@@ -29,23 +30,6 @@ export function validateDetailUrl(raw: string): URL | null {
   }
 }
 
-const REGISTRATION_MONTHS: Record<string, number> = {
-  Jan: 1,
-  Feb: 2,
-  März: 3,
-  Apr: 4,
-  Mai: 5,
-  Jun: 6,
-  Jul: 7,
-  Juli: 7,
-  Aug: 8,
-  Sep: 9,
-  Sept: 9,
-  Okt: 10,
-  Nov: 11,
-  Dez: 12,
-};
-
 /**
  * Parse the registration start date from the "Anmeldung" cell text.
  * Expects a string like "Online von Do 1. Jan. 2026 bis ..."
@@ -56,13 +40,16 @@ function parseRegistrationStart(text: string): string | null {
   if (!match?.[1] || !match[2] || !match[3]) {
     return null;
   }
-  const day = parseInt(match[1], 10);
-  const month = REGISTRATION_MONTHS[match[2]];
-  const year = parseInt(match[3], 10);
-  if (!month) {
+  const month = germanMonthIndex(match[2]);
+  if (month === null) {
     return null;
   }
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const date = calendarDate(parseInt(match[3], 10), month, parseInt(match[1], 10));
+  if (!date) {
+    return null;
+  }
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /**

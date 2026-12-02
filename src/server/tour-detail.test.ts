@@ -102,6 +102,16 @@ describe("cachedFetchDetail", () => {
     await expect(cachedFetchDetail(DETAIL_URL)).rejects.toThrow();
   });
 
+  it.each([
+    ["Online von Mi 3. Juni 2026 bis Fr 5. Juni 2026", "2026-06-03"],
+    ["Online von Mo 7. Sep. 2026 bis Di 8. Sep. 2026", "2026-09-07"],
+    ["Online von Mo 7. September 2026 bis Di 8. September 2026", "2026-09-07"],
+  ])("reads the registration start from %s", async (text, expected) => {
+    const html = `<table id="droptours-detail"><tr><td class="touren_bold">Anmeldung</td><td>${text}</td></tr></table>`;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(html, { status: 200 })));
+    await expect(cachedFetchDetail(DETAIL_URL)).resolves.toMatchObject({ registration_start: expected });
+  });
+
   it("parses labelled cells from the detail page", async () => {
     const html = `<table id="droptours-detail">
       <tr><td class="touren_bold">Kosten</td><td>CHF 50.-<br>inkl. Hütte</td></tr>
