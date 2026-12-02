@@ -1,6 +1,7 @@
 import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, GROUPS, SPECIAL_GROUP_ALLE, TOUR_TYPES, YEARS } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
-import { compareDifficulties, getTourWeekdays, isKurs, parseLeaders } from "@/lib/utils";
+import { getTourWeekdays } from "@/lib/dates";
+import { compareDifficulties, isKurs, parseLeaders } from "@/lib/utils";
 import { useCallback, useMemo } from "react";
 
 const STATUS_ORDER: readonly TourStatus[] = ["open", "not_yet_open", "full_or_cancelled", "unknown"];
