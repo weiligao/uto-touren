@@ -10,6 +10,7 @@ const PAGES = [
   { path: "/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/privacy", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/legal", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+  { path: "/touren/skitouren", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
 ];
 
 test("the calendar's tour dialog has no WCAG 2.2 AA violations detected by axe", async ({
