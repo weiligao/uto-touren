@@ -17,7 +17,10 @@ name: Cache health
 # answer 200, e.g. https://uto-touren.vercel.app/api/does-not-exist.
 on:
   schedule:
-    - cron: "17 6 * * *"
+    # 07:00 Zurich time, summer and winter. GitHub may still start it late: scheduled
+    # runs can be delayed under load, most often at the start of an hour.
+    - cron: "0 7 * * *"
+      timezone: "Europe/Zurich"
   workflow_dispatch:
     inputs:
       url:
