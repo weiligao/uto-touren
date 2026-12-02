@@ -155,7 +155,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
             }}
             onBlur={closeList}
             onKeyDown={handleKeyDown}
-            className="w-full sm:max-w-sm px-3 py-2 bg-rock-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-rock-500 focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:bg-white transition-colors"
+            className="w-full sm:max-w-sm px-3 py-2 bg-rock-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-rock-500 focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:bg-surface transition-colors"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded={isListVisible && hasOptions}
@@ -169,7 +169,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
               id={listboxId}
               role="listbox"
               aria-labelledby={labelId}
-              className="absolute top-full left-0 right-0 mt-1 bg-white border border-rock-300 rounded-md shadow-md z-20 max-h-48 overflow-y-auto"
+              className="absolute top-full left-0 right-0 mt-1 bg-surface border border-rock-300 rounded-md shadow-md z-20 max-h-48 overflow-y-auto"
             >
               {availableItems.map((item, idx) => (
                 // Keyboard use goes through the combobox input (aria-activedescendant),
@@ -195,7 +195,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
           {isListVisible && !hasOptions && (
             <div
               role="status"
-              className="absolute top-full left-0 right-0 mt-1 bg-white border border-rock-300 rounded-md shadow-md z-20 px-3 py-2 text-sm text-rock-500 italic"
+              className="absolute top-full left-0 right-0 mt-1 bg-surface border border-rock-300 rounded-md shadow-md z-20 px-3 py-2 text-sm text-rock-500 italic"
             >
               {notFoundMessage}
             </div>

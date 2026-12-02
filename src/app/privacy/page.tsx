@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-rock-900 mb-2">Datenschutzerklärung</h1>
-        <p className="text-sm text-rock-500 mb-8">Stand: November 2026</p>
+        <p className="text-sm text-rock-500 mb-8">Stand: Dezember 2026</p>
 
         <div className="prose prose-sm prose-gray max-w-none space-y-6 text-rock-700">
           <section>
@@ -27,8 +27,9 @@ export default function PrivacyPage() {
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
               Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
-              «Anfragebegrenzung und MCP-Schnittstelle»). Diese Erklärung entspricht den Anforderungen des Schweizer
-              Bundesgesetzes über den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
+              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) bleibt nur in
+              Ihrem Browser gespeichert. Diese Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über
+              den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
             </p>
           </section>
 
@@ -68,6 +69,13 @@ export default function PrivacyPage() {
               <li>Suchanfragen oder Nutzungsverlauf auf unseren Servern</li>
               <li>Von uns gesetzte Cookies zur Verfolgung oder Identifizierung</li>
             </ul>
+            <p className="mt-2">
+              Wählen Sie in der Fusszeile unter «Darstellung» die Einstellung «Hell» oder «Dunkel», speichert Ihr
+              Browser diese Wahl lokal (localStorage, Eintrag «theme»), damit sie beim nächsten Besuch gilt. Der Eintrag
+              enthält nur «light» oder «dark», wird nie an uns oder Dritte übertragen und wird gelöscht, sobald Sie
+              «Automatisch» wählen oder die Website-Daten in Ihrem Browser löschen. Ohne Ihre Wahl wird nichts
+              gespeichert.
+            </p>
           </section>
 
           <section>

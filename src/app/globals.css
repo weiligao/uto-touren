@@ -7,36 +7,78 @@
 /*
  * Palette taken from the Swiss national map: cool paper, green-black ink ("rock"),
  * glacier blue for everything interactive. "blaze" is the red of the white-red-white
- * trail marker and is used only in the logo, never as a UI colour, so it can't be
- * confused with the red "full/cancelled" status. "contour" is decorative only.
- * Text pairs are checked for WCAG AA: rock-500 and darker pass on rock-100 and lighter,
- * glacier-600 and darker pass on white and glacier-100.
+ * trail marker and is used only in the logo and trail markings, never as a UI colour,
+ * so it can't be confused with the red "full/cancelled" status. "contour" is
+ * decorative only.
+ *
+ * Dark mode: every colour is light-dark(light, dark), resolved by the active
+ * color-scheme (see :root below), so components need no dark: classes. The rock and
+ * glacier scales flip in dark mode (50 is the page background, 900 the strongest text,
+ * in both), so their roles stay the same. Colours that must not flip have their own
+ * tokens: surface (panels; white in light mode), accent (fills under white text), ink
+ * (the always-dark header band), status and alert colours.
+ *
+ * Text pairs are checked for WCAG AA in both modes: rock-500 and stronger pass on
+ * rock-100 and surface, glacier-600 and stronger pass on surface and glacier-100.
  */
 @theme {
-  --color-rock-50: #f5f7f6;
-  --color-rock-100: #ecf0ee;
-  --color-rock-200: #dde3e0;
-  --color-rock-300: #c5cdc9;
-  --color-rock-400: #929c98;
-  --color-rock-500: #5f6a66;
-  --color-rock-600: #4f5a56;
-  --color-rock-700: #3a4441;
-  --color-rock-800: #252e2b;
-  --color-rock-900: #18211f;
+  --color-rock-50: light-dark(#f5f7f6, #101614);
+  --color-rock-100: light-dark(#ecf0ee, #222b29);
+  --color-rock-200: light-dark(#dde3e0, #2c3633);
+  --color-rock-300: light-dark(#c5cdc9, #3b4643);
+  --color-rock-400: light-dark(#929c98, #6b7672);
+  --color-rock-500: light-dark(#5f6a66, #9ba6a2);
+  --color-rock-600: light-dark(#4f5a56, #b0b9b5);
+  --color-rock-700: light-dark(#3a4441, #c8d0cc);
+  --color-rock-800: light-dark(#252e2b, #dde3e0);
+  --color-rock-900: light-dark(#18211f, #eef2f0);
 
-  --color-glacier-50: #eef4f8;
-  --color-glacier-100: #dae7f0;
-  --color-glacier-200: #b5cfe1;
-  --color-glacier-300: #86b0cc;
-  --color-glacier-400: #4f88b0;
-  --color-glacier-500: #2f6e9a;
-  --color-glacier-600: #1e5a84;
-  --color-glacier-700: #174a6e;
-  --color-glacier-800: #133c59;
-  --color-glacier-900: #0f2e44;
+  --color-glacier-50: light-dark(#eef4f8, #16293a);
+  --color-glacier-100: light-dark(#dae7f0, #1b3348);
+  --color-glacier-200: light-dark(#b5cfe1, #234462);
+  --color-glacier-300: light-dark(#86b0cc, #2f5a80);
+  --color-glacier-400: light-dark(#4f88b0, #4f88b0);
+  --color-glacier-500: light-dark(#2f6e9a, #6fa2c8);
+  --color-glacier-600: light-dark(#1e5a84, #8dbbe0);
+  --color-glacier-700: light-dark(#174a6e, #a9cdea);
+  --color-glacier-800: light-dark(#133c59, #c4ddf1);
+  --color-glacier-900: light-dark(#0f2e44, #e2eef8);
+
+  /* Panels, menus, inputs: white in light mode, a step above the page in dark mode. */
+  --color-surface: light-dark(#ffffff, #18201e);
+  /* Fills that carry white text (active tab or chip, buttons): never flipped. */
+  --color-accent: light-dark(#1e5a84, #2a6a99);
+  --color-accent-strong: light-dark(#174a6e, #1e5a84);
+  /* The header band and code blocks stay dark in both modes. */
+  --color-ink: #18211f;
+  --color-ink-muted: #c5cdc9;
+
+  --color-status-open: light-dark(#15803d, #4ade80);
+  --color-status-full: light-dark(#b91c1c, #f87171);
+  --color-alert-error-bg: light-dark(#fef2f2, #3b1418);
+  --color-alert-error-border: light-dark(#fecaca, #7f1d1d);
+  --color-alert-error-text: light-dark(#991b1b, #fecaca);
+  --color-alert-warn-bg: light-dark(#fffbeb, #33270c);
+  --color-alert-warn-border: light-dark(#fde68a, #78350f);
+  --color-alert-warn-text: light-dark(#78350f, #fde68a);
 
   --color-blaze: #d0261c;
   --color-contour: #b07a4f;
+}
+
+/*
+ * Which scheme light-dark() resolves to: the system's, unless the visitor picked one
+ * in the footer (data-theme on <html>, restored before the first paint by the script
+ * in layout.tsx). color-scheme also themes scrollbars and native form controls.
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /*

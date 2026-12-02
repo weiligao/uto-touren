@@ -23,7 +23,7 @@ export function ToursSkeleton() {
   return (
     <div aria-hidden="true" data-testid="tours-skeleton">
       <Bone className="h-8 w-full sm:w-48 mb-4 rounded-md" />
-      <div className="bg-white rounded-lg shadow-sm border border-rock-200">
+      <div className="bg-surface rounded-lg shadow-sm border border-rock-200">
         <div className="border-b border-rock-200">
           <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <Bone className="h-6 w-20" />
@@ -104,7 +104,7 @@ export function CalendarSkeleton() {
           </div>
         ))}
         {Array.from({ length: 35 }, (_, i) => (
-          <div key={i} className="bg-white h-10 sm:h-36 p-1">
+          <div key={i} className="bg-surface h-10 sm:h-36 p-1">
             <Bone className="h-3 w-4 ml-auto" />
             {i % 4 === 1 && <Bone className="h-3 w-full mt-2" tone="bg-glacier-100" />}
           </div>

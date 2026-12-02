@@ -124,7 +124,7 @@ const TourRow = memo(function TourRow({
         <td className="hidden sm:table-cell px-3 py-3 text-center">
           <CalendarExportButtons tour={tour} compact />
         </td>
-        <td className="sm:hidden sticky right-0 z-10 bg-white px-2 pr-4 py-3 text-center">
+        <td className="sm:hidden sticky right-0 z-10 bg-surface px-2 pr-4 py-3 text-center">
           <button
             type="button"
             onClick={() => onToggle(i)}
@@ -319,7 +319,7 @@ export function TableView({
                           <button
                             type="button"
                             onClick={onResetFilters}
-                            className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-white text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
+                            className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-surface text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
                           >
                             Filter zurücksetzen
                           </button>
@@ -378,7 +378,7 @@ export function TableView({
           <button
             type="button"
             onClick={() => startTransition(() => setItemsToShow((prev) => prev + pageSize))}
-            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-white text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-surface text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
             Mehr anzeigen ({itemsToShow} von {visibleTours.length})
           </button>

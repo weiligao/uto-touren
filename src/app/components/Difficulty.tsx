@@ -5,8 +5,8 @@ import { unknownIfEmpty } from "@/lib/utils";
 const SIGN_YELLOW = "#f5c400";
 const SIGN_RED = "#d0261c"; // the "blaze" red of the logo: the same marking
 const SIGN_BLUE = "#1d64b0";
-/** Outline, so the white bands stay visible on white (rock-500, 3:1+ on white). */
-const OUTLINE = "#5f6a66";
+/** Outline, so the white bands stay visible on white (rock-500: 3:1+ on the surface in both modes). */
+const OUTLINE = "var(--color-rock-500)";
 
 function Marker({ marking }: { marking: TrailMarking }) {
   if (marking === "wanderweg") {

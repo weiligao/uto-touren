@@ -22,7 +22,7 @@ export default async function Home() {
           <LogoMark className="h-8 w-9" />
           UtoTouren
         </h1>
-        <p className="mt-2 text-sm text-rock-300 max-w-[60ch]">
+        <p className="mt-2 text-sm text-ink-muted max-w-[60ch]">
           Touren und Kurse der SAC-Sektion Uto finden, filtern und in den Kalender übernehmen
         </p>
       </BrandHeader>

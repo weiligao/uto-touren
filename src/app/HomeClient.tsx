@@ -104,10 +104,12 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
           <div
             role={nothingLoaded ? "alert" : "status"}
             className={`rounded-lg border p-4 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
-              nothingLoaded ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"
+              nothingLoaded
+                ? "bg-alert-error-bg border-alert-error-border"
+                : "bg-alert-warn-bg border-alert-warn-border"
             }`}
           >
-            <p className={`text-sm font-medium ${nothingLoaded ? "text-red-800" : "text-amber-900"}`}>
+            <p className={`text-sm font-medium ${nothingLoaded ? "text-alert-error-text" : "text-alert-warn-text"}`}>
               {nothingLoaded
                 ? "Die Touren konnten nicht geladen werden."
                 : `Touren für ${failedYears.join(", ")} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`}
@@ -115,7 +117,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             <button
               type="button"
               onClick={retry}
-              className="self-start sm:self-auto shrink-0 rounded-md border border-rock-300 bg-white px-3 py-1.5 text-sm font-medium text-rock-700 hover:bg-rock-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
+              className="self-start sm:self-auto shrink-0 rounded-md border border-rock-300 bg-surface px-3 py-1.5 text-sm font-medium text-rock-700 hover:bg-rock-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
             >
               Erneut versuchen
             </button>
@@ -135,7 +137,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             <div
               role="tablist"
               aria-label="Ansicht wählen"
-              className="inline-flex w-full sm:w-56 rounded-lg border border-rock-300 bg-white p-0.5 gap-0.5 mb-4"
+              className="inline-flex w-full sm:w-56 rounded-lg border border-rock-300 bg-surface p-0.5 gap-0.5 mb-4"
             >
               <button
                 ref={tableTabRef}
@@ -148,7 +150,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 onClick={() => setViewMode("table")}
                 onKeyDown={handleTabKeyDown}
                 className={`flex-1 rounded-md px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
-                  viewMode === "table" ? "bg-glacier-600 text-white" : "bg-white text-rock-700 hover:bg-rock-50"
+                  viewMode === "table" ? "bg-accent text-white" : "bg-surface text-rock-700 hover:bg-rock-50"
                 }`}
               >
                 Tabelle
@@ -164,7 +166,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                 onClick={() => setViewMode("calendar")}
                 onKeyDown={handleTabKeyDown}
                 className={`flex-1 rounded-md px-4 py-1.5 text-sm font-semibold transition-colors cursor-pointer ${
-                  viewMode === "calendar" ? "bg-glacier-600 text-white" : "bg-white text-rock-700 hover:bg-rock-50"
+                  viewMode === "calendar" ? "bg-accent text-white" : "bg-surface text-rock-700 hover:bg-rock-50"
                 }`}
               >
                 Kalender
@@ -177,7 +179,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               tabIndex={0}
               aria-labelledby={viewMode === "table" ? tableTabId : calendarTabId}
             >
-              <div className="bg-white rounded-lg border border-rock-200">
+              <div className="bg-surface rounded-lg border border-rock-200">
                 <ResultsHeader
                   filters={filters}
                   totalCount={allTours.length}
@@ -205,7 +207,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
             })
           }
-          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-glacier-600 text-white shadow-md hover:bg-glacier-700 transition-colors cursor-pointer"
+          className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-accent text-white shadow-md hover:bg-accent-strong transition-colors cursor-pointer"
           aria-label="Nach oben"
         >
           <svg

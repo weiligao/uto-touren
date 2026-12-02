@@ -10,7 +10,7 @@ import { TopoLines } from "./TopoLines";
  */
 export function BrandHeader({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   return (
-    <header className="relative isolate overflow-hidden bg-rock-900 text-white">
+    <header className="relative isolate overflow-hidden bg-ink text-white">
       <TopoLines className="absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-3/5 [mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-40 sm:opacity-100" />
       <div className={`max-w-7xl mx-auto px-4 ${compact ? "py-3" : "py-4 sm:py-5"}`}>{children}</div>
     </header>

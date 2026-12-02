@@ -155,7 +155,7 @@ export const ResultsHeader = memo(function ResultsHeader({
               <>
                 <span
                   aria-hidden="true"
-                  className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-glacier-600 text-white text-[10px] font-bold leading-none"
+                  className="inline-flex items-center justify-center h-4 w-4 rounded-full bg-accent text-white text-[10px] font-bold leading-none"
                 >
                   {activeFilterCount}
                 </span>
@@ -270,7 +270,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             </svg>
             {advancedActiveCount > 0 && (
               <span
-                className="inline-flex items-center justify-center h-5 min-w-5 rounded-full bg-glacier-600 px-2 text-[11px] font-bold leading-none text-white"
+                className="inline-flex items-center justify-center h-5 min-w-5 rounded-full bg-accent px-2 text-[11px] font-bold leading-none text-white"
                 aria-label={`${advancedActiveCount} erweiterte Filter aktiv`}
               >
                 {advancedActiveCount}
@@ -290,7 +290,7 @@ export const ResultsHeader = memo(function ResultsHeader({
               >
                 <span
                   aria-hidden="true"
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-glacier-600" : "bg-rock-200"}`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-accent" : "bg-rock-300"}`}
                 >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${filters.showPastTours ? "translate-x-5" : "translate-x-0"}`}

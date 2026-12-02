@@ -183,7 +183,7 @@ export function TourTooltip({
           }
         }
       }}
-      className="fixed z-50 bg-white border border-rock-200 rounded-lg p-3 shadow-lg"
+      className="fixed z-50 bg-surface border border-rock-200 rounded-lg p-3 shadow-lg"
       style={dialogStyle}
     >
       <div className="flex items-start justify-between gap-2 mb-3">

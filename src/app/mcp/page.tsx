@@ -50,7 +50,7 @@ function CodeBlock({ label, children, className = "" }: { label: string; childre
       tabIndex={0}
       role="region"
       aria-label={label}
-      className={`bg-rock-900 text-rock-100 rounded-md px-3 py-2 text-xs overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-2 ${className}`}
+      className={`bg-ink text-ink-muted rounded-md px-3 py-2 text-xs overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-2 ${className}`}
     >
       <code>{children}</code>
     </pre>

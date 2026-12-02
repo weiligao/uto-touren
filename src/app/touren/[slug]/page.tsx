@@ -56,7 +56,7 @@ export default async function TourTypePageView(props: Props) {
           <HomeLink />
         </p>
         <h1 className="text-2xl font-bold tracking-tight">{page.name} der SAC-Sektion Uto</h1>
-        <p className="mt-1 text-sm text-rock-300 max-w-[70ch]">{page.intro}</p>
+        <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{page.intro}</p>
       </BrandHeader>
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -65,13 +65,13 @@ export default async function TourTypePageView(props: Props) {
           </h2>
           <Link
             href={appLink}
-            className="inline-block self-start rounded-md bg-glacier-600 px-4 py-2 text-sm font-medium text-white hover:bg-glacier-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
+            className="inline-block self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
           >
             Im Tourenfinder filtern und exportieren
           </Link>
         </div>
         {tours.length > 0 ? (
-          <div className="bg-white rounded-lg border border-rock-200 overflow-hidden">
+          <div className="bg-surface rounded-lg border border-rock-200 overflow-hidden">
             {/* overflow-hidden keeps the table's square header and row backgrounds inside the
                 rounded corners. Safe here: the export menus open inside the table's own
                 scroll container, which clips them anyway. All upcoming tours are on one
@@ -84,7 +84,7 @@ export default async function TourTypePageView(props: Props) {
             />
           </div>
         ) : (
-          <p className="bg-white rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
+          <p className="bg-surface rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
             Zurzeit sind keine {page.name} ausgeschrieben. Vergangene Touren finden Sie im{" "}
             <Link
               href={`/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`}
