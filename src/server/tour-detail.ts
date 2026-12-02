@@ -121,6 +121,12 @@ async function fetchFromSac(url: string, signal: AbortSignal): Promise<Response>
 }
 
 async function fetchDetailUncached(url: string): Promise<TourDetail> {
+  // Same kill switch as the scraper (see scrape/scraper.ts): environments such as the
+  // browser tests must never contact sac-uto.ch, even if a test forgets to mock this
+  // route. Rejects, so nothing is cached; callers map it to EMPTY_DETAIL.
+  if (process.env.SCRAPE_DISABLED === "1") {
+    throw new Error("Fetching tour details is disabled (SCRAPE_DISABLED=1)");
+  }
   const controller = new AbortController();
   // The timeout covers the whole download, including the body, so a stalled response
   // cannot hold the function until maxDuration.
