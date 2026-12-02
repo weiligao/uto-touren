@@ -21,7 +21,8 @@ import {
 } from "@/lib/constants";
 import { checkRateLimit } from "@/server/rate-limit";
 import { EMPTY_DETAIL, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "@/server/tour-detail";
-import { InvalidQueryError, queryTours, todayInZurich } from "@/lib/tour-query";
+import { todayInZurich } from "@/lib/dates";
+import { InvalidQueryError, queryTours } from "@/lib/tour-query";
 import { TOUR_STATUSES, type Tour, type TourStatus } from "@/lib/types";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";

@@ -1,7 +1,7 @@
 "use client";
 
 import type { Tour, TourDetail } from "@/lib/types";
-import { buildGoogleCalendarRegistrationUrl, buildGoogleCalendarUrl, downloadIcs } from "@/lib/utils";
+import { buildGoogleCalendarRegistrationUrl, buildGoogleCalendarUrl, generateIcs, icsFileName } from "@/lib/ics";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
 // Ordered list of detail fields and their German display labels.
@@ -23,6 +23,20 @@ function buildDescription(detail: TourDetail | null): string | undefined {
     return val ? [`${label}:\n${val}`] : [];
   });
   return parts.length > 0 ? parts.join("\n\n") : undefined;
+}
+
+/** Trigger a browser download of the tour's .ics file. */
+function downloadIcs(tour: Tour, description?: string, registrationDate?: string): void {
+  const content = generateIcs(tour, description, registrationDate);
+  const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = icsFileName(tour.title);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const BTN_BASE =

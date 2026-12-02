@@ -1,6 +1,7 @@
 import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, GROUPS, SPECIAL_GROUP_ALLE, TOUR_TYPES, YEARS } from "@/lib/constants";
 import { TOUR_STATUSES, type Tour, type TourStatus } from "@/lib/types";
-import { compareDifficulties, getTourWeekdays, isKurs, parseLeaders } from "@/lib/utils";
+import { getTourWeekdays } from "@/lib/dates";
+import { compareDifficulties, isKurs, parseLeaders } from "@/lib/utils";
 import { useCallback, useMemo } from "react";
 
 const GROUP_ORDER: string[] = GROUPS.map((g) => g.value);

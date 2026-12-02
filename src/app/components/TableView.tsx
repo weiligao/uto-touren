@@ -9,7 +9,8 @@ import {
   TABLE_ROWS_PER_PAGE,
 } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
-import { formatDuration, formatGroups, isKurs, parseDateString, unknownIfEmpty } from "@/lib/utils";
+import { parseDateString } from "@/lib/dates";
+import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CalendarExportButtons } from "./IcsButton";
 import { TourTitle } from "./TourTitle";

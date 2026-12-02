@@ -1,13 +1,6 @@
 import type { Tour } from "@/lib/types";
 import { describe, expect, it } from "vitest";
-import {
-  InvalidQueryError,
-  normalizeText,
-  queryTours,
-  todayInZurich,
-  withCurrentIsPast,
-  type TourQuery,
-} from "./tour-query";
+import { InvalidQueryError, normalizeText, queryTours, withCurrentIsPast, type TourQuery } from "./tour-query";
 
 function tour(overrides: Partial<Tour>): Tour {
   return {
@@ -34,13 +27,6 @@ describe("normalizeText", () => {
   it("strips accents and lowercases", () => {
     expect(normalizeText("Piz Palü")).toBe("piz palu");
     expect(normalizeText("  MÜLLER ")).toBe("muller");
-  });
-});
-
-describe("todayInZurich", () => {
-  it("uses the Zurich calendar day, not UTC", () => {
-    // 23:30 UTC on Dec 31 is already Jan 1 in Zurich (UTC+1).
-    expect(todayInZurich(new Date("2026-12-31T23:30:00Z"))).toBe("2027-01-01");
   });
 });
 
