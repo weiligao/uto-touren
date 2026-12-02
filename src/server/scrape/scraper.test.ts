@@ -85,12 +85,17 @@ describe("scrapeTours", () => {
 
   it("recovers when a retry of an empty page succeeds", async () => {
     let attempts = 0;
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-      const offset = Number(new URL(url).searchParams.get("offset") ?? 0);
-      if (offset === 0) { return new Response(page(0, 50, 80), { status: 200 }); }
-      attempts++;
-      return new Response(attempts === 1 ? "<table></table>" : page(50, 30, 80), { status: 200 });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        const offset = Number(new URL(url).searchParams.get("offset") ?? 0);
+        if (offset === 0) {
+          return new Response(page(0, 50, 80), { status: 200 });
+        }
+        attempts++;
+        return new Response(attempts === 1 ? "<table></table>" : page(50, 30, 80), { status: 200 });
+      }),
+    );
     const { tours, error } = await run();
     expect(error).toBeNull();
     expect(tours).toHaveLength(80);

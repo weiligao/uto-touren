@@ -50,33 +50,76 @@ const MAX_LIST = 100;
 export const searchToursInput = z.object({
   date_from: isoDate.optional().describe("Earliest start date (YYYY-MM-DD), inclusive."),
   date_to: isoDate.optional().describe("Latest start date (YYYY-MM-DD), inclusive."),
-  years: z.array(z.string().regex(/^\d{4}$/)).max(MAX_LIST).optional()
-    .describe("Restrict to these calendar years, e.g. [\"2024\", \"2025\"]."),
-  include_past: z.boolean().optional()
-    .describe("If neither years nor date_from is given, only tours starting today or later are returned unless this is true."),
-  tour_types: z.array(z.enum(TOUR_TYPE_VALUES)).max(MAX_LIST).optional()
-    .describe("Tour type codes, e.g. [\"Ht\", \"Sk\"]. See get_reference_data for names."),
-  event_type: z.enum(["Tour", "Kurs"]).optional().describe("\"Kurs\" for courses, \"Tour\" for everything else."),
-  groups: z.array(z.enum(GROUP_VALUES)).max(MAX_LIST).optional()
-    .describe("Target groups. Tours open to all groups (\"Alle\") always match."),
+  years: z
+    .array(z.string().regex(/^\d{4}$/))
+    .max(MAX_LIST)
+    .optional()
+    .describe('Restrict to these calendar years, e.g. ["2024", "2025"].'),
+  include_past: z
+    .boolean()
+    .optional()
+    .describe(
+      "If neither years nor date_from is given, only tours starting today or later are returned unless this is true.",
+    ),
+  tour_types: z
+    .array(z.enum(TOUR_TYPE_VALUES))
+    .max(MAX_LIST)
+    .optional()
+    .describe('Tour type codes, e.g. ["Ht", "Sk"]. See get_reference_data for names.'),
+  event_type: z.enum(["Tour", "Kurs"]).optional().describe('"Kurs" for courses, "Tour" for everything else.'),
+  groups: z
+    .array(z.enum(GROUP_VALUES))
+    .max(MAX_LIST)
+    .optional()
+    .describe('Target groups. Tours open to all groups ("Alle") always match.'),
   statuses: z.array(z.enum(STATUS_VALUES)).max(MAX_LIST).optional().describe("Registration status."),
-  difficulties: z.array(z.string().max(20)).max(MAX_LIST).optional().describe("Exact difficulty values, e.g. [\"WS\", \"WS+\"]."),
-  difficulty_min: z.enum(DIFFICULTY_VALUES).optional()
-    .describe("Lowest difficulty, inclusive, e.g. \"WS\". Only tours on the same scale match."),
-  difficulty_max: z.enum(DIFFICULTY_VALUES).optional()
-    .describe("Highest difficulty, inclusive, e.g. \"ZS\". Must be on the same scale as difficulty_min."),
+  difficulties: z
+    .array(z.string().max(20))
+    .max(MAX_LIST)
+    .optional()
+    .describe('Exact difficulty values, e.g. ["WS", "WS+"].'),
+  difficulty_min: z
+    .enum(DIFFICULTY_VALUES)
+    .optional()
+    .describe('Lowest difficulty, inclusive, e.g. "WS". Only tours on the same scale match.'),
+  difficulty_max: z
+    .enum(DIFFICULTY_VALUES)
+    .optional()
+    .describe('Highest difficulty, inclusive, e.g. "ZS". Must be on the same scale as difficulty_min.'),
   duration_min: z.number().int().min(1).optional().describe("Minimum duration in days."),
   duration_max: z.number().int().min(1).optional().describe("Maximum duration in days."),
-  weekdays: z.array(z.enum(WEEKDAY_VALUES)).max(MAX_LIST).optional()
-    .describe("Every day of the tour must fall on one of these weekdays, e.g. [\"sat\", \"sun\"] for weekend-only tours."),
-  title: z.string().min(2).max(100).optional()
-    .describe("Substring of the tour title, case- and accent-insensitive, e.g. \"palu\" matches \"Piz Palü\"."),
-  leader: z.string().min(2).max(100).optional()
+  weekdays: z
+    .array(z.enum(WEEKDAY_VALUES))
+    .max(MAX_LIST)
+    .optional()
+    .describe('Every day of the tour must fall on one of these weekdays, e.g. ["sat", "sun"] for weekend-only tours.'),
+  title: z
+    .string()
+    .min(2)
+    .max(100)
+    .optional()
+    .describe('Substring of the tour title, case- and accent-insensitive, e.g. "palu" matches "Piz Palü".'),
+  leader: z
+    .string()
+    .min(2)
+    .max(100)
+    .optional()
     .describe("Substring of a tour leader's name, case- and accent-insensitive."),
-  sort: z.enum(["asc", "desc"]).optional().describe("Sort by start date. Default \"asc\"."),
-  limit: z.number().int().min(1).max(SEARCH_MAX_LIMIT).optional()
+  sort: z.enum(["asc", "desc"]).optional().describe('Sort by start date. Default "asc".'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(SEARCH_MAX_LIMIT)
+    .optional()
     .describe(`Page size, default ${SEARCH_DEFAULT_LIMIT}, max ${SEARCH_MAX_LIMIT}.`),
-  offset: z.number().int().min(0).max(100_000).optional().describe("Number of results to skip, for paging. Use next_offset from the previous page."),
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .max(100_000)
+    .optional()
+    .describe("Number of results to skip, for paging. Use next_offset from the previous page."),
 });
 
 export const getTourDetailsInput = z.object({
@@ -107,7 +150,9 @@ const KNOWN_YEARS = new Set(YEARS);
 
 /** Decide which years must be loaded to answer a search. May include years outside YEARS. */
 function yearsToLoad(args: z.infer<typeof searchToursInput>, defaultFrom: string | undefined): string[] {
-  if (args.years?.length) { return [...new Set(args.years)].sort(); }
+  if (args.years?.length) {
+    return [...new Set(args.years)].sort();
+  }
   const from = (args.date_from ?? defaultFrom ?? FIRST_YEAR).slice(0, 4);
   const to = (args.date_to ?? LAST_YEAR).slice(0, 4);
   return YEARS.filter((y) => y >= from && y <= to);
@@ -115,7 +160,9 @@ function yearsToLoad(args: z.infer<typeof searchToursInput>, defaultFrom: string
 
 export async function searchTours(args: z.infer<typeof searchToursInput>, req?: Request): Promise<ToolResult> {
   const limit = await checkRateLimit(req, ["mcp"]);
-  if (!limit.ok) { return rateLimitedResult(limit.retryAfterSeconds); }
+  if (!limit.ok) {
+    return rateLimitedResult(limit.retryAfterSeconds);
+  }
 
   if (args.date_from && args.date_to && args.date_from > args.date_to) {
     return errorResult("date_from must not be after date_to.");
@@ -125,14 +172,20 @@ export async function searchTours(args: z.infer<typeof searchToursInput>, req?: 
   const years = yearsToLoad(args, defaultFrom);
 
   // Years outside the backfill range are never cached; skip the Redis lookup for them.
-  const loaded = await Promise.all(years.map(async (year) => ({
-    year,
-    tours: KNOWN_YEARS.has(year) ? await getCachedToursOnly(year) : null,
-  })));
+  const loaded = await Promise.all(
+    years.map(async (year) => ({
+      year,
+      tours: KNOWN_YEARS.has(year) ? await getCachedToursOnly(year) : null,
+    })),
+  );
   const tours: Tour[] = [];
   const unavailableYears: string[] = [];
   for (const { year, tours: yearTours } of loaded) {
-    if (yearTours === null) { unavailableYears.push(year); } else { tours.push(...yearTours); }
+    if (yearTours === null) {
+      unavailableYears.push(year);
+    } else {
+      tours.push(...yearTours);
+    }
   }
 
   try {
@@ -162,17 +215,23 @@ export async function searchTours(args: z.infer<typeof searchToursInput>, req?: 
       unavailable_years: unavailableYears,
     });
   } catch (err) {
-    if (err instanceof InvalidQueryError) { return errorResult(err.message); }
+    if (err instanceof InvalidQueryError) {
+      return errorResult(err.message);
+    }
     throw err;
   }
 }
 
 export async function getTourDetails(args: z.infer<typeof getTourDetailsInput>, req?: Request): Promise<ToolResult> {
   const url = validateDetailUrl(args.detail_url);
-  if (!url) { return errorResult("detail_url must be an https URL on sac-uto.ch, as returned by search_tours."); }
+  if (!url) {
+    return errorResult("detail_url must be an https URL on sac-uto.ch, as returned by search_tours.");
+  }
 
   const limit = await checkRateLimit(req, ["mcp", "mcpDetails"]);
-  if (!limit.ok) { return rateLimitedResult(limit.retryAfterSeconds); }
+  if (!limit.ok) {
+    return rateLimitedResult(limit.retryAfterSeconds);
+  }
 
   // MCP only serves cached data, so an unverifiable URL is rejected too.
   const status = await checkDetailUrl(url);
@@ -185,14 +244,21 @@ export async function getTourDetails(args: z.infer<typeof getTourDetailsInput>, 
 
   const detail = await cachedFetchDetail(url.href).catch(() => EMPTY_DETAIL);
   if (Object.values(detail).every((v) => v === null)) {
-    return errorResult("No details are available for this tour right now. The page may have been removed or sac-uto.ch may be unreachable.");
+    return errorResult(
+      "No details are available for this tour right now. The page may have been removed or sac-uto.ch may be unreachable.",
+    );
   }
   return jsonResult({ detail_url: url.href, ...detail });
 }
 
-export async function getReferenceData(_args: z.infer<typeof getReferenceDataInput>, req?: Request): Promise<ToolResult> {
+export async function getReferenceData(
+  _args: z.infer<typeof getReferenceDataInput>,
+  req?: Request,
+): Promise<ToolResult> {
   const limit = await checkRateLimit(req, ["mcp"]);
-  if (!limit.ok) { return rateLimitedResult(limit.retryAfterSeconds); }
+  if (!limit.ok) {
+    return rateLimitedResult(limit.retryAfterSeconds);
+  }
 
   return jsonResult({
     years: { first: FIRST_YEAR, last: LAST_YEAR },
@@ -200,7 +266,11 @@ export async function getReferenceData(_args: z.infer<typeof getReferenceDataInp
     event_types: EVENT_TYPES,
     groups: GROUPS,
     group_note: `Tours with group "${SPECIAL_GROUP_ALLE}" are open to all groups and match every group filter.`,
-    statuses: STATUS_VALUES.map((value) => ({ value, label: STATUS_LABELS[value], description: STATUS_DESCRIPTIONS[value] })),
+    statuses: STATUS_VALUES.map((value) => ({
+      value,
+      label: STATUS_LABELS[value],
+      description: STATUS_DESCRIPTIONS[value],
+    })),
     difficulty_scales: DIFFICULTY_SCALES,
     weekdays: WEEKDAY_VALUES,
   });
@@ -220,7 +290,8 @@ export function registerTools(server: McpServer): void {
     "search_tours",
     {
       title: "Search tours",
-      description: "Search SAC Uto tours and courses by date, type, difficulty, group, status, duration, weekdays, title or leader. Returns a page of matching tours sorted by start date, plus the total count.",
+      description:
+        "Search SAC Uto tours and courses by date, type, difficulty, group, status, duration, weekdays, title or leader. Returns a page of matching tours sorted by start date, plus the total count.",
       inputSchema: searchToursInput,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
@@ -230,7 +301,8 @@ export function registerTools(server: McpServer): void {
     "get_tour_details",
     {
       title: "Get tour details",
-      description: "Get route description, additional info, equipment, travel route, accommodation, costs and registration start date for one tour.",
+      description:
+        "Get route description, additional info, equipment, travel route, accommodation, costs and registration start date for one tour.",
       inputSchema: getTourDetailsInput,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
@@ -240,7 +312,8 @@ export function registerTools(server: McpServer): void {
     "get_reference_data",
     {
       title: "Get reference data",
-      description: "List valid filter values: tour type codes and names, event types, groups, statuses, difficulty scales (in ascending order) and the available year range.",
+      description:
+        "List valid filter values: tour type codes and names, event types, groups, statuses, difficulty scales (in ascending order) and the available year range.",
       inputSchema: getReferenceDataInput,
       annotations: { readOnlyHint: true, openWorldHint: false },
     },

@@ -50,7 +50,9 @@ function ChipFilterRow<T extends string | number>({
   ariaLabel?: (option: T) => string | undefined;
 }) {
   const labelId = useId();
-  if (options.length < 2) { return null; }
+  if (options.length < 2) {
+    return null;
+  }
   return (
     <FilterRow
       labelId={labelId}
@@ -270,7 +272,10 @@ export const ResultsHeader = memo(function ResultsHeader({
                 onClick={() => filters.setShowPastTours(!filters.showPastTours)}
                 className="inline-flex items-center gap-2 rounded-full text-sm text-gray-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
               >
-                <span aria-hidden="true" className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-blue-600" : "bg-gray-200"}`}>
+                <span
+                  aria-hidden="true"
+                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${filters.showPastTours ? "bg-blue-600" : "bg-gray-200"}`}
+                >
                   <span
                     className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${filters.showPastTours ? "translate-x-5" : "translate-x-0"}`}
                   />

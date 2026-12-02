@@ -24,19 +24,25 @@ try {
 } catch {
   process.exit(0); // Not a payload we understand; never get in the way.
 }
-if (payload.stop_hook_active) { process.exit(0); }
+if (payload.stop_hook_active) {
+  process.exit(0);
+}
 
 function run(command, args) {
   return spawnSync(command, args, { cwd: projectDir, encoding: "utf8", env: { ...process.env, CI: "1" } });
 }
 
 const status = run("git", ["status", "--porcelain", "--untracked-files=all"]);
-if (status.status !== 0) { process.exit(0); }
+if (status.status !== 0) {
+  process.exit(0);
+}
 const changed = status.stdout
   .split("\n")
   .map((line) => line.slice(3).split(" -> ").at(-1) ?? "")
   .filter((file) => /^(src|e2e)\/.*\.tsx?$/.test(file));
-if (changed.length === 0) { process.exit(0); }
+if (changed.length === 0) {
+  process.exit(0);
+}
 
 const checks = [
   ["Type check", "npm", ["run", "typecheck", "--silent"]],
@@ -55,7 +61,7 @@ for (const [name, command, args] of checks) {
 if (failures.length > 0) {
   process.stderr.write(
     `Checks failed for the uncommitted changes (${changed.length} TypeScript file(s)). ` +
-    `Fix them before finishing, or say plainly that they fail and why.\n\n${failures.join("\n\n")}\n`,
+      `Fix them before finishing, or say plainly that they fail and why.\n\n${failures.join("\n\n")}\n`,
   );
   process.exit(2);
 }

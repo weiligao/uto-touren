@@ -40,7 +40,14 @@ export default async function Home() {
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 leading-none">
-            <svg aria-hidden="true" className="h-6 w-6 text-blue-600 shrink-0 self-center" fill="none" viewBox="0 0 20 14" stroke="currentColor" strokeWidth={1.5}>
+            <svg
+              aria-hidden="true"
+              className="h-6 w-6 text-blue-600 shrink-0 self-center"
+              fill="none"
+              viewBox="0 0 20 14"
+              stroke="currentColor"
+              strokeWidth={1.5}
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M0 13 L7 0 L11 6 L14 2 L20 13 Z" />
             </svg>
             UtoTouren

@@ -12,9 +12,15 @@ const PAGES = [
   { path: "/legal", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
 ];
 
-test("the calendar's tour dialog has no WCAG 2.2 AA violations detected by axe", async ({ page, tourApi: _tourApi }) => {
+test("the calendar's tour dialog has no WCAG 2.2 AA violations detected by axe", async ({
+  page,
+  tourApi: _tourApi,
+}) => {
   await page.goto("/?view=calendar");
-  await page.getByRole("button", { name: /^Tour öffnen: / }).first().click();
+  await page
+    .getByRole("button", { name: /^Tour öffnen: / })
+    .first()
+    .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).include("[role=dialog]").withTags(WCAG_TAGS).analyze();
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.help}`)).toEqual([]);

@@ -8,6 +8,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 |---|---|
 | Dev server | `npm run dev` (http://localhost:3000) |
 | Lint | `npm run lint` |
+| Format | `npm run format` (Prettier; CI runs `npm run format:check`) |
 | Architecture rules | `npm run lint:architecture` |
 | Unused code | `npm run lint:unused` (knip: unused files, exports, dependencies) |
 | Type check | `npm run typecheck` |
@@ -44,6 +45,7 @@ Past years are cached in Redis permanently; current and next year expire after 7
 
 ## Code style
 
+- Prettier formats code and config (`.prettierrc.json`; Markdown and the SAC fixtures are excluded in `.prettierignore`). Don't format by hand or argue with its output; the git hook and the Claude Code edit hook run it.
 - TypeScript strict, no `any`, `import type` for type-only imports, braces on every `if`.
 - Functional React components with named exports (Next's `page`/`layout`/route files are the exceptions); `"use client"` only where hooks or browser APIs are needed.
 - Tailwind for styling. Accessibility target is WCAG 2.2 AA: keyboard support, visible focus, ARIA only where native semantics aren't enough, layouts that work at phone width.

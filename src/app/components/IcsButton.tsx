@@ -15,7 +15,9 @@ const DETAIL_LABELS: [keyof TourDetail, string][] = [
 ];
 
 function buildDescription(detail: TourDetail | null): string | undefined {
-  if (!detail) { return undefined; }
+  if (!detail) {
+    return undefined;
+  }
   const parts = DETAIL_LABELS.flatMap(([key, label]) => {
     const val = detail[key];
     return val ? [`${label}:\n${val}`] : [];
@@ -23,7 +25,8 @@ function buildDescription(detail: TourDetail | null): string | undefined {
   return parts.length > 0 ? parts.join("\n\n") : undefined;
 }
 
-const BTN_BASE = "inline-flex items-center rounded-md text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer";
+const BTN_BASE =
+  "inline-flex items-center rounded-md text-xs font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer";
 
 export function CalendarExportButtons({
   tour,
@@ -49,7 +52,9 @@ export function CalendarExportButtons({
 
   // Move focus into the first menu item when the menu is open and content is loaded.
   useEffect(() => {
-    if (!open || detailLoading) { return; }
+    if (!open || detailLoading) {
+      return;
+    }
     const firstItem = menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]');
     firstItem?.focus();
   }, [open, detailLoading]);
@@ -57,9 +62,13 @@ export function CalendarExportButtons({
   // Close on outside click / tap; Escape is handled on the menu div directly (with
   // stopPropagation so it doesn't also close an enclosing dialog).
   useEffect(() => {
-    if (!open) { return; }
+    if (!open) {
+      return;
+    }
     function onOutside(e: MouseEvent | TouchEvent) {
-      if (!containerRef.current?.contains(e.target as Node)) { setOpen(false); }
+      if (!containerRef.current?.contains(e.target as Node)) {
+        setOpen(false);
+      }
     }
     document.addEventListener("mousedown", onOutside);
     document.addEventListener("touchstart", onOutside);
@@ -71,12 +80,18 @@ export function CalendarExportButtons({
 
   // Fetch detail data; returns the result so callers can await it directly.
   const loadDetail = useCallback((): Promise<TourDetail | null> => {
-    if (detail !== null) { return Promise.resolve(detail); }
-    if (fetchPromiseRef.current) { return fetchPromiseRef.current; }
-    if (!tour.detail_url) { return Promise.resolve(null); }
+    if (detail !== null) {
+      return Promise.resolve(detail);
+    }
+    if (fetchPromiseRef.current) {
+      return fetchPromiseRef.current;
+    }
+    if (!tour.detail_url) {
+      return Promise.resolve(null);
+    }
     setDetailLoading(true);
     const promise = fetch(`/api/tour-detail?url=${encodeURIComponent(tour.detail_url)}`)
-      .then((res) => (res.ok ? res.json() as Promise<TourDetail> : null))
+      .then((res) => (res.ok ? (res.json() as Promise<TourDetail>) : null))
       .catch(() => null)
       .then((d) => {
         setDetail(d);
@@ -122,10 +137,7 @@ export function CalendarExportButtons({
   const buttonText = compact ? "Kal." : "Kalender";
 
   return (
-    <div
-      ref={containerRef}
-      className={["relative", fullWidth ? "w-full mt-3" : ""].filter(Boolean).join(" ")}
-    >
+    <div ref={containerRef} className={["relative", fullWidth ? "w-full mt-3" : ""].filter(Boolean).join(" ")}>
       <button
         ref={triggerRef}
         id={buttonId}
@@ -142,7 +154,9 @@ export function CalendarExportButtons({
           sizeClass,
           fullWidth ? "w-full justify-center" : "",
           "disabled:opacity-60 disabled:cursor-wait",
-        ].filter(Boolean).join(" ")}
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         {icsLoading ? (
           <svg aria-hidden="true" className="animate-spin h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24">
@@ -150,8 +164,19 @@ export function CalendarExportButtons({
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
           </svg>
         ) : (
-          <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          <svg
+            aria-hidden="true"
+            className="h-3.5 w-3.5 shrink-0"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+            />
           </svg>
         )}
         {buttonText}
@@ -159,7 +184,10 @@ export function CalendarExportButtons({
           <svg
             aria-hidden="true"
             className={`h-3 w-3 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
-            fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
           </svg>
@@ -188,16 +216,21 @@ export function CalendarExportButtons({
             }
             if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Home" || e.key === "End") {
               e.preventDefault();
-              const items = Array.from(
-                menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []
-              );
-              if (items.length === 0) { return; }
+              const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+              if (items.length === 0) {
+                return;
+              }
               const currentIdx = items.indexOf(document.activeElement as HTMLElement);
               let nextIdx: number;
-              if (e.key === "Home") { nextIdx = 0; }
-              else if (e.key === "End") { nextIdx = items.length - 1; }
-              else if (e.key === "ArrowDown") { nextIdx = (currentIdx + 1) % items.length; }
-              else { nextIdx = (currentIdx - 1 + items.length) % items.length; }
+              if (e.key === "Home") {
+                nextIdx = 0;
+              } else if (e.key === "End") {
+                nextIdx = items.length - 1;
+              } else if (e.key === "ArrowDown") {
+                nextIdx = (currentIdx + 1) % items.length;
+              } else {
+                nextIdx = (currentIdx - 1 + items.length) % items.length;
+              }
               items[nextIdx]?.focus();
             }
           }}
@@ -222,8 +255,19 @@ export function CalendarExportButtons({
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
               >
-                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                <svg
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-blue-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  />
                 </svg>
                 Google Kalender: Tour
                 <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -238,8 +282,19 @@ export function CalendarExportButtons({
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
                 >
-                  <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                  <svg
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0 text-orange-500"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                    />
                   </svg>
                   Google Kalender: Anmeldung
                   <span className="sr-only"> (öffnet neuen Tab)</span>
@@ -250,11 +305,24 @@ export function CalendarExportButtons({
                 role="menuitem"
                 tabIndex={-1}
                 type="button"
-                onClick={() => { void handleIcsDownload(); }}
+                onClick={() => {
+                  void handleIcsDownload();
+                }}
                 className="w-full flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50"
               >
-                <svg aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                <svg
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 shrink-0 text-gray-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
                 </svg>
                 Als .ics herunterladen
               </button>
@@ -265,4 +333,3 @@ export function CalendarExportButtons({
     </div>
   );
 }
-

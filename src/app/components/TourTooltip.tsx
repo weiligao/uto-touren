@@ -16,7 +16,15 @@ const MOBILE_BREAKPOINT = 640;
 const POSITION_UPDATE_DELAY_MS = 0;
 
 /** Details of one tour, shown as a dialog anchored to its calendar entry. */
-export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRef: RefObject<HTMLElement | null>; onClose: () => void }) {
+export function TourTooltip({
+  tour,
+  anchorRef,
+  onClose,
+}: {
+  tour: Tour;
+  anchorRef: RefObject<HTMLElement | null>;
+  onClose: () => void;
+}) {
   const titleId = useId();
   const [dialogStyle, setDialogStyle] = useState<{
     top: number;
@@ -34,7 +42,9 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
   // Position tooltip and manage focus/click-outside in one consolidated effect
   useEffect(() => {
     function updatePosition() {
-      if (!anchorRef.current) { return; }
+      if (!anchorRef.current) {
+        return;
+      }
       const rect = anchorRef.current.getBoundingClientRect();
       const above = rect.top - TOOLTIP_APPROX_HEIGHT > VIEWPORT_MARGIN;
       const top = above ? rect.top - 8 : rect.bottom + 8;
@@ -46,14 +56,21 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
           Math.max(rawLeft, TOOLTIP_WIDTH / 2 + VIEWPORT_MARGIN),
           window.innerWidth - TOOLTIP_WIDTH / 2 - VIEWPORT_MARGIN,
         );
-        setDialogStyle({ top, left: clampedLeft, width: TOOLTIP_WIDTH, transform: `translate(-50%, ${above ? "-100%" : "0"})` });
+        setDialogStyle({
+          top,
+          left: clampedLeft,
+          width: TOOLTIP_WIDTH,
+          transform: `translate(-50%, ${above ? "-100%" : "0"})`,
+        });
       }
     }
 
     // Position update: RAF-throttled on scroll/resize
     let rafId: number | null = null;
     function onScrollOrResize() {
-      if (rafId !== null) { return; }
+      if (rafId !== null) {
+        return;
+      }
       rafId = requestAnimationFrame(() => {
         rafId = null;
         updatePosition();
@@ -83,7 +100,9 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
     // Cleanup
     return () => {
       clearTimeout(timeoutId);
-      if (rafId !== null) { cancelAnimationFrame(rafId); }
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
       window.removeEventListener("resize", onScrollOrResize);
       window.removeEventListener("scroll", onScrollOrResize);
       document.removeEventListener("mousedown", handleClickOutside);
@@ -97,7 +116,9 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     return () => {
-      if (opener && opener !== document.body) { opener.focus(); }
+      if (opener && opener !== document.body) {
+        opener.focus();
+      }
     };
   }, []);
 
@@ -116,13 +137,17 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
   // Escape closes the dialog wherever focus is, as a safety net for the above.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { onClose(); }
+      if (e.key === "Escape") {
+        onClose();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  if (!dialogStyle) { return null; }
+  if (!dialogStyle) {
+    return null;
+  }
 
   return (
     // A modal dialog handles its own keys (focus trap on Tab), per the WAI-ARIA dialog pattern.
@@ -135,16 +160,22 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
       aria-describedby="tour-details"
       onKeyDown={(e) => {
         if (e.key === "Tab" && dialogRef.current) {
-          const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(
-            'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
-          ));
+          const focusable = Array.from(
+            dialogRef.current.querySelectorAll<HTMLElement>(
+              'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])',
+            ),
+          );
           const first = focusable[0];
           const last = focusable.at(-1);
-          if (!first || !last) { return; }
+          if (!first || !last) {
+            return;
+          }
           if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault(); last.focus();
+            e.preventDefault();
+            last.focus();
           } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault(); first.focus();
+            e.preventDefault();
+            first.focus();
           }
         }
       }}
@@ -162,7 +193,14 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
           className="shrink-0 p-0.5 rounded text-gray-500 hover:text-gray-700 cursor-pointer"
           aria-label="Schliessen"
         >
-          <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            aria-hidden="true"
+            className="h-4 w-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -171,7 +209,10 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
         <div>
           <dt className="font-medium text-gray-500">Status</dt>
           <dd className="flex items-center gap-1.5 text-gray-800">
-            <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+            <span
+              aria-hidden="true"
+              className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`}
+            />
             {STATUS_LABELS[tour.status]}
           </dd>
         </div>

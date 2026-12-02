@@ -23,7 +23,9 @@ const SECRET = "s3cret-value";
 
 function request(authorization?: string, ip = "203.0.113.7") {
   const headers: Record<string, string> = { "x-forwarded-for": ip };
-  if (authorization !== undefined) { headers.authorization = authorization; }
+  if (authorization !== undefined) {
+    headers.authorization = authorization;
+  }
   return new Request("https://uto-touren.test/api/cron/warm-cache", { headers });
 }
 

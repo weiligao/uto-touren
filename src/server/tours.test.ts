@@ -182,11 +182,10 @@ describe("on-demand scrape lock", () => {
     mocks.redisGet.mockResolvedValue(null);
     mocks.scrapeTours.mockResolvedValue([TOUR]);
     await expect(resolveTours("2014")).resolves.toEqual([TOUR]);
-    expect(mocks.redisSet).toHaveBeenCalledWith(
-      "scrape-lock:2014",
-      expect.any(String),
-      { nx: true, ex: ON_DEMAND_SCRAPE_LOCK_SECONDS },
-    );
+    expect(mocks.redisSet).toHaveBeenCalledWith("scrape-lock:2014", expect.any(String), {
+      nx: true,
+      ex: ON_DEMAND_SCRAPE_LOCK_SECONDS,
+    });
     expect(mocks.scrapeTours).toHaveBeenCalledTimes(1);
   });
 
@@ -212,10 +211,18 @@ describe("on-demand scrape lock", () => {
     mocks.scrapeTours.mockResolvedValue([TOUR]);
     let releaseWrite!: () => void;
     mocks.redisSet.mockImplementation((key: string) =>
-      key === "2016" ? new Promise((resolve) => { releaseWrite = () => resolve("OK"); }) : Promise.resolve("OK"));
+      key === "2016"
+        ? new Promise((resolve) => {
+            releaseWrite = () => resolve("OK");
+          })
+        : Promise.resolve("OK"),
+    );
 
     let settled = false;
-    const result = resolveTours("2016").then((tours) => { settled = true; return tours; });
+    const result = resolveTours("2016").then((tours) => {
+      settled = true;
+      return tours;
+    });
     await vi.waitFor(() => expect(mocks.redisSet).toHaveBeenCalledWith("2016", [TOUR], {}));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(settled).toBe(false);

@@ -33,7 +33,9 @@ describe("GET /api/scrape cache headers", () => {
   it("lets the CDN cache a past year for a week", async () => {
     const res = await GET(request("2020"));
     expect(res.status).toBe(200);
-    expect(res.headers.get("Cache-Control")).toBe("public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800");
+    expect(res.headers.get("Cache-Control")).toBe(
+      "public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+    );
   });
 
   it.each([

@@ -18,7 +18,8 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 import type * as TourDetailModule from "@/server/tour-detail";
 import { GET } from "./route";
 
-const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";
+const DETAIL_URL =
+  "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2026&touren_nummer=1";
 const DETAIL = {
   route_details: "Route",
   additional_info: null,

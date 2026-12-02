@@ -13,7 +13,9 @@ export function yearsToLoad(
   { showPastTours, selectedYears }: { showPastTours: boolean; selectedYears: ReadonlySet<string> },
   now: Date = new Date(),
 ): string[] {
-  if (showPastTours) { return [...YEARS]; }
+  if (showPastTours) {
+    return [...YEARS];
+  }
   const currentYear = Number(todayInZurich(now).slice(0, 4));
   const wanted = new Set([String(currentYear), String(currentYear + 1), ...selectedYears]);
   return YEARS.filter((year) => wanted.has(year));

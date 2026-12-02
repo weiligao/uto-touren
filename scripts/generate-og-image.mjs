@@ -13,25 +13,25 @@ function buildLandscapeSvg(W, H) {
   const CX = W / 2;
 
   // Mountain: scale so width ≈ 35% of canvas width
-  const MTN_S  = (W * 0.35) / 20;
-  const MTN_W  = 20 * MTN_S;
-  const MTN_H  = 13 * MTN_S;
+  const MTN_S = (W * 0.35) / 20;
+  const MTN_W = 20 * MTN_S;
+  const MTN_H = 13 * MTN_S;
   const MTN_TX = (W - MTN_W) / 2;
 
   // Title: ~13% of canvas height
   const NAME_SIZE = Math.round(H * 0.13);
-  const NAME_CAP  = Math.round(NAME_SIZE * 0.72);
-  const NAME_DESC = Math.round(NAME_SIZE * 0.20);
+  const NAME_CAP = Math.round(NAME_SIZE * 0.72);
+  const NAME_DESC = Math.round(NAME_SIZE * 0.2);
 
   // Slogan: ~6% of canvas height
   const SLOGAN_SIZE = Math.round(H * 0.06);
-  const SLOGAN_CAP  = Math.round(SLOGAN_SIZE * 0.72);
+  const SLOGAN_CAP = Math.round(SLOGAN_SIZE * 0.72);
 
-  const GAP1    = Math.round(H * 0.04);
-  const GAP2    = Math.round(H * 0.05);
+  const GAP1 = Math.round(H * 0.04);
+  const GAP2 = Math.round(H * 0.05);
   const BLOCK_H = MTN_H + GAP1 + NAME_CAP + NAME_DESC + GAP2 + SLOGAN_CAP;
-  const MTN_TY   = Math.round((H - BLOCK_H) / 2);
-  const NAME_Y   = MTN_TY + MTN_H + GAP1 + NAME_CAP;
+  const MTN_TY = Math.round((H - BLOCK_H) / 2);
+  const NAME_Y = MTN_TY + MTN_H + GAP1 + NAME_CAP;
   const SLOGAN_Y = NAME_Y + NAME_DESC + GAP2 + SLOGAN_CAP;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">

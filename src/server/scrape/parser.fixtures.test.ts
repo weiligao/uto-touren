@@ -36,7 +36,8 @@ describe("parser on a saved SAC result page (2025, first page)", () => {
       title: "Badus 2928 m/ausgebucht",
       leader: "Leiter 1",
       status: "full_or_cancelled",
-      detail_url: "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2025&touren_nummer=113647",
+      detail_url:
+        "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2025&touren_nummer=113647",
     });
   });
 
@@ -49,7 +50,9 @@ describe("parser on a saved SAC result page (2025, first page)", () => {
   it("only produces known tour types, groups and difficulties", () => {
     expect(tours.filter((t) => !KNOWN_TYPES.has(t.tour_type)).map((t) => t.tour_type)).toEqual([]);
     expect(tours.flatMap((t) => t.group).filter((g) => !KNOWN_GROUPS.has(g))).toEqual([]);
-    expect(tours.filter((t) => t.difficulty && !KNOWN_DIFFICULTIES.has(t.difficulty)).map((t) => t.difficulty)).toEqual([]);
+    expect(tours.filter((t) => t.difficulty && !KNOWN_DIFFICULTIES.has(t.difficulty)).map((t) => t.difficulty)).toEqual(
+      [],
+    );
   });
 
   it("recognises the registration status of every row", () => {

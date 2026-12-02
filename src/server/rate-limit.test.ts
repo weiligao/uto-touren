@@ -7,7 +7,9 @@ vi.mock("@upstash/ratelimit", () => {
   class Ratelimit {
     static slidingWindow = vi.fn();
     constructor(public opts: { prefix: string }) {}
-    limit(key: string) { return limit(this.opts.prefix, key); }
+    limit(key: string) {
+      return limit(this.opts.prefix, key);
+    }
   }
   return { Ratelimit };
 });

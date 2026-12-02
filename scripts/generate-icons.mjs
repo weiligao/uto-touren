@@ -14,7 +14,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 // Replicates icon.svg proportions exactly (viewBox 32×32, translate(4,7.6) scale(1.2))
 function buildSvg(size) {
   const scale = size / 32;
-  const MTN_S  = 1.2 * scale;
+  const MTN_S = 1.2 * scale;
   const MTN_TX = 4 * scale;
   const MTN_TY = 7.6 * scale;
   const RX = 7 * scale; // same corner-radius ratio as icon.svg
@@ -29,7 +29,9 @@ function buildSvg(size) {
 async function generate(size, filename, dir = "../src/app") {
   const outPath = resolve(__dirname, `${dir}/${filename}`);
   try {
-    await sharp(Buffer.from(buildSvg(size))).png().toFile(outPath);
+    await sharp(Buffer.from(buildSvg(size)))
+      .png()
+      .toFile(outPath);
     // eslint-disable-next-line no-console
     console.log(`Written: ${outPath}`);
   } catch (err) {
@@ -39,5 +41,5 @@ async function generate(size, filename, dir = "../src/app") {
   }
 }
 
-await generate(180, "apple-icon.png");          // src/app/ — Next.js serves as apple-touch-icon
+await generate(180, "apple-icon.png"); // src/app/ — Next.js serves as apple-touch-icon
 await generate(512, "icon-512.png", "../public"); // public/  — referenced by manifest.ts

@@ -3,12 +3,7 @@ import type { Tour, TourStatus } from "@/lib/types";
 import { compareDifficulties, getTourWeekdays, isKurs, parseLeaders } from "@/lib/utils";
 import { useCallback, useMemo } from "react";
 
-const STATUS_ORDER: readonly TourStatus[] = [
-  "open",
-  "not_yet_open",
-  "full_or_cancelled",
-  "unknown",
-];
+const STATUS_ORDER: readonly TourStatus[] = ["open", "not_yet_open", "full_or_cancelled", "unknown"];
 
 const GROUP_ORDER: string[] = GROUPS.map((g) => g.value);
 
@@ -127,27 +122,20 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
       selected.selectedEventTypes.size === 0 ||
         (selected.selectedEventTypes.has(EVENT_TYPE_KURS) && isKurs(enrichedTour.difficulty)) ||
         (selected.selectedEventTypes.has(EVENT_TYPE_TOUR) && !isKurs(enrichedTour.difficulty)),
-      selected.selectedGroups.size === 0 || tourAppliesToAllGroups(enrichedTour) || enrichedTour.group.some((g) => selected.selectedGroups.has(g)),
-      selected.selectedLeaders.size === 0 || enrichedTour.parsedLeaders.some((leader) => selected.selectedLeaders.has(leader)),
+      selected.selectedGroups.size === 0 ||
+        tourAppliesToAllGroups(enrichedTour) ||
+        enrichedTour.group.some((g) => selected.selectedGroups.has(g)),
+      selected.selectedLeaders.size === 0 ||
+        enrichedTour.parsedLeaders.some((leader) => selected.selectedLeaders.has(leader)),
       selected.selectedTitles.size === 0 || selected.selectedTitles.has(enrichedTour.title),
       selected.selectedWeekdays.size === 0 || enrichedTour.weekdayArray.every((d) => selected.selectedWeekdays.has(d)),
     ],
-    [] // Static matching logic
+    [], // Static matching logic
   );
 
   const enrichedTours = useMemo(() => Array.from(enrichedTourMap.values()), [enrichedTourMap]);
 
-  const {
-    years,
-    tourTypes,
-    statuses,
-    durations,
-    difficulties,
-    eventTypes,
-    groups,
-    leaders,
-    titles,
-  } = useMemo(() => {
+  const { years, tourTypes, statuses, durations, difficulties, eventTypes, groups, leaders, titles } = useMemo(() => {
     const yearsSet = new Set<string>();
     const tourTypesSet = new Set<string>();
     const statusesSet = new Set<TourStatus>();
@@ -171,29 +159,55 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     for (const tour of enrichedTours) {
       // Exclude past tours from facet options when they're hidden, so the filter
       // lists stay consistent with the visible (matchesTour) result set.
-      if (!selected.showPastTours && tour.isPast) { continue; }
+      if (!selected.showPastTours && tour.isPast) {
+        continue;
+      }
       const matchVector = computeMatchVector(tour, selected);
 
-      if (passExcept(matchVector, DIMENSION_INDICES.year)) { yearsSet.add(tour.start_date.slice(0, 4)); }
-      if (passExcept(matchVector, DIMENSION_INDICES.tourType)) { tourTypesSet.add(tour.tour_type); }
-      if (passExcept(matchVector, DIMENSION_INDICES.status)) { statusesSet.add(tour.status); }
-      if (passExcept(matchVector, DIMENSION_INDICES.duration)) { durationsSet.add(tour.duration_days); }
-      if (passExcept(matchVector, DIMENSION_INDICES.difficulty)) { difficultiesSet.add(tour.difficulty); }
+      if (passExcept(matchVector, DIMENSION_INDICES.year)) {
+        yearsSet.add(tour.start_date.slice(0, 4));
+      }
+      if (passExcept(matchVector, DIMENSION_INDICES.tourType)) {
+        tourTypesSet.add(tour.tour_type);
+      }
+      if (passExcept(matchVector, DIMENSION_INDICES.status)) {
+        statusesSet.add(tour.status);
+      }
+      if (passExcept(matchVector, DIMENSION_INDICES.duration)) {
+        durationsSet.add(tour.duration_days);
+      }
+      if (passExcept(matchVector, DIMENSION_INDICES.difficulty)) {
+        difficultiesSet.add(tour.difficulty);
+      }
       if (passExcept(matchVector, DIMENSION_INDICES.eventType)) {
-        if (isKurs(tour.difficulty)) { hasKursOption = true; } else { hasTourOption = true; }
+        if (isKurs(tour.difficulty)) {
+          hasKursOption = true;
+        } else {
+          hasTourOption = true;
+        }
       }
       if (passExcept(matchVector, DIMENSION_INDICES.group)) {
         for (const group of tour.group) {
-          if (group !== SPECIAL_GROUP_ALLE) { groupsSet.add(group); }
+          if (group !== SPECIAL_GROUP_ALLE) {
+            groupsSet.add(group);
+          }
         }
       }
-      if (passExcept(matchVector, DIMENSION_INDICES.leader)) { tour.parsedLeaders.forEach((leader) => leadersSet.add(leader)); }
-      if (passExcept(matchVector, DIMENSION_INDICES.title)) { titlesSet.add(tour.title); }
+      if (passExcept(matchVector, DIMENSION_INDICES.leader)) {
+        tour.parsedLeaders.forEach((leader) => leadersSet.add(leader));
+      }
+      if (passExcept(matchVector, DIMENSION_INDICES.title)) {
+        titlesSet.add(tour.title);
+      }
     }
 
     const eventTypesResult: string[] = [];
-    if (hasTourOption) { eventTypesResult.push(EVENT_TYPE_TOUR); }
-    if (hasKursOption) { eventTypesResult.push(EVENT_TYPE_KURS); }
+    if (hasTourOption) {
+      eventTypesResult.push(EVENT_TYPE_TOUR);
+    }
+    if (hasKursOption) {
+      eventTypesResult.push(EVENT_TYPE_KURS);
+    }
 
     return {
       years: YEARS.filter((y) => yearsSet.has(y)),
@@ -221,7 +235,18 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     setSelectedGroups(new Set());
     setSelectedLeaders(new Set());
     setSelectedTitles(new Set());
-  }, [setSelectedYears, setSelectedTourTypes, setSelectedStatuses, setSelectedWeekdays, setSelectedDurations, setSelectedDifficulties, setSelectedEventTypes, setSelectedGroups, setSelectedLeaders, setSelectedTitles]);
+  }, [
+    setSelectedYears,
+    setSelectedTourTypes,
+    setSelectedStatuses,
+    setSelectedWeekdays,
+    setSelectedDurations,
+    setSelectedDifficulties,
+    setSelectedEventTypes,
+    setSelectedGroups,
+    setSelectedLeaders,
+    setSelectedTitles,
+  ]);
 
   // Setters are not used; only the selected* state values are checked.
   const matchesTour = useCallback(
@@ -246,18 +271,34 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
 
   // Memoized so components receiving the whole state (e.g. the memoized ResultsHeader)
   // only re-render when filters or options actually change.
-  return useMemo(() => ({
-    ...selected,
-    years,
-    tourTypes,
-    statuses,
-    durations,
-    difficulties,
-    eventTypes,
-    groups,
-    leaders,
-    titles,
-    resetFilters,
-    matchesTour,
-  }), [selected, years, tourTypes, statuses, durations, difficulties, eventTypes, groups, leaders, titles, resetFilters, matchesTour]);
+  return useMemo(
+    () => ({
+      ...selected,
+      years,
+      tourTypes,
+      statuses,
+      durations,
+      difficulties,
+      eventTypes,
+      groups,
+      leaders,
+      titles,
+      resetFilters,
+      matchesTour,
+    }),
+    [
+      selected,
+      years,
+      tourTypes,
+      statuses,
+      durations,
+      difficulties,
+      eventTypes,
+      groups,
+      leaders,
+      titles,
+      resetFilters,
+      matchesTour,
+    ],
+  );
 }

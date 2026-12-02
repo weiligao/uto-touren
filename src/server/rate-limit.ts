@@ -23,10 +23,16 @@ const PREFIXES: Record<RateLimitKind, string> = {
 };
 
 function createLimiters(): Record<RateLimitKind, Ratelimit> | null {
-  if (!redis) { return null; }
+  if (!redis) {
+    return null;
+  }
   const client = redis;
   const make = (kind: RateLimitKind) =>
-    new Ratelimit({ redis: client, limiter: Ratelimit.slidingWindow(RATE_LIMITS[kind], "1 m"), prefix: PREFIXES[kind] });
+    new Ratelimit({
+      redis: client,
+      limiter: Ratelimit.slidingWindow(RATE_LIMITS[kind], "1 m"),
+      prefix: PREFIXES[kind],
+    });
   return { mcp: make("mcp"), mcpDetails: make("mcpDetails"), tourDetailApi: make("tourDetailApi") };
 }
 
@@ -53,12 +59,16 @@ export type RateLimitResult = { ok: true } | { ok: false; retryAfterSeconds: num
 
 /** Count one request against the given limits; fails open if Redis is unavailable. */
 export async function checkRateLimit(req: Request | undefined, kinds: RateLimitKind[]): Promise<RateLimitResult> {
-  if (!limiters) { return { ok: true }; }
+  if (!limiters) {
+    return { ok: true };
+  }
   const key = clientKey(req);
   try {
     const results = await Promise.all(kinds.map((kind) => limiters[kind].limit(key)));
     const blocked = results.filter((r) => !r.success);
-    if (blocked.length === 0) { return { ok: true }; }
+    if (blocked.length === 0) {
+      return { ok: true };
+    }
     const resetAt = Math.max(...blocked.map((r) => r.reset));
     return { ok: false, retryAfterSeconds: Math.max(1, Math.ceil((resetAt - Date.now()) / 1000)) };
   } catch (err) {

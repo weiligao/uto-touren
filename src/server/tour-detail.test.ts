@@ -8,7 +8,8 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
 import { cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "./tour-detail";
 
-const DETAIL_URL = "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2024&touren_nummer=7";
+const DETAIL_URL =
+  "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2024&touren_nummer=7";
 
 beforeEach(() => {
   mocks.getCachedToursOnly.mockReset();
@@ -77,15 +78,18 @@ describe("cachedFetchDetail", () => {
 
   it("aborts when the response body stalls past the timeout", async () => {
     vi.useFakeTimers();
-    vi.stubGlobal("fetch", vi.fn((_url: string, init: RequestInit) => {
-      // Headers arrive at once; the body never finishes until the request is aborted.
-      const body = new ReadableStream({
-        start(controller) {
-          init.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
-        },
-      });
-      return Promise.resolve(new Response(body, { status: 200 }));
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init: RequestInit) => {
+        // Headers arrive at once; the body never finishes until the request is aborted.
+        const body = new ReadableStream({
+          start(controller) {
+            init.signal?.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+          },
+        });
+        return Promise.resolve(new Response(body, { status: 200 }));
+      }),
+    );
     const pending = cachedFetchDetail(DETAIL_URL);
     const assertion = expect(pending).rejects.toThrow("aborted");
     await vi.advanceTimersByTimeAsync(10_000);

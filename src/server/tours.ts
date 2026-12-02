@@ -71,8 +71,12 @@ function getMemoryTTLForYear(year: string): number {
 /** Check if tours are cached in memory and have not exceeded the year's memory TTL. */
 function getCachedTours(year: string): Tour[] | null {
   const entry = scrapeResultCache.get(year);
-  if (!entry) { return null; }
-  if (Date.now() - entry.ts > getMemoryTTLForYear(year)) { return null; }
+  if (!entry) {
+    return null;
+  }
+  if (Date.now() - entry.ts > getMemoryTTLForYear(year)) {
+    return null;
+  }
   return entry.tours;
 }
 
@@ -83,7 +87,9 @@ function getCachedTours(year: string): Tour[] | null {
  */
 function getStaleTours(year: string): Tour[] | null {
   const entry = scrapeResultCache.get(year);
-  if (!entry || Date.now() - entry.ts > CACHE_REVALIDATE_MS) { return null; }
+  if (!entry || Date.now() - entry.ts > CACHE_REVALIDATE_MS) {
+    return null;
+  }
   return entry.tours;
 }
 
@@ -97,7 +103,9 @@ function isNonEmptyString(val: unknown): val is string {
 
 /** Type guard to validate Tour shape and ensure data consistency. */
 function isTour(obj: unknown): obj is Tour {
-  if (!obj || typeof obj !== "object") { return false; }
+  if (!obj || typeof obj !== "object") {
+    return false;
+  }
   const tour = obj as Record<string, unknown>;
   return (
     isNonEmptyString(tour.date) &&
@@ -111,7 +119,8 @@ function isTour(obj: unknown): obj is Tour {
     tour.group.every((g) => isNonEmptyString(g)) &&
     isNonEmptyString(tour.title) &&
     typeof tour.leader === "string" &&
-    (typeof tour.status === "string" && VALID_TOUR_STATUSES.has(tour.status as TourStatus)) &&
+    typeof tour.status === "string" &&
+    VALID_TOUR_STATUSES.has(tour.status as TourStatus) &&
     (tour.detail_url === null || isNonEmptyString(tour.detail_url)) &&
     typeof tour.isPast === "boolean"
   );
@@ -119,19 +128,27 @@ function isTour(obj: unknown): obj is Tour {
 
 /** Retrieve and validate tour cache from Redis. Returns null if miss, corrupted, or unavailable. */
 async function getRedisCache(year: string): Promise<Tour[] | null> {
-  if (!redis) { return null; }
+  if (!redis) {
+    return null;
+  }
   try {
     const data = await redis.get<Tour[]>(year);
-    if (!data) { return null; }
+    if (!data) {
+      return null;
+    }
     if (!Array.isArray(data)) {
       // eslint-disable-next-line no-console
       console.warn("Redis data is not a valid array for year:", year);
       return null;
     }
-    if (data.length === 0) { return data; }
+    if (data.length === 0) {
+      return data;
+    }
     // Sample validation: check first, last, and one random middle tour to detect corruption.
     const indicesToCheck: number[] = [0];
-    if (data.length > 1) { indicesToCheck.push(data.length - 1); }
+    if (data.length > 1) {
+      indicesToCheck.push(data.length - 1);
+    }
     if (data.length > 2) {
       indicesToCheck.push(1 + Math.floor(Math.random() * (data.length - 2)));
     }
@@ -159,7 +176,9 @@ async function getRedisCache(year: string): Promise<Tour[] | null> {
  * Errors are swallowed (logged) since a failed cache write is not fatal.
  */
 async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
-  if (!redis) { return; }
+  if (!redis) {
+    return;
+  }
   try {
     const ttl = getCacheTTLForYear(year, new Date().getFullYear());
     const options = ttl ? { ex: ttl } : {};
@@ -199,7 +218,10 @@ export async function replaceCachedTours(year: string, tours: Tour[]): Promise<R
       previousCount = Array.isArray(previous) ? previous.length : 0;
     } catch (err) {
       // Can't compare: refuse rather than risk overwriting good data blindly.
-      return { written: false, reason: `could not read cached year: ${err instanceof Error ? err.message : String(err)}` };
+      return {
+        written: false,
+        reason: `could not read cached year: ${err instanceof Error ? err.message : String(err)}`,
+      };
     }
     if (isImplausibleShrink(previousCount, tours.length)) {
       return { written: false, reason: `scraped ${tours.length} tours, cached ${previousCount}` };
@@ -228,9 +250,13 @@ async function persistToCache(year: string, tours: Tour[]): Promise<void> {
  */
 export async function getCachedToursOnly(year: string): Promise<Tour[] | null> {
   const cached = getCachedTours(year);
-  if (cached !== null) { return cached; }
+  if (cached !== null) {
+    return cached;
+  }
   const redisTours = await getRedisCache(year);
-  if (redisTours === null) { return getStaleTours(year); }
+  if (redisTours === null) {
+    return getStaleTours(year);
+  }
   scrapeResultCache.set(year, { tours: redisTours, ts: Date.now() });
   return redisTours;
 }
@@ -250,7 +276,9 @@ const SCRAPE_LOCK_PREFIX = "scrape-lock:";
  * behaviour rather than making cached-data outages worse.
  */
 async function acquireScrapeLock(year: string): Promise<boolean> {
-  if (!redis) { return true; }
+  if (!redis) {
+    return true;
+  }
   try {
     const result = await redis.set(`${SCRAPE_LOCK_PREFIX}${year}`, new Date().toISOString(), {
       nx: true,
@@ -279,14 +307,21 @@ async function acquireScrapeLock(year: string): Promise<boolean> {
  */
 export async function resolveTours(year: string): Promise<Tour[]> {
   const existingFlight = inFlight.get(year);
-  if (existingFlight) { return existingFlight; }
+  if (existingFlight) {
+    return existingFlight;
+  }
 
   const cached = getCachedTours(year);
-  if (cached !== null) { return cached; }
+  if (cached !== null) {
+    return cached;
+  }
 
   let resolveFlight!: (tours: Tour[]) => void;
   let rejectFlight!: (err: unknown) => void;
-  const flightPromise = new Promise<Tour[]>((res, rej) => { resolveFlight = res; rejectFlight = rej; });
+  const flightPromise = new Promise<Tour[]>((res, rej) => {
+    resolveFlight = res;
+    rejectFlight = rej;
+  });
   // Suppress unhandled rejection when no concurrent waiters are attached to flightPromise.
   flightPromise.catch(() => {});
   inFlight.set(year, flightPromise);

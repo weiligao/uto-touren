@@ -21,8 +21,10 @@ export function useUrlFilterState(): UrlFilterState {
 
   // Setters never change identity, so components and memos depending on them stay stable.
   const setters = useMemo(() => {
-    const setter = <K extends keyof FilterValues>(key: K) => (value: FilterValues[K]) =>
-      setValues((prev) => ({ ...prev, [key]: value }));
+    const setter =
+      <K extends keyof FilterValues>(key: K) =>
+      (value: FilterValues[K]) =>
+        setValues((prev) => ({ ...prev, [key]: value }));
     return {
       setSelectedYears: setter("years"),
       setSelectedTourTypes: setter("tourTypes"),
@@ -37,25 +39,25 @@ export function useUrlFilterState(): UrlFilterState {
       setShowPastTours: setter("showPastTours"),
     };
   }, []);
-  const setViewMode = useMemo(
-    () => (view: ViewMode) => setValues((prev) => ({ ...prev, view })),
-    [],
-  );
+  const setViewMode = useMemo(() => (view: ViewMode) => setValues((prev) => ({ ...prev, view })), []);
 
-  const selectedFilters = useMemo<SelectedFilters>(() => ({
-    selectedYears: values.years,
-    selectedTourTypes: values.tourTypes,
-    selectedStatuses: values.statuses,
-    selectedWeekdays: values.weekdays,
-    selectedDurations: values.durations,
-    selectedDifficulties: values.difficulties,
-    selectedEventTypes: values.eventTypes,
-    selectedGroups: values.groups,
-    selectedLeaders: values.leaders,
-    selectedTitles: values.titles,
-    showPastTours: values.showPastTours,
-    ...setters,
-  }), [values, setters]);
+  const selectedFilters = useMemo<SelectedFilters>(
+    () => ({
+      selectedYears: values.years,
+      selectedTourTypes: values.tourTypes,
+      selectedStatuses: values.statuses,
+      selectedWeekdays: values.weekdays,
+      selectedDurations: values.durations,
+      selectedDifficulties: values.difficulties,
+      selectedEventTypes: values.eventTypes,
+      selectedGroups: values.groups,
+      selectedLeaders: values.leaders,
+      selectedTitles: values.titles,
+      showPastTours: values.showPastTours,
+      ...setters,
+    }),
+    [values, setters],
+  );
 
   useEffect(() => {
     window.history.replaceState(null, "", `?${serializeFilters(values).toString()}`);

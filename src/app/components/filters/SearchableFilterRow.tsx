@@ -54,7 +54,9 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
 
   // Keep the highlighted option visible when the list scrolls.
   useEffect(() => {
-    if (activeIndex < 0) { return; }
+    if (activeIndex < 0) {
+      return;
+    }
     document.getElementById(`${optionIdPrefix}-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, optionIdPrefix]);
 
@@ -79,25 +81,33 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
         }
         break;
       case "ArrowDown":
-        if (!searchText) { return; }
+        if (!searchText) {
+          return;
+        }
         e.preventDefault();
         setOpen(true);
         setActiveIndex((i) => Math.min(i + 1, availableItems.length - 1));
         break;
       case "ArrowUp":
-        if (!isListVisible) { return; }
+        if (!isListVisible) {
+          return;
+        }
         e.preventDefault();
         setActiveIndex((i) => Math.max(i - 1, -1));
         break;
       case "Home":
       case "End":
         // Only while an option is highlighted; otherwise Home/End move the caret.
-        if (activeIndex < 0 || !hasOptions) { return; }
+        if (activeIndex < 0 || !hasOptions) {
+          return;
+        }
         e.preventDefault();
         setActiveIndex(e.key === "Home" ? 0 : availableItems.length - 1);
         break;
       case "Enter":
-        if (!activeItem) { return; }
+        if (!activeItem) {
+          return;
+        }
         e.preventDefault();
         selectItem(activeItem);
         break;
@@ -113,10 +123,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
       className="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-y-1.5 gap-x-4 items-start"
     >
       <div className="flex items-center gap-1.5 sm:pt-1">
-        <span
-          id={labelId}
-          className="text-[11px] font-semibold uppercase tracking-wider text-gray-600 shrink-0"
-        >
+        <span id={labelId} className="text-[11px] font-semibold uppercase tracking-wider text-gray-600 shrink-0">
           {label}
         </span>
         <ResetButton
@@ -141,7 +148,11 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
               setOpen(e.target.value.length > 0);
               setActiveIndex(-1);
             }}
-            onFocus={() => { if (searchText) { setOpen(true); } }}
+            onFocus={() => {
+              if (searchText) {
+                setOpen(true);
+              }
+            }}
             onBlur={closeList}
             onKeyDown={handleKeyDown}
             className="w-full sm:max-w-sm px-3 py-2 bg-gray-100 rounded-md text-base sm:text-sm placeholder:text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"

@@ -44,9 +44,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/eslint-fix.mjs\"",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/fix-edited-file.mjs\"",
             "timeout": 60,
-            "statusMessage": "Linting edited file"
+            "statusMessage": "Linting and formatting edited file"
           }
         ]
       }

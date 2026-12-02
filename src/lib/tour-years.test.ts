@@ -17,8 +17,11 @@ describe("yearsToLoad", () => {
   });
 
   it("adds years selected in a shared link", () => {
-    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set(["2014"]) }, JUNE_2026))
-      .toEqual(["2014", "2026", "2027"]);
+    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set(["2014"]) }, JUNE_2026)).toEqual([
+      "2014",
+      "2026",
+      "2027",
+    ]);
   });
 
   it("loads every year when past tours are shown", () => {
@@ -26,12 +29,17 @@ describe("yearsToLoad", () => {
   });
 
   it("ignores years outside the known range", () => {
-    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set(["1999"]) }, JUNE_2026)).toEqual(["2026", "2027"]);
+    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set(["1999"]) }, JUNE_2026)).toEqual([
+      "2026",
+      "2027",
+    ]);
   });
 
   it("uses the Zurich calendar year at New Year", () => {
     // 23:30 UTC on 31 Dec 2025 is already 2026 in Zurich.
-    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set() }, new Date("2025-12-31T23:30:00Z")))
-      .toEqual(["2026", "2027"]);
+    expect(yearsToLoad({ showPastTours: false, selectedYears: new Set() }, new Date("2025-12-31T23:30:00Z"))).toEqual([
+      "2026",
+      "2027",
+    ]);
   });
 });

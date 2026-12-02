@@ -27,7 +27,12 @@ function rpc(method: string, params: unknown, headers: Record<string, string> = 
 /** Parse a JSON-RPC response that may be delivered as a single SSE event. */
 async function readResult(res: Response) {
   const text = await res.text();
-  const data = text.startsWith("{") ? text : text.split("\n").find((l) => l.startsWith("data: "))?.slice(6);
+  const data = text.startsWith("{")
+    ? text
+    : text
+        .split("\n")
+        .find((l) => l.startsWith("data: "))
+        ?.slice(6);
   return JSON.parse(data ?? "null");
 }
 
@@ -47,7 +52,9 @@ describe("POST /api/mcp", () => {
   });
 
   it("passes the HTTP request to tools so rate limits are per client", async () => {
-    const res = await POST(rpc("tools/call", { name: "search_tours", arguments: {} }, { "x-forwarded-for": "203.0.113.7" }));
+    const res = await POST(
+      rpc("tools/call", { name: "search_tours", arguments: {} }, { "x-forwarded-for": "203.0.113.7" }),
+    );
     const body = await readResult(res);
     expect(body.result.isError).toBeFalsy();
     const [req] = mocks.checkRateLimit.mock.calls[0] as [Request | undefined];
