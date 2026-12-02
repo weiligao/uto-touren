@@ -12,9 +12,7 @@ name: Cache health
 # In public repositories GitHub disables scheduled workflows after 60 days without
 # repository activity. Re-enable under Actions → Cache health → "Enable workflow",
 # or `gh workflow enable health.yml`.
-#
-# To test the notification, run it by hand with `url` set to an address that doesn't
-# answer 200, e.g. https://uto-touren.vercel.app/api/does-not-exist.
+
 on:
   schedule:
     # 07:00 Zurich time, summer and winter. GitHub may still start it late: scheduled
@@ -22,11 +20,6 @@ on:
     - cron: "0 7 * * *"
       timezone: "Europe/Zurich"
   workflow_dispatch:
-    inputs:
-      url:
-        description: "Health URL to check (leave empty for production). Set to a failing URL to test the notification."
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -38,7 +31,7 @@ jobs:
       - name: Check that tour data is fresh
         env:
           # Override with a repository variable APP_URL if the production URL changes.
-          HEALTH_URL: ${{ inputs.url || format('{0}/api/health', vars.APP_URL || 'https://uto-touren.vercel.app') }}
+          HEALTH_URL: ${{ format('{0}/api/health', vars.APP_URL || 'https://uto-touren.vercel.app') }}
         run: |
           echo "Checking $HEALTH_URL"
           status=$(curl --silent --show-error --max-time 30 --output body.json --write-out '%{http_code}' "$HEALTH_URL" || true)
