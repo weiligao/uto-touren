@@ -1,6 +1,7 @@
 "use client";
 
 import { ResultsHeader } from "@/app/components/ResultsHeader";
+import { CalendarSkeleton, ToursSkeleton } from "@/app/components/Skeletons";
 import { TableView } from "@/app/components/TableView";
 import { useFilterState } from "@/app/components/useFilterState";
 import { useTourData } from "@/app/useTourData";
@@ -17,7 +18,7 @@ const CalendarView = dynamic(
   () => import("@/app/components/CalendarView").then((mod) => ({ default: mod.CalendarView })),
   {
     ssr: false,
-    loading: () => <div className="p-8 text-center text-gray-500">Kalender wird geladen...</div>,
+    loading: () => <CalendarSkeleton />,
   },
 );
 
@@ -126,18 +127,8 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
           {loadingMore ? "Weitere Touren werden geladen…" : ""}
         </div>
 
-        {loading && (
-          <div
-            aria-hidden="true"
-            className="bg-white rounded-lg shadow-sm border border-gray-200 p-8 mb-6 flex flex-col items-center justify-center gap-3 text-gray-500 text-sm"
-          >
-            <svg aria-hidden="true" className="animate-spin h-8 w-8 text-blue-500" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            <span>Touren werden geladen…</span>
-          </div>
-        )}
+        {/* Shaped like the loaded page; the live region above announces the loading. */}
+        {loading && <ToursSkeleton />}
 
         {!loading && !nothingLoaded && (
           <div>
