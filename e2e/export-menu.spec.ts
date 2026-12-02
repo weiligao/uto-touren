@@ -54,6 +54,39 @@ test.describe("calendar export menu", () => {
     await expectMenuFullyReachable(page);
   });
 
+  test("stays inside a very short viewport and keeps every entry reachable", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    // Shorter than the open menu: e.g. a phone in landscape with zoomed text.
+    await page.setViewportSize({ width: 640, height: 120 });
+
+    const button = page
+      .getByRole("table", { name: "Tourenliste" })
+      .getByRole("button", { name: /^(Kal\.|Kalender): Export für / })
+      .filter({ visible: true })
+      .first();
+    await button.scrollIntoViewIfNeeded();
+    await button.click();
+
+    const menu = page.getByRole("menu");
+    await expect(page.getByRole("menuitem").first()).toBeVisible();
+    const box = await menu.boundingBox();
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(120);
+
+    // Each entry can be scrolled to within the menu and is then on top.
+    const items = page.getByRole("menuitem");
+    for (let i = 0; i < (await items.count()); i++) {
+      await items.nth(i).scrollIntoViewIfNeeded();
+      const onTop = await items.nth(i).evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit !== null && el.contains(hit);
+      });
+      expect(onTop, `menu entry ${i + 1} can't be reached`).toBe(true);
+    }
+  });
+
   test("opens fully inside the calendar's tour dialog", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/?view=calendar");
     await page

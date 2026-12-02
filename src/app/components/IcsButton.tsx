@@ -90,14 +90,17 @@ export function CalendarExportButtons({
       // block of a fixed element, so measure where top/left 0 actually lands.
       menu.style.top = "0px";
       menu.style.left = "0px";
+      // Measure the menu's full height, not a cap left over from the last update.
+      menu.style.maxHeight = "";
       const origin = menu.getBoundingClientRect();
-      const { top, left } = placeMenu({
+      const { top, left, maxHeight } = placeMenu({
         trigger: trigger.getBoundingClientRect(),
         menu: { width: origin.width, height: origin.height },
         viewport: { width: window.innerWidth, height: window.innerHeight },
       });
       menu.style.top = `${top - origin.top}px`;
       menu.style.left = `${left - origin.left}px`;
+      menu.style.maxHeight = maxHeight === undefined ? "" : `${maxHeight}px`;
     };
     update();
     let frame = 0;
@@ -293,7 +296,7 @@ export function CalendarExportButtons({
               items[nextIdx]?.focus();
             }
           }}
-          className="fixed z-50 min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
+          className="fixed z-50 overflow-y-auto min-w-56 rounded-md border border-rock-200 bg-white shadow-lg py-1 text-xs"
         >
           {detailLoading ? (
             <>

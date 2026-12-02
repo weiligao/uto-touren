@@ -28,4 +28,35 @@ describe("placeMenu", () => {
   it("pins to the left margin when the menu is wider than the viewport", () => {
     expect(placeMenu({ trigger: trigger(100), menu: { width: 1200, height: 100 }, viewport }).left).toBe(8);
   });
+
+  // A short viewport (phone in landscape, or zoomed text) where the menu fits on neither
+  // side of a trigger in the middle: it must still lie fully inside the viewport.
+  describe("when the menu fits on neither side", () => {
+    const short = { width: 640, height: 300 };
+    const tallMenu = { width: 200, height: 200 };
+
+    it("keeps the top inside the viewport when opening above", () => {
+      const placed = placeMenu({ trigger: trigger(160, 600), menu: tallMenu, viewport: short });
+      expect(placed.above).toBe(true);
+      expect(placed.top).toBeGreaterThanOrEqual(8);
+      expect(placed.top + tallMenu.height).toBeLessThanOrEqual(short.height - 8);
+    });
+
+    it("keeps the bottom inside the viewport when opening below", () => {
+      const placed = placeMenu({ trigger: trigger(100, 600), menu: tallMenu, viewport: short });
+      expect(placed.above).toBe(false);
+      expect(placed.top + tallMenu.height).toBeLessThanOrEqual(short.height - 8);
+      expect(placed.top).toBeGreaterThanOrEqual(8);
+    });
+
+    it("limits the height, to scroll inside the menu, when it is taller than the viewport", () => {
+      const placed = placeMenu({ trigger: trigger(100, 600), menu: { width: 200, height: 500 }, viewport: short });
+      expect(placed.maxHeight).toBe(short.height - 16);
+      expect(placed.top).toBe(8);
+    });
+
+    it("sets no height limit when the menu fits the viewport", () => {
+      expect(placeMenu({ trigger: trigger(100, 600), menu: tallMenu, viewport: short }).maxHeight).toBeUndefined();
+    });
+  });
 });
