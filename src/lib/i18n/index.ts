@@ -21,15 +21,24 @@ export function formatGroups(messages: Messages, groups: readonly string[]): str
   return orUnknown(messages, groups.map(messages.data.group).join(", "));
 }
 
+// One formatter per Intl locale: constructing an Intl.DateTimeFormat is the slow part of
+// date formatting, and the tour table formats one date per group on every render.
+const longDateFormats = new Map<string, Intl.DateTimeFormat>();
+
 /** "Mittwoch, 9. Dezember 2026" for a date group header, or "unknown date". */
 export function formatLongDate(messages: Messages, date: Date | null): string {
   if (!date) {
     return messages.common.unknownDate;
   }
-  return new Intl.DateTimeFormat(messages.intlLocale, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  let format = longDateFormats.get(messages.intlLocale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(messages.intlLocale, {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    longDateFormats.set(messages.intlLocale, format);
+  }
+  return format.format(date);
 }

@@ -1,6 +1,6 @@
 import { STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
 import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { formatGroups, formatLongDate, getMessages, orUnknown } from "./index";
 
 const m = getMessages("de");
@@ -28,6 +28,15 @@ describe("German messages", () => {
     for (const page of TOUR_TYPE_PAGES) {
       expect(m.data.tourTypePage(page.slug)).toEqual({ name: page.name, intro: page.intro });
     }
+  });
+
+  it("builds the long-date formatter once per language, not once per date", () => {
+    const spy = vi.spyOn(Intl, "DateTimeFormat");
+    for (let day = 1; day <= 20; day++) {
+      formatLongDate(m, new Date(2027, 0, day));
+    }
+    expect(spy.mock.calls.length).toBeLessThanOrEqual(1);
+    spy.mockRestore();
   });
 
   it("formats a long date in Swiss German, or says the date is unknown", () => {
