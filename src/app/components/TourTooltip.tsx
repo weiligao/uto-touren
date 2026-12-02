@@ -62,9 +62,7 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
 
     // Outside-click handler: close when clicking outside both anchor and dialog
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      // Get the composed path for better delegation, fallback to target
-      const eventPath = (e as Event & { composedPath(): EventTarget[] }).composedPath?.();
-      const path = eventPath ?? [e.target as EventTarget];
+      const path = e.composedPath();
       const insideAnchor = path.some((el: EventTarget) => el === anchorRef.current);
       const insideDialog = path.some((el: EventTarget) => el === dialogRef.current);
       if (!insideAnchor && !insideDialog) {
@@ -173,8 +171,8 @@ export function TourTooltip({ tour, anchorRef, onClose }: { tour: Tour; anchorRe
         <div>
           <dt className="font-medium text-gray-500">Status</dt>
           <dd className="flex items-center gap-1.5 text-gray-800">
-            <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status] ?? STATUS_COLORS.unknown}`} />
-            {STATUS_LABELS[tour.status] ?? STATUS_LABELS.unknown}
+            <span aria-hidden="true" className={`inline-block h-2 w-2 rounded-full shrink-0 ${STATUS_COLORS[tour.status]}`} />
+            {STATUS_LABELS[tour.status]}
           </dd>
         </div>
         <div>

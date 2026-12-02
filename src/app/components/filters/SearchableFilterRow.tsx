@@ -55,7 +55,7 @@ export const SearchableFilterRow = memo(function SearchableFilterRow({
   // Keep the highlighted option visible when the list scrolls.
   useEffect(() => {
     if (activeIndex < 0) { return; }
-    document.getElementById(`${optionIdPrefix}-${activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+    document.getElementById(`${optionIdPrefix}-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, optionIdPrefix]);
 
   const closeList = () => {
