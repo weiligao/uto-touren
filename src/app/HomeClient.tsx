@@ -1,6 +1,8 @@
 "use client";
 
+import { ResultsHeader } from "@/app/components/ResultsHeader";
 import { TableView } from "@/app/components/TableView";
+import { useFilterState } from "@/app/components/useFilterState";
 import { useTourData } from "@/app/useTourData";
 import { useUrlFilterState } from "@/app/useUrlFilterState";
 import type { ViewMode } from "@/lib/filter-url";
@@ -33,6 +35,12 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
   );
   const { tours: allTours, loading, loadingMore, failedYears, retry } = useTourData(neededYears, initialTours);
   const nothingLoaded = !loading && allTours.length === 0 && failedYears.length > 0;
+
+  // Filtering lives here, not in the views: computed once, and the filter panel keeps
+  // its state when switching between table and calendar.
+  const filters = useFilterState(allTours, selectedFilters);
+  const { matchesTour } = filters;
+  const visibleTours = useMemo(() => allTours.filter((tour) => matchesTour(tour)), [allTours, matchesTour]);
 
   const [showScrollTop, setShowScrollTop] = useState(false);
   const tableTabRef = useRef<HTMLButtonElement>(null);
@@ -173,19 +181,15 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               tabIndex={0}
               aria-labelledby={viewMode === "table" ? tableTabId : calendarTabId}
             >
-              {viewMode === "table" ? (
-                <TableView
-                  tours={allTours}
-                  totalScraped={allTours.length}
-                  selectedFilters={selectedFilters}
-                />
-              ) : (
-                <CalendarView
-                  tours={allTours}
-                  year={calendarYear}
-                  selectedFilters={selectedFilters}
-                />
-              )}
+              <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+                <ResultsHeader filters={filters} totalCount={allTours.length} visibleCount={visibleTours.length} />
+                <hr className="border-t-2 border-gray-200 m-0" />
+                {viewMode === "table" ? (
+                  <TableView tours={visibleTours} totalCount={allTours.length} onResetFilters={filters.resetFilters} />
+                ) : (
+                  <CalendarView tours={visibleTours} year={calendarYear} />
+                )}
+              </div>
             </div>
           </div>
         )}

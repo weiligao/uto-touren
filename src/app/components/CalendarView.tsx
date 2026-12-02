@@ -13,10 +13,7 @@ import "@fullcalendar/react/themes/classic/palette.css";
 import "@fullcalendar/react/themes/classic/theme.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./calendar-theme.css";
-import { ResultsHeader } from "./ResultsHeader";
 import { TourTooltip } from "./TourTooltip";
-import type { SelectedFilters } from "./useFilterState";
-import { useFilterState } from "./useFilterState";
 
 // Swipe gesture constants
 const SWIPE_THRESHOLD_PX = 50;
@@ -35,14 +32,14 @@ interface CalendarTour {
   days: number;
 }
 
+/** Month calendar of the tours that pass the filters (filtering happens in HomeClient). */
 export function CalendarView({
   tours,
   year,
-  selectedFilters,
 }: {
+  /** Tours to show, already filtered. */
   tours: Tour[];
   year: string;
-  selectedFilters: SelectedFilters;
 }) {
   const yearNum = parseInt(year, 10);
   const calendarRef = useRef<CalendarRef>(null);
@@ -109,7 +106,7 @@ export function CalendarView({
     };
   }, []);
 
-  const calendarTours = useMemo<CalendarTour[]>(
+  const visibleCalendarTours = useMemo<CalendarTour[]>(
     () =>
       tours.map((tour) => ({
         tour,
@@ -117,43 +114,6 @@ export function CalendarView({
         days: Math.max(1, tour.duration_days),
       })),
     [tours],
-  );
-
-  const toursList = useMemo(() => calendarTours.map((ct) => ct.tour), [calendarTours]);
-  const {
-    years,
-    selectedYears,
-    setSelectedYears,
-    tourTypes,
-    selectedTourTypes,
-    setSelectedTourTypes,
-    statuses,
-    selectedStatuses,
-    setSelectedStatuses,
-    selectedWeekdays,
-    setSelectedWeekdays,
-    durations,
-    selectedDurations,
-    setSelectedDurations,
-    difficulties,
-    selectedDifficulties,
-    setSelectedDifficulties,
-    eventTypes,
-    selectedEventTypes,
-    setSelectedEventTypes,
-    groups,
-    selectedGroups,
-    setSelectedGroups,
-    leaders,
-    selectedLeaders,
-    setSelectedLeaders,
-    titles,
-    matchesTour,
-  } = useFilterState(toursList, selectedFilters);
-
-  const visibleCalendarTours = useMemo(
-    () => calendarTours.filter((ct) => matchesTour(ct.tour)),
-    [calendarTours, matchesTour],
   );
 
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
@@ -257,44 +217,7 @@ export function CalendarView({
   }, [selectedEventId, eventMap]);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-      <ResultsHeader
-        totalScraped={calendarTours.length}
-        visibleCount={visibleCalendarTours.length}
-        years={years}
-        selectedYears={selectedYears}
-        onYearsChange={setSelectedYears}
-        tourTypes={tourTypes}
-        selectedTourTypes={selectedTourTypes}
-        onTourTypesChange={setSelectedTourTypes}
-        statuses={statuses}
-        selectedStatuses={selectedStatuses}
-        onStatusesChange={setSelectedStatuses}
-        selectedWeekdays={selectedWeekdays}
-        onWeekdaysChange={setSelectedWeekdays}
-        durations={durations}
-        selectedDurations={selectedDurations}
-        onDurationsChange={setSelectedDurations}
-        difficulties={difficulties}
-        selectedDifficulties={selectedDifficulties}
-        onDifficultiesChange={setSelectedDifficulties}
-        eventTypes={eventTypes}
-        selectedEventTypes={selectedEventTypes}
-        onEventTypesChange={setSelectedEventTypes}
-        groups={groups}
-        selectedGroups={selectedGroups}
-        onGroupsChange={setSelectedGroups}
-        leaders={leaders}
-        selectedLeaders={selectedLeaders}
-        onLeadersChange={setSelectedLeaders}
-        titles={titles}
-        selectedTitles={selectedFilters.selectedTitles}
-        onTitlesChange={selectedFilters.setSelectedTitles}
-        showPastTours={selectedFilters.showPastTours}
-        onShowPastToursChange={selectedFilters.setShowPastTours}
-      />
-      <hr className="border-t-2 border-gray-200 m-0" />
-
+    <>
       <div ref={calendarContainerRef} className="uto-calendar relative p-4 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 rounded" role="region" tabIndex={0} aria-label="Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste">
         <FullCalendar
           ref={calendarRef}
@@ -331,6 +254,6 @@ export function CalendarView({
           onClose={() => setSelectedEventId(null)}
         />
       )}
-    </div>
+    </>
   );
 }

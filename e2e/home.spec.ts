@@ -181,3 +181,21 @@ test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
     await expect(after).toBeFocused();
   });
 });
+
+test.describe("filter panel", () => {
+  test("keeps its state and the filters when switching between table and calendar", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    const advanced = page.getByRole("button", { name: "Erweiterte Filter" });
+    await advanced.click();
+    await expect(advanced).toHaveAttribute("aria-expanded", "true");
+    await page.getByRole("button", { name: "Hochtour" }).click();
+    const countInTable = await resultCount(page).getAttribute("title");
+
+    await page.getByRole("tab", { name: "Kalender" }).click();
+    await expect(page.getByRole("button", { name: /^Tour öffnen: / }).first()).toBeVisible();
+    await expect(advanced).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("button", { name: "Hochtour" })).toHaveAttribute("aria-pressed", "true");
+    await expect(resultCount(page)).toHaveAttribute("title", countInTable ?? "missing");
+  });
+});

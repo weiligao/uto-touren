@@ -5,10 +5,7 @@ import type { Tour, TourStatus } from "@/lib/types";
 import { formatDuration, formatGroups, isKurs, parseDateString, unknownIfEmpty } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CalendarExportButtons } from "./IcsButton";
-import { ResultsHeader } from "./ResultsHeader";
 import { TourTitle } from "./TourTitle";
-import type { SelectedFilters } from "./useFilterState";
-import { useFilterState } from "./useFilterState";
 
 const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
   { label: "Status", center: true },
@@ -193,52 +190,24 @@ const TourRow = memo(function TourRow({
   );
 });
 
+/** Table of the tours that pass the filters (filtering happens in HomeClient). */
 export function TableView({
   tours,
-  totalScraped,
-  selectedFilters,
+  totalCount,
+  onResetFilters,
 }: {
+  /** Tours to show, already filtered. */
   tours: Tour[];
-  totalScraped: number;
-  selectedFilters: SelectedFilters;
+  /** Number of loaded tours before filtering, to tell "no tours" from "no matches". */
+  totalCount: number;
+  onResetFilters: () => void;
 }) {
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const [itemsToShow, setItemsToShow] = useState(TABLE_ROWS_PER_PAGE);
   const [, startTransition] = useTransition();
-  const previousTourLengthRef = useRef(tours.length);
+  const previousTourLengthRef = useRef(totalCount);
   const previousVisibleCountRef = useRef<number | null>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
-  const {
-    years,
-    selectedYears,
-    setSelectedYears,
-    tourTypes,
-    selectedTourTypes,
-    setSelectedTourTypes,
-    statuses,
-    selectedStatuses,
-    setSelectedStatuses,
-    selectedWeekdays,
-    setSelectedWeekdays,
-    durations,
-    selectedDurations,
-    setSelectedDurations,
-    difficulties,
-    selectedDifficulties,
-    setSelectedDifficulties,
-    eventTypes,
-    selectedEventTypes,
-    setSelectedEventTypes,
-    groups,
-    selectedGroups,
-    setSelectedGroups,
-    leaders,
-    selectedLeaders,
-    setSelectedLeaders,
-    titles,
-    resetFilters,
-    matchesTour,
-  } = useFilterState(tours, selectedFilters);
 
   const toggleRow = useCallback((i: number) => {
     setExpandedRows((prev) => {
@@ -248,10 +217,7 @@ export function TableView({
     });
   }, []);
 
-  const visibleTours = useMemo(
-    () => tours.filter((tour) => matchesTour(tour)).map((tour, i) => ({ tour, i })),
-    [tours, matchesTour],
-  );
+  const visibleTours = useMemo(() => tours.map((tour, i) => ({ tour, i })), [tours]);
 
   const paginatedTours = useMemo(
     () => visibleTours.slice(0, itemsToShow),
@@ -265,11 +231,11 @@ export function TableView({
   // - tours.length: detects when data is loaded/refreshed
   // - visibleTours.length: detects when filters are applied/removed
   useEffect(() => {
-    const tourCountChanged = previousTourLengthRef.current !== tours.length;
+    const tourCountChanged = previousTourLengthRef.current !== totalCount;
     const filterChanged = previousVisibleCountRef.current !== null && previousVisibleCountRef.current !== visibleTours.length;
 
     if (tourCountChanged) {
-      previousTourLengthRef.current = tours.length;
+      previousTourLengthRef.current = totalCount;
       setExpandedRows(new Set());
       setItemsToShow(TABLE_ROWS_PER_PAGE);
     } else if (filterChanged) {
@@ -279,7 +245,7 @@ export function TableView({
 
     // Always keep ref in sync so filterChanged compares against the true previous value
     previousVisibleCountRef.current = visibleTours.length;
-  }, [tours.length, visibleTours.length]);
+  }, [totalCount, visibleTours.length]);
 
   // Update scroll shadow visibility based on scroll position and overflow
   useEffect(() => {
@@ -313,43 +279,7 @@ export function TableView({
   }, []);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-      <ResultsHeader
-        totalScraped={totalScraped}
-        visibleCount={visibleTours.length}
-        years={years}
-        selectedYears={selectedYears}
-        onYearsChange={setSelectedYears}
-        tourTypes={tourTypes}
-        selectedTourTypes={selectedTourTypes}
-        onTourTypesChange={setSelectedTourTypes}
-        statuses={statuses}
-        selectedStatuses={selectedStatuses}
-        onStatusesChange={setSelectedStatuses}
-        selectedWeekdays={selectedWeekdays}
-        onWeekdaysChange={setSelectedWeekdays}
-        durations={durations}
-        selectedDurations={selectedDurations}
-        onDurationsChange={setSelectedDurations}
-        difficulties={difficulties}
-        selectedDifficulties={selectedDifficulties}
-        onDifficultiesChange={setSelectedDifficulties}
-        eventTypes={eventTypes}
-        selectedEventTypes={selectedEventTypes}
-        onEventTypesChange={setSelectedEventTypes}
-        groups={groups}
-        selectedGroups={selectedGroups}
-        onGroupsChange={setSelectedGroups}
-        leaders={leaders}
-        selectedLeaders={selectedLeaders}
-        onLeadersChange={setSelectedLeaders}
-        titles={titles}
-        selectedTitles={selectedFilters.selectedTitles}
-        onTitlesChange={selectedFilters.setSelectedTitles}
-        showPastTours={selectedFilters.showPastTours}
-        onShowPastToursChange={selectedFilters.setShowPastTours}
-      />
-      <hr className="border-t-2 border-gray-200 m-0" />
+    <>
       <div className="scroll-shadow-wrapper">
         <div ref={tableScrollRef} className="overflow-x-auto">
           <table className="w-full text-sm" aria-label="Tourenliste">
@@ -371,14 +301,14 @@ export function TableView({
             <tbody>
               <tr>
                 <td colSpan={TABLE_COLSPAN} className="px-6 py-16 text-center text-sm text-gray-500">
-                  {tours.length === 0 ? (
+                  {totalCount === 0 ? (
                     "Keine Touren gefunden."
                   ) : (
                     <>
                       <p className="mb-3">Keine Touren für diese Filter.</p>
                       <button
                         type="button"
-                        onClick={resetFilters}
+                        onClick={onResetFilters}
                         className="inline-flex items-center px-3 py-1.5 rounded-md border border-gray-300 bg-white text-xs font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
                         Filter zurücksetzen
@@ -425,6 +355,6 @@ export function TableView({
           </button>
         </div>
       )}
-    </div>
+    </>
   );
 }
