@@ -1,3 +1,4 @@
+import { getMessages, type Locale } from "@/lib/i18n";
 import Link from "next/link";
 
 /**
@@ -6,7 +7,8 @@ import Link from "next/link";
  * way back. The arrow is drawn like the app's other icons (SVG, round 2-unit strokes)
  * and nudges left on hover or keyboard focus.
  */
-export function BackToHomeLink() {
+export function BackToHomeLink({ locale }: { locale: Locale }) {
+  const m = getMessages(locale);
   return (
     <Link
       href="/"
@@ -23,7 +25,7 @@ export function BackToHomeLink() {
       >
         <path strokeLinecap="round" strokeLinejoin="round" d="M19 12H5M11 18l-6-6 6-6" />
       </svg>
-      Zurück zu UtoTouren
+      {m.header.backToHome}
     </Link>
   );
 }

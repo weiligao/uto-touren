@@ -23,7 +23,7 @@ Before saying a change is done, run lint, typecheck and tests; also run the buil
 
 Three layers, enforced by `npm run lint:architecture` (dependency-cruiser, `.dependency-cruiser.cjs`):
 
-- **`src/lib/`**: pure logic that runs anywhere, server or browser. May only import `src/lib/`. `constants.ts` (tour types, difficulty scales, rate limits), `types.ts`, `dates.ts` (German dates, YYYY-MM-DD, today in Zurich), `ics.ts` (`.ics` files and Google Calendar links), `utils.ts` (small tour-field helpers), `tour-query.ts` (filtering), `tour-years.ts` (which years a view needs), `url-list.ts` (filter lists in URLs).
+- **`src/lib/`**: pure logic that runs anywhere, server or browser. May only import `src/lib/`. `constants.ts` (tour types, difficulty scales, rate limits), `types.ts`, `dates.ts` (German dates, YYYY-MM-DD, today in Zurich), `ics.ts` (`.ics` files and Google Calendar links), `utils.ts` (small tour-field helpers), `tour-query.ts` (filtering), `tour-years.ts` (which years a view needs), `url-list.ts` (filter lists in URLs), `i18n/` (UI text: `de.ts` is the dictionary, `getMessages(locale)`; client components use `useMessages()` from `src/app/components/LocaleProvider.tsx`, server components take a `locale` prop).
 - **`src/server/`**: server-only code. Every file starts with `import "server-only";` (add it to new files), so the build fails if browser code imports it. Never imports `src/app/`.
   - `tours.ts`: the tour cache. Memory → Redis → scrape from SAC. `resolveTours` may scrape (behind a per-year lock); `getCachedToursOnly` never does; `replaceCachedTours` is the guarded write used by the cron job.
   - `scrape/scraper.ts` fetches SAC result pages, `scrape/parser.ts` parses them with cheerio. `SCRAPE_DISABLED=1` turns off every request to sac-uto.ch (scraping and tour detail pages).
@@ -41,7 +41,7 @@ Past years are cached in Redis permanently; current and next year expire after 7
 - **Don't read, print or commit `.env*` files.** Locally, `npm run dev` uses the read-only Redis token when `KV_REST_API_READ_ONLY_TOKEN` is set, so the dev server can't write to production Redis. Don't set `REDIS_ALLOW_DEV_WRITES=1` unless the user asks.
 - **Swallowed errors during rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
 - **Privacy:** when a change affects what data is collected, stored, logged or sent to a third party, update `src/app/privacy/page.tsx` in the same PR.
-- **UI text** is Swiss Standard German (de-CH): write "ss", never "ß". Code, comments, commit messages and API/MCP descriptions are English.
+- **UI text** is Swiss Standard German (de-CH): write "ss", never "ß". It lives in `src/lib/i18n/de.ts`, never as a literal in a component. SAC's vocabulary (tour types, statuses) is looked up by code from the German source lists in `constants.ts` and `tour-type-pages.ts`, which the MCP endpoint also reads; free text from SAC (titles, names, details) is never translated. Code, comments, commit messages and API/MCP descriptions are English.
 
 ## Code style
 

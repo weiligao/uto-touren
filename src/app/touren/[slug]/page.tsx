@@ -9,6 +9,7 @@ import { getUpcomingCachedTours } from "@/server/upcoming-tours";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DEFAULT_LOCALE, getMessages } from "@/lib/i18n";
 
 // Render on every request, like the home page, so the listed tours are current.
 export const dynamic = "force-dynamic";
@@ -48,26 +49,26 @@ export default async function TourTypePageView(props: Props) {
   const tours = toursOf(await getUpcomingCachedTours(), page);
   // Same URL format as the app's own filter links (see serializeFilters).
   const appLink = `/?${new URLSearchParams({ types: encodeList(page.types) })}`;
+  const m = getMessages(DEFAULT_LOCALE);
+  const { name, intro } = m.data.tourTypePage(page.slug);
 
   return (
     <div className="flex-1">
       <BrandHeader>
         <p className="mb-2">
-          <HomeLink />
+          <HomeLink locale={DEFAULT_LOCALE} />
         </p>
-        <h1 className="text-2xl font-bold tracking-tight">{page.name} der SAC-Sektion Uto</h1>
-        <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{page.intro}</p>
+        <h1 className="text-2xl font-bold tracking-tight">{m.tourTypePage.heading(name)}</h1>
+        <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{intro}</p>
       </BrandHeader>
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <h2 className="text-lg font-semibold text-rock-800">
-            {tours.length === 1 ? "1 ausgeschriebene Tour" : `${tours.length} ausgeschriebene Touren`}
-          </h2>
+          <h2 className="text-lg font-semibold text-rock-800">{m.tourTypePage.count(tours.length)}</h2>
           <Link
             href={appLink}
             className="inline-block self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
           >
-            Im Tourenfinder filtern und exportieren
+            {m.tourTypePage.openInFinder}
           </Link>
         </div>
         {tours.length > 0 ? (
@@ -85,19 +86,17 @@ export default async function TourTypePageView(props: Props) {
           </div>
         ) : (
           <p className="bg-surface rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
-            Zurzeit sind keine {page.name} ausgeschrieben. Vergangene Touren finden Sie im{" "}
+            {m.tourTypePage.emptyBefore(name)}
             <Link
               href={`/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`}
               className="text-glacier-600 underline underline-offset-2"
             >
-              Tourenfinder
+              {m.tourTypePage.emptyLink}
             </Link>
-            .
+            {m.tourTypePage.emptyAfter}
           </p>
         )}
-        <p className="text-xs text-rock-500 mt-4">
-          Daten von sac-uto.ch, täglich aktualisiert. Anmeldung über den Link zur Tour auf sac-uto.ch.
-        </p>
+        <p className="text-xs text-rock-500 mt-4">{m.tourTypePage.source}</p>
       </main>
     </div>
   );

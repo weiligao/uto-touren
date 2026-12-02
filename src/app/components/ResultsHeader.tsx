@@ -1,7 +1,6 @@
 "use client";
 
-import { STATUS_ARIA_LABELS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
-import { formatDuration } from "@/lib/utils";
+import { useMessages } from "@/app/components/LocaleProvider";
 import { StatusMark } from "@/app/components/StatusMark";
 import type { ReactNode } from "react";
 import { memo, useId, useState } from "react";
@@ -9,20 +8,6 @@ import { chipActive, chipBase, chipInactive, toggleSet } from "./filters/chips";
 import { FilterRow } from "./filters/FilterRow";
 import { SearchableFilterRow } from "./filters/SearchableFilterRow";
 import type { FilterState } from "./useFilterState";
-
-const TOUR_TYPE_LABEL = new Map<string, string>(TOUR_TYPES.map((t) => [t.value, t.label]));
-
-const WEEKDAYS: { key: number; label: string; fullName: string }[] = [
-  { key: 1, label: "Mo", fullName: "Montag" },
-  { key: 2, label: "Di", fullName: "Dienstag" },
-  { key: 3, label: "Mi", fullName: "Mittwoch" },
-  { key: 4, label: "Do", fullName: "Donnerstag" },
-  { key: 5, label: "Fr", fullName: "Freitag" },
-  { key: 6, label: "Sa", fullName: "Samstag" },
-  { key: 0, label: "So", fullName: "Sonntag" },
-];
-const WEEKDAY_KEYS = WEEKDAYS.map((d) => d.key);
-const WEEKDAY_BY_KEY = new Map(WEEKDAYS.map((d) => [d.key, d]));
 
 /**
  * One row of toggle chips for a filter dimension, hidden when there is nothing to
@@ -81,9 +66,8 @@ function ChipFilterRow<T extends string | number>({
   );
 }
 
-/** Empty values (e.g. a tour without difficulty) show as a dash, announced as "Unbekannt". */
+/** Empty values (e.g. a tour without difficulty) show as a dash, announced as "unknown". */
 const orDash = (value: string) => value || "—";
-const unknownIfEmpty = (value: string) => (value ? undefined : "Unbekannt");
 
 /**
  * Title bar with the result count, and the filter panel for every filter dimension.
@@ -126,12 +110,15 @@ export const ResultsHeader = memo(function ResultsHeader({
   const filterPanelId = useId();
   const leaderLabelId = useId();
   const titleLabelId = useId();
+  const m = useMessages();
+  const unknownIfEmpty = (value: string) => (value ? undefined : m.common.unknown);
+  const weekdayByKey = new Map(m.data.weekdays.map((d) => [d.key, d]));
 
   return (
     <div className="border-b border-rock-200">
       {/* Header bar */}
       <div className="px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <h2 className="text-lg font-semibold text-rock-800">Touren</h2>
+        <h2 className="text-lg font-semibold text-rock-800">{m.results.heading}</h2>
         <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-12">
           <button
             type="button"
@@ -150,7 +137,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             >
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
-            <span>Filter</span>
+            <span>{m.results.filterToggle}</span>
             {activeFilterCount > 0 && (
               <>
                 <span
@@ -159,7 +146,7 @@ export const ResultsHeader = memo(function ResultsHeader({
                 >
                   {activeFilterCount}
                 </span>
-                <span className="sr-only">({activeFilterCount} aktiv)</span>
+                <span className="sr-only">{m.results.activeCount(activeFilterCount)}</span>
               </>
             )}
           </button>
@@ -173,24 +160,22 @@ export const ResultsHeader = memo(function ResultsHeader({
                 className="inline-flex items-center gap-1.5 text-xs text-rock-500"
               >
                 <span className="h-2 w-2 shrink-0 rounded-full bg-glacier-500 animate-pulse" />
-                <span className="hidden sm:inline">Weitere Jahre werden geladen…</span>
-                <span className="sm:hidden">Lädt…</span>
+                <span className="hidden sm:inline">{m.results.loadingMoreYears}</span>
+                <span className="sm:hidden">{m.results.loadingShort}</span>
               </span>
             )}
             <span
               aria-live="polite"
-              title={`${visibleCount} von ${totalCount} Touren angezeigt`}
+              title={m.results.shownLong(visibleCount, totalCount)}
               className="text-sm text-rock-500 tabular-nums"
             >
               <span aria-hidden="true" className="sm:hidden">
-                {visibleCount} / {totalCount} Touren
+                {m.results.shownShort(visibleCount, totalCount)}
               </span>
               <span aria-hidden="true" className="hidden sm:inline">
-                {visibleCount} von {totalCount} Touren angezeigt
+                {m.results.shownLong(visibleCount, totalCount)}
               </span>
-              <span className="sr-only">
-                {visibleCount} von {totalCount} Touren angezeigt
-              </span>
+              <span className="sr-only">{m.results.shownLong(visibleCount, totalCount)}</span>
             </span>
           </div>
         </div>
@@ -204,49 +189,49 @@ export const ResultsHeader = memo(function ResultsHeader({
         className="border-t border-rock-100 bg-rock-50/60 px-6 py-4 flex flex-col gap-4"
       >
         <ChipFilterRow
-          label="Status"
-          resetLabel="Status-Filter zurücksetzen"
+          label={m.filters.status.label}
+          resetLabel={m.filters.status.reset}
           options={filters.statuses}
           selected={filters.selectedStatuses}
           onChange={filters.setSelectedStatuses}
-          ariaLabel={(s) => STATUS_ARIA_LABELS[s]}
+          ariaLabel={(s) => m.data.statusSpoken[s]}
           renderChip={(s, active) => (
             <>
               <StatusMark status={s} inverted={active} className="h-2 w-2" />
-              {STATUS_LABELS[s]}
+              {m.data.status[s]}
             </>
           )}
         />
 
         <ChipFilterRow
-          label="Typ"
-          resetLabel="Typ-Filter zurücksetzen"
+          label={m.filters.type.label}
+          resetLabel={m.filters.type.reset}
           options={filters.tourTypes}
           selected={filters.selectedTourTypes}
           onChange={filters.setSelectedTourTypes}
-          renderChip={(tt) => TOUR_TYPE_LABEL.get(tt) ?? tt}
+          renderChip={(tt) => m.data.tourType(tt)}
         />
 
         <ChipFilterRow
-          label="Anlass"
-          resetLabel="Anlass-Filter zurücksetzen"
+          label={m.filters.eventType.label}
+          resetLabel={m.filters.eventType.reset}
           options={filters.eventTypes}
           selected={filters.selectedEventTypes}
           onChange={filters.setSelectedEventTypes}
-          renderChip={(et) => et}
+          renderChip={(et) => m.data.eventType(et)}
         />
 
         <ChipFilterRow
-          label="Wochentag"
-          resetLabel="Wochentag-Filter zurücksetzen"
-          options={WEEKDAY_KEYS}
+          label={m.filters.weekday.label}
+          resetLabel={m.filters.weekday.reset}
+          options={m.data.weekdays.map((d) => d.key)}
           selected={filters.selectedWeekdays}
           onChange={filters.setSelectedWeekdays}
-          renderChip={(key) => WEEKDAY_BY_KEY.get(key)?.label}
+          renderChip={(key) => weekdayByKey.get(key)?.short}
           // Visible text first (WCAG 2.5.3 label in name), full day for screen readers.
           ariaLabel={(key) => {
-            const day = WEEKDAY_BY_KEY.get(key);
-            return day ? `${day.label} (${day.fullName})` : String(key);
+            const day = weekdayByKey.get(key);
+            return day ? `${day.short} (${day.long})` : String(key);
           }}
         />
 
@@ -257,7 +242,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             onClick={() => setAdvancedOpen((v) => !v)}
             className="inline-flex items-center gap-2 text-sm font-medium text-rock-700 hover:text-rock-900"
           >
-            <span>Erweiterte Filter</span>
+            <span>{m.results.advanced}</span>
             <svg
               aria-hidden="true"
               className={`h-4 w-4 transition-transform ${advancedOpen ? "rotate-180" : ""}`}
@@ -271,7 +256,7 @@ export const ResultsHeader = memo(function ResultsHeader({
             {advancedActiveCount > 0 && (
               <span
                 className="inline-flex items-center justify-center h-5 min-w-5 rounded-full bg-accent px-2 text-[11px] font-bold leading-none text-white"
-                aria-label={`${advancedActiveCount} erweiterte Filter aktiv`}
+                aria-label={m.results.advancedActive(advancedActiveCount)}
               >
                 {advancedActiveCount}
               </span>
@@ -296,13 +281,13 @@ export const ResultsHeader = memo(function ResultsHeader({
                     className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${filters.showPastTours ? "translate-x-5" : "translate-x-0"}`}
                   />
                 </span>
-                <span>Vergangene Touren anzeigen</span>
+                <span>{m.results.showPast}</span>
               </button>
             </div>
 
             <ChipFilterRow
-              label="Jahr"
-              resetLabel="Jahr-Filter zurücksetzen"
+              label={m.filters.year.label}
+              resetLabel={m.filters.year.reset}
               options={filters.years}
               selected={filters.selectedYears}
               onChange={filters.setSelectedYears}
@@ -310,28 +295,28 @@ export const ResultsHeader = memo(function ResultsHeader({
             />
 
             <ChipFilterRow
-              label="Gruppe"
-              resetLabel="Gruppen-Filter zurücksetzen"
+              label={m.filters.group.label}
+              resetLabel={m.filters.group.reset}
               options={filters.groups}
               selected={filters.selectedGroups}
               onChange={filters.setSelectedGroups}
-              renderChip={orDash}
+              renderChip={(g) => (g ? m.data.group(g) : orDash(g))}
               ariaLabel={unknownIfEmpty}
             />
 
             <ChipFilterRow
-              label="Dauer (Tage)"
-              resetLabel="Dauer-Filter zurücksetzen"
+              label={m.filters.duration.label}
+              resetLabel={m.filters.duration.reset}
               options={filters.durations}
               selected={filters.selectedDurations}
               onChange={filters.setSelectedDurations}
               renderChip={(d) => d}
-              ariaLabel={formatDuration}
+              ariaLabel={m.data.duration}
             />
 
             <ChipFilterRow
-              label="Schwierigkeit"
-              resetLabel="Schwierigkeits-Filter zurücksetzen"
+              label={m.filters.difficulty.label}
+              resetLabel={m.filters.difficulty.reset}
               options={filters.difficulties}
               selected={filters.selectedDifficulties}
               onChange={filters.setSelectedDifficulties}
@@ -342,26 +327,26 @@ export const ResultsHeader = memo(function ResultsHeader({
             {filters.leaders.length > 1 && (
               <SearchableFilterRow
                 labelId={leaderLabelId}
-                label="Leiter/in"
-                placeholder="Nach Name suchen…"
+                label={m.filters.leader.label}
+                placeholder={m.filters.leader.placeholder}
                 items={filters.leaders}
                 selected={filters.selectedLeaders}
                 onItemsChange={filters.setSelectedLeaders}
-                notFoundMessage="Keine Leiter/innen gefunden"
-                resetLabel="Leiter/in-Filter zurücksetzen"
+                notFoundMessage={m.filters.leader.notFound}
+                resetLabel={m.filters.leader.reset}
               />
             )}
 
             {filters.titles.length > 1 && (
               <SearchableFilterRow
                 labelId={titleLabelId}
-                label="Titel"
-                placeholder="Nach Titel suchen…"
+                label={m.filters.title.label}
+                placeholder={m.filters.title.placeholder}
                 items={filters.titles}
                 selected={filters.selectedTitles}
                 onItemsChange={filters.setSelectedTitles}
-                notFoundMessage="Keine Titel gefunden"
-                resetLabel="Titel-Filter zurücksetzen"
+                notFoundMessage={m.filters.title.notFound}
+                resetLabel={m.filters.title.reset}
               />
             )}
           </div>

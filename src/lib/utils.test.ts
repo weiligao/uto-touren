@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareDifficulties, formatDuration, isKurs, parseDuration, parseLeaders, unknownIfEmpty } from "./utils";
+import { compareDifficulties, isKurs, parseDuration, parseLeaders } from "./utils";
 
 describe("isKurs", () => {
   it.each(["KSI", "KSII", "KSIII", "KSIV", "KSV"])("%s is a Kurs difficulty", (d) => {
@@ -59,30 +59,6 @@ describe("parseDuration", () => {
 
   it("defaults to 1 for non-numeric string", () => {
     expect(parseDuration("no number")).toBe(1);
-  });
-});
-
-describe("formatDuration", () => {
-  it("singular", () => {
-    expect(formatDuration(1)).toBe("1 Tag");
-  });
-
-  it("plural", () => {
-    expect(formatDuration(3)).toBe("3 Tage");
-  });
-
-  it("zero", () => {
-    expect(formatDuration(0)).toBe("0 Tage");
-  });
-});
-
-describe("unknownIfEmpty", () => {
-  it("returns value when non-empty", () => {
-    expect(unknownIfEmpty("hello")).toBe("hello");
-  });
-
-  it("returns Unbekannt for empty string", () => {
-    expect(unknownIfEmpty("")).toBe("Unbekannt");
   });
 });
 

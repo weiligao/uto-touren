@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages } from "@/app/components/LocaleProvider";
 import { ResultsHeader } from "@/app/components/ResultsHeader";
 import { CalendarSkeleton, ToursSkeleton } from "@/app/components/Skeletons";
 import { TableView } from "@/app/components/TableView";
@@ -29,6 +30,7 @@ interface HomeClientProps {
 
 export default function HomeClient({ initialTours }: HomeClientProps) {
   const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
+  const m = useMessages();
   const { selectedYears, showPastTours } = selectedFilters;
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
@@ -110,23 +112,21 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             }`}
           >
             <p className={`text-sm font-medium ${nothingLoaded ? "text-alert-error-text" : "text-alert-warn-text"}`}>
-              {nothingLoaded
-                ? "Die Touren konnten nicht geladen werden."
-                : `Touren für ${failedYears.join(", ")} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`}
+              {nothingLoaded ? m.home.loadFailedAll : m.home.loadFailedYears(failedYears.join(", "))}
             </p>
             <button
               type="button"
               onClick={retry}
               className="self-start sm:self-auto shrink-0 rounded-md border border-rock-300 bg-surface px-3 py-1.5 text-sm font-medium text-rock-700 hover:bg-rock-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
             >
-              Erneut versuchen
+              {m.home.retry}
             </button>
           </div>
         )}
 
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {loading ? "Touren werden geladen…" : ""}
-          {loadingMore ? "Weitere Touren werden geladen…" : ""}
+          {loading ? m.home.loading : ""}
+          {loadingMore ? m.home.loadingMore : ""}
         </div>
 
         {/* Shaped like the loaded page; the live region above announces the loading. */}
@@ -136,7 +136,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
           <div>
             <div
               role="tablist"
-              aria-label="Ansicht wählen"
+              aria-label={m.home.viewTabs}
               className="inline-flex w-full sm:w-56 rounded-lg border border-rock-300 bg-surface p-0.5 gap-0.5 mb-4"
             >
               <button
@@ -153,7 +153,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                   viewMode === "table" ? "bg-accent text-white" : "bg-surface text-rock-700 hover:bg-rock-50"
                 }`}
               >
-                Tabelle
+                {m.home.tableTab}
               </button>
               <button
                 ref={calendarTabRef}
@@ -169,7 +169,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
                   viewMode === "calendar" ? "bg-accent text-white" : "bg-surface text-rock-700 hover:bg-rock-50"
                 }`}
               >
-                Kalender
+                {m.home.calendarTab}
               </button>
             </div>
 
@@ -208,7 +208,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
             })
           }
           className="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-accent text-white shadow-md hover:bg-accent-strong transition-colors cursor-pointer"
-          aria-label="Nach oben"
+          aria-label={m.home.scrollToTop}
         >
           <svg
             aria-hidden="true"

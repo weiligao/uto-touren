@@ -1,30 +1,32 @@
 "use client";
 
-import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, STATUS_LABELS, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
+import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
+import { formatGroups, formatLongDate, orUnknown, type Messages } from "@/lib/i18n";
+import { useMessages } from "./LocaleProvider";
 import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
-import { formatDuration, formatGroups, isKurs, unknownIfEmpty } from "@/lib/utils";
+import { isKurs } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { Difficulty } from "./Difficulty";
 import { CalendarExportButtons } from "./IcsButton";
 import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
 
-const TYPE_COLUMN = "Typ";
+type ColumnKey = keyof Messages["table"]["columns"];
 
-const TABLE_COLUMNS: { label: string; center?: boolean }[] = [
-  { label: "Status", center: true },
-  { label: TYPE_COLUMN },
-  { label: "Anlass" },
-  { label: "Dauer" },
-  { label: "Schwierigkeit" },
-  { label: "Gruppe" },
-  { label: "Titel" },
-  { label: "Leiter/in" },
+const TABLE_COLUMNS: { key: ColumnKey; center?: boolean }[] = [
+  { key: "status", center: true },
+  { key: "type" },
+  { key: "eventType" },
+  { key: "duration" },
+  { key: "difficulty" },
+  { key: "group" },
+  { key: "title" },
+  { key: "leader" },
 ];
-/** Columns shown, without "Typ" where every tour has the same type. */
+/** Columns shown, without the type where every tour has the same type. */
 function visibleColumns(showType: boolean) {
-  return showType ? TABLE_COLUMNS : TABLE_COLUMNS.filter((col) => col.label !== TYPE_COLUMN);
+  return showType ? TABLE_COLUMNS : TABLE_COLUMNS.filter((col) => col.key !== "type");
 }
 
 // --- Date grouping helpers ---
@@ -34,18 +36,8 @@ type DateGroup = {
   items: Array<{ tour: Tour; i: number }>;
 };
 
-const DATE_GROUP_FORMAT = new Intl.DateTimeFormat("de-CH", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-function formatGroupDate(dateKey: string): string {
-  if (!dateKey) {
-    return "Datum unbekannt";
-  }
-  return DATE_GROUP_FORMAT.format(parseDateString(dateKey));
+function formatGroupDate(messages: Messages, dateKey: string): string {
+  return formatLongDate(messages, dateKey ? parseDateString(dateKey) : null);
 }
 
 function groupByDate(items: Array<{ tour: Tour; i: number }>): DateGroup[] {
@@ -92,6 +84,7 @@ const TourRow = memo(function TourRow({
   showType: boolean;
   colSpan: number;
 }) {
+  const m = useMessages();
   return (
     <>
       <tr className="hover:bg-rock-50 transition-colors border-b border-rock-100">
@@ -100,27 +93,27 @@ const TourRow = memo(function TourRow({
         </td>
         {showType && (
           <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-            {unknownIfEmpty(tour.tour_type)}
+            {orUnknown(m, tour.tour_type)}
           </td>
         )}
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          {isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}
+          {m.data.eventType(isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR)}
         </td>
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          {formatDuration(tour.duration_days)}
+          {m.data.duration(tour.duration_days)}
         </td>
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
           <Difficulty value={tour.difficulty} />
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(tour.group)}</td>
+        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(m, tour.group)}</td>
         <td className="px-4 py-3 text-rock-900">
           <span className="inline-flex items-center gap-1.5">
             <StatusMark status={tour.status} className="sm:hidden h-2.5 w-2.5" />
-            <span className="sr-only sm:hidden">{STATUS_LABELS[tour.status]}</span>
+            <span className="sr-only sm:hidden">{m.data.status[tour.status]}</span>
             <TourTitle title={tour.title} url={tour.detail_url} />
           </span>
         </td>
-        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{unknownIfEmpty(tour.leader)}</td>
+        <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{orUnknown(m, tour.leader)}</td>
         <td className="hidden sm:table-cell px-3 py-3 text-center">
           <CalendarExportButtons tour={tour} compact />
         </td>
@@ -131,7 +124,7 @@ const TourRow = memo(function TourRow({
             className="flex items-center justify-center min-h-11 w-11 rounded text-rock-500 hover:text-rock-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:ring-offset-0 transition-colors"
             aria-expanded={expanded}
             aria-controls={`tour-detail-${i}`}
-            aria-label={expanded ? `${tour.title} zuklappen` : `${tour.title} aufklappen`}
+            aria-label={expanded ? m.table.collapse(tour.title) : m.table.expand(tour.title)}
           >
             <svg
               aria-hidden="true"
@@ -150,39 +143,41 @@ const TourRow = memo(function TourRow({
         <td colSpan={colSpan} className="px-4 py-3">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
             <div>
-              <dt className="font-medium text-rock-500">Status</dt>
+              <dt className="font-medium text-rock-500">{m.table.columns.status}</dt>
               <dd className="flex items-center gap-1.5 text-rock-800">
                 <StatusMark status={tour.status} />
-                {STATUS_LABELS[tour.status]}
+                {m.data.status[tour.status]}
               </dd>
             </div>
             {showType && (
               <div>
-                <dt className="font-medium text-rock-500">Typ</dt>
-                <dd className="text-rock-800">{unknownIfEmpty(tour.tour_type)}</dd>
+                <dt className="font-medium text-rock-500">{m.table.columns.type}</dt>
+                <dd className="text-rock-800">{orUnknown(m, tour.tour_type)}</dd>
               </div>
             )}
             <div>
-              <dt className="font-medium text-rock-500">Anlass</dt>
-              <dd className="text-rock-800">{isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR}</dd>
+              <dt className="font-medium text-rock-500">{m.table.columns.eventType}</dt>
+              <dd className="text-rock-800">
+                {m.data.eventType(isKurs(tour.difficulty) ? EVENT_TYPE_KURS : EVENT_TYPE_TOUR)}
+              </dd>
             </div>
             <div>
-              <dt className="font-medium text-rock-500">Dauer</dt>
-              <dd className="text-rock-800">{formatDuration(tour.duration_days)}</dd>
+              <dt className="font-medium text-rock-500">{m.table.columns.duration}</dt>
+              <dd className="text-rock-800">{m.data.duration(tour.duration_days)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-rock-500">Schwierigkeit</dt>
+              <dt className="font-medium text-rock-500">{m.table.columns.difficulty}</dt>
               <dd className="text-rock-800">
                 <Difficulty value={tour.difficulty} />
               </dd>
             </div>
             <div>
-              <dt className="font-medium text-rock-500">Gruppe</dt>
-              <dd className="text-rock-800">{formatGroups(tour.group)}</dd>
+              <dt className="font-medium text-rock-500">{m.table.columns.group}</dt>
+              <dd className="text-rock-800">{formatGroups(m, tour.group)}</dd>
             </div>
             <div>
-              <dt className="font-medium text-rock-500">Leiter/in</dt>
-              <dd className="text-rock-800">{unknownIfEmpty(tour.leader)}</dd>
+              <dt className="font-medium text-rock-500">{m.table.columns.leader}</dt>
+              <dd className="text-rock-800">{orUnknown(m, tour.leader)}</dd>
             </div>
             <div className="flex items-end">
               <CalendarExportButtons tour={tour} />
@@ -217,6 +212,7 @@ export function TableView({
   /** Show the tour type; off where every tour has the same type, e.g. a single-type page. */
   showType?: boolean;
 }) {
+  const m = useMessages();
   const columns = visibleColumns(showType);
   // +1 calendar-button column (desktop only) +1 expand-button column (mobile only)
   const colSpan = columns.length + 2;
@@ -291,19 +287,19 @@ export function TableView({
     <>
       <div className="scroll-shadow-wrapper">
         <div ref={tableScrollRef} className="overflow-x-auto">
-          <table className="w-full text-sm" aria-label="Tourenliste">
+          <table className="w-full text-sm" aria-label={m.table.label}>
             <thead className="hidden sm:table-header-group bg-rock-50 border-b border-rock-200">
               <tr>
                 {columns.map((col) => (
                   <th
-                    key={col.label}
+                    key={col.key}
                     scope="col"
                     className={`px-4 py-3 font-medium text-rock-600 ${col.center ? "text-center" : "text-left"}`}
                   >
-                    {col.label}
+                    {m.table.columns[col.key]}
                   </th>
                 ))}
-                <th scope="col" className="px-2 py-3 w-8" aria-label="Zum Kalender hinzufügen" />
+                <th scope="col" className="px-2 py-3 w-8" aria-label={m.table.exportColumn} />
               </tr>
             </thead>
             {visibleTours.length === 0 ? (
@@ -311,17 +307,17 @@ export function TableView({
                 <tr>
                   <td colSpan={colSpan} className="px-6 py-16 text-center text-sm text-rock-500">
                     {totalCount === 0 ? (
-                      "Keine Touren gefunden."
+                      m.table.noTours
                     ) : (
                       <>
-                        <p className="mb-3">Keine Touren für diese Filter.</p>
+                        <p className="mb-3">{m.table.noMatches}</p>
                         {onResetFilters && (
                           <button
                             type="button"
                             onClick={onResetFilters}
                             className="inline-flex items-center px-3 py-1.5 rounded-md border border-rock-300 bg-surface text-xs font-medium text-rock-700 hover:bg-rock-50 transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500"
                           >
-                            Filter zurücksetzen
+                            {m.table.resetFilters}
                           </button>
                         )}
                       </>
@@ -349,7 +345,7 @@ export function TableView({
                         dateTime={group.startKey || undefined}
                         className="text-sm font-bold text-rock-900 tabular-nums"
                       >
-                        {formatGroupDate(group.startKey)}
+                        {formatGroupDate(m, group.startKey)}
                       </time>
                     </th>
                   </tr>
@@ -380,7 +376,7 @@ export function TableView({
             onClick={() => startTransition(() => setItemsToShow((prev) => prev + pageSize))}
             className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 sm:py-2 rounded-md border border-rock-300 bg-surface text-sm font-medium text-rock-700 hover:bg-rock-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-0 transition-colors cursor-pointer"
           >
-            Mehr anzeigen ({itemsToShow} von {visibleTours.length})
+            {m.table.showMore(itemsToShow, visibleTours.length)}
           </button>
         </div>
       )}

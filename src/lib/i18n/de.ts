@@ -1,0 +1,206 @@
+import { STATUS_ARIA_LABELS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
+import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import type { TrailMarking } from "@/lib/trail-marking";
+import type { TourStatus } from "@/lib/types";
+
+/**
+ * German UI text (Swiss Standard German: "ss", never "ß"). The source dictionary: other
+ * languages must have the same shape (`Messages`), so a missing string fails the type
+ * check.
+ *
+ * SAC's vocabulary (tour types, statuses, tour type page texts) is looked up from the
+ * German source lists in constants.ts and tour-type-pages.ts, which the MCP endpoint
+ * also reads, so it stays one list. Free text from SAC (titles, leader names, details)
+ * is never translated and never goes through here.
+ */
+
+const TOUR_TYPE_LABELS: ReadonlyMap<string, string> = new Map(TOUR_TYPES.map((t) => [t.value, t.label]));
+const TOUR_TYPE_PAGE_TEXT: ReadonlyMap<string, { name: string; intro: string }> = new Map(
+  TOUR_TYPE_PAGES.map((page) => [page.slug, { name: page.name, intro: page.intro }]),
+);
+
+const TRAIL_MARKINGS: Record<TrailMarking, string> = {
+  wanderweg: "Wanderweg",
+  bergwanderweg: "Bergwanderweg",
+  alpinwanderweg: "Alpinwanderweg",
+};
+
+const STATUS: Record<TourStatus, string> = STATUS_LABELS;
+const STATUS_SPOKEN: Record<TourStatus, string> = STATUS_ARIA_LABELS;
+
+export const de = {
+  /** BCP 47 tag for Intl formatting and the page's lang attribute. */
+  intlLocale: "de-CH",
+
+  common: {
+    unknown: "Unbekannt",
+    unknownDate: "Datum unbekannt",
+    /** Appended (screen readers only) to links that open a new tab. */
+    opensInNewTab: " (öffnet neuen Tab)",
+    close: "Schliessen",
+    skipToContent: "Zum Hauptinhalt springen",
+  },
+
+  /** SAC's fixed vocabulary, by code or value. Unknown values fall back to themselves. */
+  data: {
+    tourType: (code: string): string => TOUR_TYPE_LABELS.get(code) ?? code,
+    group: (value: string): string => value,
+    eventType: (value: string): string => value,
+    status: STATUS,
+    statusSpoken: STATUS_SPOKEN,
+    trailMarking: TRAIL_MARKINGS,
+    duration: (days: number): string => (days === 1 ? "1 Tag" : `${days} Tage`),
+    /** Monday first; key is the JS day of the week (0 = Sunday). */
+    weekdays: [
+      { key: 1, short: "Mo", long: "Montag" },
+      { key: 2, short: "Di", long: "Dienstag" },
+      { key: 3, short: "Mi", long: "Mittwoch" },
+      { key: 4, short: "Do", long: "Donnerstag" },
+      { key: 5, short: "Fr", long: "Freitag" },
+      { key: 6, short: "Sa", long: "Samstag" },
+      { key: 0, short: "So", long: "Sonntag" },
+    ],
+    tourTypePage: (slug: string): { name: string; intro: string } =>
+      TOUR_TYPE_PAGE_TEXT.get(slug) ?? { name: slug, intro: "" },
+  },
+
+  header: {
+    homeLinkLabel: "UtoTouren – Startseite",
+    tagline: "Touren und Kurse der SAC-Sektion Uto finden, filtern und in den Kalender übernehmen",
+    backToHome: "Zurück zu UtoTouren",
+  },
+
+  home: {
+    loadFailedAll: "Die Touren konnten nicht geladen werden.",
+    loadFailedYears: (years: string): string =>
+      `Touren für ${years} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`,
+    retry: "Erneut versuchen",
+    loading: "Touren werden geladen…",
+    loadingMore: "Weitere Touren werden geladen…",
+    viewTabs: "Ansicht wählen",
+    tableTab: "Tabelle",
+    calendarTab: "Kalender",
+    scrollToTop: "Nach oben",
+  },
+
+  results: {
+    heading: "Touren",
+    filterToggle: "Filter",
+    activeCount: (n: number): string => `(${n} aktiv)`,
+    loadingMoreYears: "Weitere Jahre werden geladen…",
+    loadingShort: "Lädt…",
+    shownLong: (visible: number, total: number): string => `${visible} von ${total} Touren angezeigt`,
+    shownShort: (visible: number, total: number): string => `${visible} / ${total} Touren`,
+    advanced: "Erweiterte Filter",
+    advancedActive: (n: number): string => `${n} erweiterte Filter aktiv`,
+    showPast: "Vergangene Touren anzeigen",
+  },
+
+  filters: {
+    status: { label: "Status", reset: "Status-Filter zurücksetzen" },
+    type: { label: "Typ", reset: "Typ-Filter zurücksetzen" },
+    eventType: { label: "Anlass", reset: "Anlass-Filter zurücksetzen" },
+    weekday: { label: "Wochentag", reset: "Wochentag-Filter zurücksetzen" },
+    year: { label: "Jahr", reset: "Jahr-Filter zurücksetzen" },
+    group: { label: "Gruppe", reset: "Gruppen-Filter zurücksetzen" },
+    duration: { label: "Dauer (Tage)", reset: "Dauer-Filter zurücksetzen" },
+    difficulty: { label: "Schwierigkeit", reset: "Schwierigkeits-Filter zurücksetzen" },
+    leader: {
+      label: "Leiter/in",
+      reset: "Leiter/in-Filter zurücksetzen",
+      placeholder: "Nach Name suchen…",
+      notFound: "Keine Leiter/innen gefunden",
+    },
+    title: {
+      label: "Titel",
+      reset: "Titel-Filter zurücksetzen",
+      placeholder: "Nach Titel suchen…",
+      notFound: "Keine Titel gefunden",
+    },
+    remove: (item: string): string => `${item} entfernen`,
+  },
+
+  table: {
+    label: "Tourenliste",
+    columns: {
+      status: "Status",
+      type: "Typ",
+      eventType: "Anlass",
+      duration: "Dauer",
+      difficulty: "Schwierigkeit",
+      group: "Gruppe",
+      title: "Titel",
+      leader: "Leiter/in",
+    },
+    exportColumn: "Zum Kalender hinzufügen",
+    expand: (title: string): string => `${title} aufklappen`,
+    collapse: (title: string): string => `${title} zuklappen`,
+    noTours: "Keine Touren gefunden.",
+    noMatches: "Keine Touren für diese Filter.",
+    resetFilters: "Filter zurücksetzen",
+    showMore: (shown: number, total: number): string => `Mehr anzeigen (${shown} von ${total})`,
+  },
+
+  calendar: {
+    regionLabel: "Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste",
+    openTour: (title: string, status: string): string => `Tour öffnen: ${title} (${status})`,
+  },
+
+  exportMenu: {
+    buttonShort: "Kal.",
+    buttonLong: "Kalender",
+    buttonTitle: "Kalender-Export",
+    loadingTitle: "Wird geladen…",
+    buttonLabel: (button: string, title: string): string => `${button}: Export für ${title}`,
+    buttonLoadingLabel: (button: string): string => `${button}: wird geladen…`,
+    detailsLoading: "Tour-Details werden geladen…",
+    googleTour: "Google Kalender: Tour",
+    googleRegistration: "Google Kalender: Anmeldung",
+    downloadIcs: "Als .ics herunterladen",
+  },
+
+  /** Text written into calendar entries (Google Calendar links and .ics files). */
+  calendarEntry: {
+    details: "Details",
+    registration: "Anmeldung",
+    registrationOpens: "Anmeldung öffnet",
+    /** Headings for the tour's detail texts, in this order. The texts stay German. */
+    detailHeadings: {
+      route_details: "Route / Details",
+      additional_info: "Zusatzinfo",
+      equipment: "Ausrüstung",
+      travel_route: "Reiseroute",
+      accommodation: "Unterkunft / Verpflegung",
+      costs: "Kosten",
+    },
+  },
+
+  theme: {
+    legend: "Darstellung",
+    system: "Automatisch",
+    light: "Hell",
+    dark: "Dunkel",
+  },
+
+  footer: {
+    tourTypesNav: "Tourenarten",
+    privacy: "Datenschutz",
+    legal: "Impressum",
+    mcp: "MCP-Schnittstelle",
+    github: "GitHub",
+    releaseNotes: "Versionshinweise",
+  },
+
+  tourTypePage: {
+    heading: (name: string): string => `${name} der SAC-Sektion Uto`,
+    count: (n: number): string => (n === 1 ? "1 ausgeschriebene Tour" : `${n} ausgeschriebene Touren`),
+    openInFinder: "Im Tourenfinder filtern und exportieren",
+    emptyBefore: (name: string): string =>
+      `Zurzeit sind keine ${name} ausgeschrieben. Vergangene Touren finden Sie im `,
+    emptyLink: "Tourenfinder",
+    emptyAfter: ".",
+    source: "Daten von sac-uto.ch, täglich aktualisiert. Anmeldung über den Link zur Tour auf sac-uto.ch.",
+  },
+};
+
+export type Messages = typeof de;

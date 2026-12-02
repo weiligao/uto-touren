@@ -2,6 +2,7 @@ import HomeClient from "@/app/HomeClient";
 import { BrandHeader } from "@/app/components/BrandHeader";
 import { LogoMark } from "@/app/components/LogoMark";
 import { getUpcomingCachedTours } from "@/server/upcoming-tours";
+import { DEFAULT_LOCALE, getMessages } from "@/lib/i18n";
 import { Suspense } from "react";
 
 // Render on every request. Without this, Next prerenders the page at build time and
@@ -12,6 +13,7 @@ export default async function Home() {
   // The default view shows upcoming tours. Send only those, so the first render shows
   // the full default view without sending past tours the view hides anyway.
   const initialTours = await getUpcomingCachedTours();
+  const m = getMessages(DEFAULT_LOCALE);
 
   return (
     <div className="flex-1">
@@ -22,9 +24,7 @@ export default async function Home() {
           <LogoMark className="h-8 w-9" />
           UtoTouren
         </h1>
-        <p className="mt-2 text-sm text-ink-muted max-w-[60ch]">
-          Touren und Kurse der SAC-Sektion Uto finden, filtern und in den Kalender übernehmen
-        </p>
+        <p className="mt-2 text-sm text-ink-muted max-w-[60ch]">{m.header.tagline}</p>
       </BrandHeader>
       {/* Suspense required because HomeClient uses useSearchParams. */}
       <Suspense>

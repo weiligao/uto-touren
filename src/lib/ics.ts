@@ -96,15 +96,28 @@ function foldIcsLine(line: string): string {
   return parts.join("\r\n ");
 }
 
+/**
+ * Words written into calendar entries, in the visitor's language (see calendarEntry in
+ * src/lib/i18n). The tour's own title and detail texts stay as SAC wrote them.
+ */
+export interface CalendarEntryLabels {
+  /** Before the detail page URL in Google Calendar's description, e.g. "Details". */
+  details: string;
+  /** Before the title of the registration reminder, e.g. "Anmeldung". */
+  registration: string;
+  /** Text of the reminder's alarm, e.g. "Anmeldung öffnet". */
+  registrationOpens: string;
+}
+
 /** Builds the `details` string for Google Calendar events (detail URL first, then description). */
-function buildDetailsParam(detailUrl: string | null, description?: string): string {
-  return [detailUrl ? `Details: ${detailUrl}` : null, description].filter(Boolean).join("\n\n");
+function buildDetailsParam(labels: CalendarEntryLabels, detailUrl: string | null, description?: string): string {
+  return [detailUrl ? `${labels.details}: ${detailUrl}` : null, description].filter(Boolean).join("\n\n");
 }
 
 /**
  * Build a Google Calendar "Add event" URL for the tour's main event.
  */
-export function buildGoogleCalendarUrl(tour: Tour, description?: string): string {
+export function buildGoogleCalendarUrl(labels: CalendarEntryLabels, tour: Tour, description?: string): string {
   const start = parseDateString(tour.start_date);
   const end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + tour.duration_days);
   const params = new URLSearchParams({
@@ -112,7 +125,7 @@ export function buildGoogleCalendarUrl(tour: Tour, description?: string): string
     text: tour.title,
     dates: `${icsDate(start)}/${icsDate(end)}`,
   });
-  const details = buildDetailsParam(tour.detail_url, description);
+  const details = buildDetailsParam(labels, tour.detail_url, description);
   if (details) {
     params.set("details", details);
   }
@@ -122,15 +135,20 @@ export function buildGoogleCalendarUrl(tour: Tour, description?: string): string
 /**
  * Build a Google Calendar "Add event" URL for the registration reminder.
  */
-export function buildGoogleCalendarRegistrationUrl(tour: Tour, registrationDate: string, description?: string): string {
+export function buildGoogleCalendarRegistrationUrl(
+  labels: CalendarEntryLabels,
+  tour: Tour,
+  registrationDate: string,
+  description?: string,
+): string {
   const regStart = parseDateString(registrationDate);
   const regEnd = new Date(regStart.getFullYear(), regStart.getMonth(), regStart.getDate() + 1);
   const params = new URLSearchParams({
     action: "TEMPLATE",
-    text: `Anmeldung: ${tour.title}`,
+    text: `${labels.registration}: ${tour.title}`,
     dates: `${icsDate(regStart)}/${icsDate(regEnd)}`,
   });
-  const details = buildDetailsParam(tour.detail_url, description);
+  const details = buildDetailsParam(labels, tour.detail_url, description);
   if (details) {
     params.set("details", details);
   }
@@ -141,6 +159,7 @@ export function buildGoogleCalendarRegistrationUrl(tour: Tour, registrationDate:
  * Generate an ICS (iCalendar) string for a tour as a full-day event.
  */
 export function generateIcs(
+  labels: CalendarEntryLabels,
   tour: Tour,
   description?: string,
   registrationDate?: string,
@@ -190,7 +209,7 @@ export function generateIcs(
       dtstamp,
       `DTSTART;VALUE=DATE:${icsDate(regStart)}`,
       `DTEND;VALUE=DATE:${icsDate(regEnd)}`,
-      `SUMMARY:Anmeldung: ${escapeIcs(tour.title)}`,
+      `SUMMARY:${escapeIcs(labels.registration)}: ${escapeIcs(tour.title)}`,
       `RELATED-TO;RELTYPE=PARENT:${uid}`,
     );
     if (description) {
@@ -202,7 +221,7 @@ export function generateIcs(
     lines.push(
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
-      "DESCRIPTION:Anmeldung öffnet",
+      `DESCRIPTION:${escapeIcs(labels.registrationOpens)}`,
       // Absolute UTC trigger: midnight Europe/Zurich on the registration date.
       `TRIGGER;VALUE=DATE-TIME:${zurichMidnightUtcIcs(registrationDate)}`,
       "END:VALARM",

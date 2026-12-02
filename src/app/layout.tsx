@@ -4,6 +4,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { LocaleProvider } from "@/app/components/LocaleProvider";
+import { DEFAULT_LOCALE, getMessages } from "@/lib/i18n";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -96,6 +98,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const messages = getMessages(DEFAULT_LOCALE);
   return (
     // suppressHydrationWarning: the theme script below may add data-theme to <html>
     // before React hydrates (this element only; children are still checked).
@@ -118,10 +121,12 @@ export default function RootLayout({
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:rounded focus:bg-surface focus:text-glacier-700 focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-glacier-600"
         >
-          Zum Hauptinhalt springen
+          {messages.common.skipToContent}
         </a>
-        {children}
-        <Footer />
+        <LocaleProvider locale={DEFAULT_LOCALE}>
+          {children}
+          <Footer locale={DEFAULT_LOCALE} />
+        </LocaleProvider>
         <Analytics />
         <SpeedInsights />
       </body>

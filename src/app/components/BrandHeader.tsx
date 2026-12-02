@@ -1,3 +1,4 @@
+import { getMessages, type Locale } from "@/lib/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LogoMark } from "./LogoMark";
@@ -21,11 +22,12 @@ export function BrandHeader({ children, compact = false }: { children: ReactNode
  * Logo and name as a link to the home page, for the band on every page but home.
  * The accessible name starts with the visible text (WCAG 2.5.3) and says where it leads.
  */
-export function HomeLink({ size = "sm" }: { size?: "sm" | "md" }) {
+export function HomeLink({ locale, size = "sm" }: { locale: Locale; size?: "sm" | "md" }) {
+  const m = getMessages(locale);
   return (
     <Link
       href="/"
-      aria-label="UtoTouren – Startseite"
+      aria-label={m.header.homeLinkLabel}
       className={`inline-flex items-center font-bold tracking-tight text-white hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
         size === "md" ? "gap-2.5 text-xl" : "gap-2 text-sm"
       }`}
