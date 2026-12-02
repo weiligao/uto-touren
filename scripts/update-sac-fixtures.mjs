@@ -22,8 +22,8 @@ import path from "node:path";
 const YEAR = "2025"; // a complete past year, so the page content no longer changes
 const LIST_URL = `https://www.sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=touren&selected_jahr=${YEAR}`;
 const HEADERS = {
-  "User-Agent":
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
+  // Honest, like the app's own requests (src/server/sac-fetch.ts).
+  "User-Agent": "UtoTouren-fixture-update (+https://github.com/weiligao/uto-touren)",
   "Accept-Language": "de-CH,de;q=0.9,en;q=0.8",
 };
 const DETAIL_LABELS = [
