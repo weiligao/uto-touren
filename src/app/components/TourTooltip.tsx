@@ -140,7 +140,8 @@ export function TourTooltip({
   // Escape closes the dialog wherever focus is, as a safety net for the above.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // Skip an Escape something inside already handled, e.g. closing the export menu.
+      if (e.key === "Escape" && !e.defaultPrevented) {
         onClose();
       }
     };
