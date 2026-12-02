@@ -3,7 +3,6 @@ import { GROUP_DELIMITER } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
 import { parseDuration, parseGermanDate } from "@/lib/utils";
 import * as cheerio from "cheerio";
-import type { Element } from "domhandler";
 
 const SAC_BASE = "https://sac-uto.ch";
 
@@ -49,8 +48,8 @@ function parseStatus(className: string): TourStatus {
   return "unknown";
 }
 
-function parseDetailUrl($cell: cheerio.Cheerio<Element>): string | null {
-  const href = $cell.find("a").attr("href");
+/** Absolute https URL on sac-uto.ch for the title cell's link, or null. */
+function parseDetailUrl(href: string | undefined): string | null {
   if (!href) {
     return null;
   }
@@ -103,7 +102,7 @@ export function parseTourRows(html: string, year: number): Tour[] {
       title: cell(CELL.TITLE),
       leader: cell(CELL.LEADER),
       status: parseStatus(cells.eq(CELL.DATE).attr("class") ?? ""),
-      detail_url: parseDetailUrl(cells.eq(CELL.TITLE)),
+      detail_url: parseDetailUrl(cells.eq(CELL.TITLE).find("a").attr("href")),
     });
   });
 
