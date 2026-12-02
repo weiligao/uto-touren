@@ -248,9 +248,12 @@ export function CalendarView({
           contentHeight="auto"
           eventClick={handleEventClick}
           fixedWeekCount={false}
+          // Whole months from the first to the last tour. FullCalendar's range end is
+          // exclusive, so it is the 1st of the month after the last tour; the last day
+          // of the month itself would otherwise be cut off.
           validRange={{
             start: minDate ? new Date(minDate.getFullYear(), minDate.getMonth(), 1) : undefined,
-            end: maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 0) : undefined,
+            end: maxDate ? new Date(maxDate.getFullYear(), maxDate.getMonth() + 1, 1) : undefined,
           }}
           displayEventTime={false}
           displayEventEnd={false}

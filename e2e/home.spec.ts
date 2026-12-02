@@ -1,3 +1,4 @@
+import type { Tour } from "../src/lib/types";
 import { COMMA_TITLE, expect, resultCount, test } from "./fixtures";
 
 const currentYear = new Date().getFullYear();
@@ -210,5 +211,32 @@ test.describe("filter panel", () => {
     await expect(advanced).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByRole("button", { name: "Hochtour" })).toHaveAttribute("aria-pressed", "true");
     await expect(resultCount(page)).toHaveAttribute("title", countInTable ?? "missing");
+  });
+});
+
+test.describe("calendar range", () => {
+  test("shows a tour on the last day of the last month with tours", async ({ page, tourApi: _tourApi }) => {
+    const lastDay: Tour = {
+      date: "Do 31. Dez.",
+      start_date: `${nextYear}-12-31`,
+      duration_days: 1,
+      tour_type: "Wa",
+      difficulty: "T2",
+      group: ["Alle"],
+      title: "Silvesterwanderung",
+      leader: "Muster Max",
+      status: "open",
+      detail_url: `https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=${nextYear}&touren_nummer=9999`,
+      isPast: false,
+    };
+    // Registered after the fixture's handler, so it takes precedence.
+    await page.route("**/api/scrape?year=*", async (route) => {
+      const year = new URL(route.request().url()).searchParams.get("year") ?? "";
+      await route.fulfill({ json: { year, tours: year === String(nextYear) ? [lastDay] : [] } });
+    });
+
+    await page.goto("/?view=calendar");
+    // FullCalendar wraps each entry in its own role="button" element, so take the first match.
+    await expect(page.getByRole("button", { name: "Tour öffnen: Silvesterwanderung" }).first()).toBeVisible();
   });
 });
