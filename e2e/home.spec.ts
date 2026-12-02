@@ -241,6 +241,27 @@ test.describe("calendar range", () => {
   });
 });
 
+test.describe("loading state", () => {
+  test("shows a table-shaped placeholder until the tours arrive, and announces the loading", async ({ page }) => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    // Hold every year's data back until the placeholder has been checked.
+    await page.route("**/api/scrape?year=*", async (route) => {
+      await gate;
+      const year = new URL(route.request().url()).searchParams.get("year") ?? "";
+      await route.fulfill({ json: { year, tours: [] } });
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("tours-skeleton")).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Touren werden geladen…" })).toBeAttached();
+
+    release();
+    await expect(page.getByTestId("tours-skeleton")).toBeHidden();
+    await expect(page.getByText("Keine Touren gefunden.")).toBeVisible();
+  });
+});
+
 test.describe("loading more years", () => {
   test("shows a note next to the count while past years load", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/");

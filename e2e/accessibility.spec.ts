@@ -26,6 +26,15 @@ test("the calendar's tour dialog has no WCAG 2.2 AA violations detected by axe",
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.help}`)).toEqual([]);
 });
 
+test("the loading placeholder has no WCAG 2.2 AA violations detected by axe", async ({ page }) => {
+  // Never answer the tour requests, so the page stays in its loading state.
+  await page.route("**/api/scrape?year=*", () => new Promise<void>(() => {}));
+  await page.goto("/");
+  await expect(page.getByTestId("tours-skeleton")).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(violations.map((v) => `${v.id} (${v.impact}): ${v.help}`)).toEqual([]);
+});
+
 for (const { path, ready } of PAGES) {
   test.describe(`page ${path}`, () => {
     test("has no WCAG 2.2 AA violations detected by axe", async ({ page, tourApi: _tourApi }) => {
