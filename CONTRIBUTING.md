@@ -44,7 +44,7 @@ Open a [GitHub Discussion](https://github.com/weiligao/uto-touren/discussions) f
 
 ## Development Setup
 
-Use Node.js 24, the version CI and production run (`.nvmrc`, `engines` in `package.json`).
+Use Node.js 26, the version CI and production run (`.nvmrc`, `engines` in `package.json`).
 
 ```bash
 git clone https://github.com/weiligao/uto-touren.git
