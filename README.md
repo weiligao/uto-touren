@@ -35,6 +35,8 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 
 ## Development
 
+Requires Node.js 26 (see `.nvmrc`).
+
 ```bash
 npm install
 npm run dev
