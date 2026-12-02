@@ -88,7 +88,7 @@ When the calendar year rolls over, the nightly job also scrapes the previous yea
 Configured in `vercel.json`. See that file for the exact schedule.
 
 ### Monitoring
-`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails, so GitHub emails the maintainer, when it isn't healthy. Run it by hand under Actions → Cache health.
+`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health; to test the notification, set its `url` input to an address that doesn't answer 200.
 
 ## MCP Server
 

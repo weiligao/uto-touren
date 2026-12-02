@@ -2,15 +2,28 @@ name: Cache health
 
 # Daily check that the cached tours of the current and next year are fresh. The
 # nightly refresh runs at 23:05 UTC (vercel.json); /api/health answers 503 once a
-# year is older than 48 hours, i.e. after two failed nights. A failed run here makes
-# GitHub email the maintainer.
+# year is older than 48 hours, i.e. after two failed nights.
 #
-# GitHub disables scheduled workflows after 60 days without repository activity;
-# re-enable it under Actions if that happens.
+# Who is notified of a failed run: for scheduled runs, the user who created this
+# workflow or last changed its cron line (or who last re-enabled it); for manual
+# runs, whoever started them. Email only if that user's GitHub notification settings
+# (System → Actions) include "Email".
+#
+# In public repositories GitHub disables scheduled workflows after 60 days without
+# repository activity. Re-enable under Actions → Cache health → "Enable workflow",
+# or `gh workflow enable health.yml`.
+#
+# To test the notification, run it by hand with `url` set to an address that doesn't
+# answer 200, e.g. https://uto-touren.vercel.app/api/does-not-exist.
 on:
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
+    inputs:
+      url:
+        description: "Health URL to check (leave empty for production). Set to a failing URL to test the notification."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -22,10 +35,11 @@ jobs:
       - name: Check that tour data is fresh
         env:
           # Override with a repository variable APP_URL if the production URL changes.
-          APP_URL: ${{ vars.APP_URL || 'https://uto-touren.vercel.app' }}
+          HEALTH_URL: ${{ inputs.url || format('{0}/api/health', vars.APP_URL || 'https://uto-touren.vercel.app') }}
         run: |
-          status=$(curl --silent --show-error --max-time 30 --output body.json --write-out '%{http_code}' "$APP_URL/api/health")
-          cat body.json
+          echo "Checking $HEALTH_URL"
+          status=$(curl --silent --show-error --max-time 30 --output body.json --write-out '%{http_code}' "$HEALTH_URL" || true)
+          cat body.json 2>/dev/null || true
           echo
           if [ "$status" != "200" ]; then
             echo "::error::Tour cache is stale or unavailable (HTTP $status). See the JSON above and the cron logs in Vercel."
