@@ -40,6 +40,16 @@ export const de = {
   meta: {
     /** Open Graph locale (underscore form). */
     ogLocale: "de_CH",
+    /** The site-wide link preview image (scripts/generate-og-image.mjs). */
+    ogImage: "/og-image.png",
+    /** Second line of a tour type page's preview image, under its name. */
+    previewSubtitle: "der SAC-Sektion Uto",
+    /**
+     * Alt text of the tour type preview images. Next reads an image route's alt
+     * statically, so the route files repeat it as a literal; TourTypePreview.test.ts
+     * keeps them equal to this.
+     */
+    previewAlt: "Tourenart der SAC-Sektion Uto auf UtoTouren",
     siteTitle: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     siteDescription:
       "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, nach Jahr, Typ und Gruppe filtern und in Google Kalender oder als .ics-Datei exportieren.",

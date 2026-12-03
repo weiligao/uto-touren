@@ -78,3 +78,20 @@ describe("language alternates (hreflang)", () => {
     }
   });
 });
+
+describe("site-wide preview image", () => {
+  it("is the image of the page's language", () => {
+    const image = (locale: "de" | "en") => {
+      const images = siteMetadata(locale).openGraph?.images;
+      return Array.isArray(images) ? images[0] : images;
+    };
+    expect(image("de")).toMatchObject({ url: "/og-image.png" });
+    expect(image("en")).toMatchObject({ url: "/og-image-en.png" });
+    expect(siteMetadata("en").twitter?.images).toEqual(["/og-image-en.png"]);
+  });
+
+  it("is left to the tour type pages' own images in both languages", () => {
+    expect(tourTypeMetadata("de", "skitouren").openGraph?.images).toBeUndefined();
+    expect(tourTypeMetadata("en", "skitouren").openGraph?.images).toBeUndefined();
+  });
+});
