@@ -13,6 +13,7 @@ const PAGES = [
     path: "/en/touren/skitouren",
     ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible(),
   },
+  { path: "/en/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/en/nirgends", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
 ];
 

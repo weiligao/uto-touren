@@ -1,5 +1,6 @@
 import { metadata as legalMetadata } from "@/app/(de)/legal/page";
 import { metadata as mcpMetadata } from "@/app/(de)/mcp/page";
+import { metadata as englishMcpMetadata } from "@/app/(en)/en/mcp/page";
 import { metadata as privacyMetadata } from "@/app/(de)/privacy/page";
 import { tourTypeMetadata } from "@/app/views/TourTypeView";
 import { languageAlternates, pageMetadata, siteMetadata } from "@/app/seo";
@@ -65,8 +66,14 @@ describe("language alternates (hreflang)", () => {
     expect(tourTypeMetadata("en", "skitouren").alternates?.canonical).toBe("/en/touren/skitouren");
   });
 
+  it("are set on the MCP page, in both languages", () => {
+    expect(mcpMetadata.alternates?.languages).toEqual(languageAlternates("/mcp"));
+    expect(englishMcpMetadata.alternates?.languages).toEqual(languageAlternates("/mcp"));
+    expect(englishMcpMetadata.alternates?.canonical).toBe("/en/mcp");
+  });
+
   it("are left out on German-only pages", () => {
-    for (const metadata of [legalMetadata, mcpMetadata, privacyMetadata]) {
+    for (const metadata of [legalMetadata, privacyMetadata]) {
       expect(metadata.alternates?.languages).toBeUndefined();
     }
   });

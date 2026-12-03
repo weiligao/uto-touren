@@ -1,67 +1,30 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
-import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
-import { APP_URL, pageMetadata } from "@/app/seo";
+import { languageAlternates, pageMetadata } from "@/app/seo";
+import {
+  ASSISTANT_HELP,
+  CodeBlock,
+  inlineCodeClass,
+  linkClass,
+  MCP_REMOTE_CONFIG,
+  MCP_URL,
+} from "@/app/views/McpParts";
 import { RATE_LIMITS } from "@/lib/constants";
+import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
 import Link from "next/link";
-
-const MCP_URL = `${APP_URL}/api/mcp`;
 
 export const metadata = pageMetadata({
   path: "/mcp",
+  languages: languageAlternates("/mcp"),
   title: "MCP-Schnittstelle",
   description:
     "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 });
 
-const inlineCodeClass = "bg-rock-100 rounded px-1 py-0.5 text-xs";
-const linkClass = "text-glacier-600 underline underline-offset-2 hover:text-glacier-800";
-
-/**
- * Official help pages on adding a custom MCP server ("connector"), in German where
- * the provider offers one. Checked 2026-12-01; menu names and plan rules change often,
- * which is why the page links here instead of describing them.
- */
-const ASSISTANT_HELP: { name: string; href: string }[] = [
-  {
-    name: "Claude",
-    href: "https://support.claude.com/de/articles/11175166-erste-schritte-mit-benutzerdefinierten-connectoren-mit-remote-mcp",
-  },
-  {
-    name: "ChatGPT",
-    href: "https://help.openai.com/de-de/articles/12584461-connecting-custom-mcp-servers-in-chatgpt",
-  },
-  {
-    name: "Gemini",
-    href: "https://support.google.com/gemini/answer/17209137?hl=de",
-  },
-  {
-    name: "Grok",
-    href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors",
-  },
-];
-
-/**
- * Preformatted, horizontally scrollable code block. Focusable so keyboard users
- * can scroll long lines (WCAG 2.1.1). A focusable scroll container needs a role and
- * accessible name, hence role="region" with aria-label.
- */
-function CodeBlock({ label, children, className = "" }: { label: string; children: string; className?: string }) {
-  return (
-    <pre
-      tabIndex={0}
-      role="region"
-      aria-label={label}
-      className={`bg-ink text-ink-muted rounded-md px-3 py-2 text-xs overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 focus-visible:ring-offset-2 ${className}`}
-    >
-      <code>{children}</code>
-    </pre>
-  );
-}
 export default function McpPage() {
   return (
     <div className="flex-1">
-      <BrandHeader compact languageHref={localePath("en", "/")}>
+      <BrandHeader compact languageHref={localePath("en", "/mcp")}>
         <HomeLink locale={DEFAULT_LOCALE} size="md" />
       </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
@@ -107,7 +70,7 @@ export default function McpPage() {
               das genau geht, erklären die offiziellen Hilfeseiten:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
-              {ASSISTANT_HELP.map(({ name, href }) => (
+              {ASSISTANT_HELP.de.map(({ name, href }) => (
                 <li key={name}>
                   <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
                     {name}
@@ -122,14 +85,9 @@ export default function McpPage() {
               Clients mit Unterstützung für «Streamable HTTP» verbinden sich direkt mit der Server-URL. Clients, die nur
               lokale Server (stdio) unterstützen, können <code className={inlineCodeClass}>mcp-remote</code> verwenden:
             </p>
-            <CodeBlock label="Konfiguration für mcp-remote" className="mt-2">{`{
-  "mcpServers": {
-    "uto-touren": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "${MCP_URL}"]
-    }
-  }
-}`}</CodeBlock>
+            <CodeBlock label="Konfiguration für mcp-remote" className="mt-2">
+              {MCP_REMOTE_CONFIG}
+            </CodeBlock>
           </section>
 
           <section>

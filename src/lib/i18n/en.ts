@@ -283,7 +283,7 @@ export const en: Messages = {
     tourTypesNav: "Tour types",
     privacy: "Privacy policy (in German)",
     legal: "Legal notice (in German)",
-    mcp: "MCP interface (in German)",
+    mcp: "MCP interface",
     github: "GitHub",
     releaseNotes: "Release notes",
   },
