@@ -4,9 +4,9 @@
 <h1 align="center">UtoTouren</h1>
 
 <p align="center">
-  <a href="https://github.com/weiligao/uto-touren/actions/workflows/release.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/release.yml/badge.svg?branch=main" alt="CI and release status of main"></a>
+  <a href="https://github.com/weiligao/uto-touren/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/weiligao/uto-touren/release.yml?branch=main&label=CI" alt="CI and release status of main"></a>
   <a href="https://github.com/weiligao/uto-touren/actions/workflows/health.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/health.yml/badge.svg?branch=main" alt="Cache health"></a>
-  <a href="https://github.com/weiligao/uto-touren/releases/latest"><img src="https://img.shields.io/github/v/release/weiligao/uto-touren" alt="Latest release"></a>
+  <a href="https://github.com/weiligao/uto-touren/releases/latest"><img src="https://img.shields.io/github/v/release/weiligao/uto-touren?label=Release" alt="Latest release"></a>
 </p>
 
 A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/). Scrapes the official tour listing, parses results server-side, and displays them in a filterable table or month calendar view. Live at [uto-touren.vercel.app](https://uto-touren.vercel.app), in German and [English](https://uto-touren.vercel.app/en).
