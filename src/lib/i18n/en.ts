@@ -307,7 +307,7 @@ export const en: Messages = {
   tourTypePage: {
     heading: (name) => `${name} of SAC Section Uto`,
     count: (n) => (n === 1 ? "1 upcoming tour" : `${n} upcoming tours`),
-    openInFinder: "Filter and export in the tour finder",
+    openInFinder: "Refine in the tour finder",
     emptyBefore: (name) => `There are no upcoming ${name.toLowerCase()} right now. Find past tours in the `,
     emptyLink: "tour finder",
     emptyAfter: ".",

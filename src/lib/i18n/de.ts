@@ -267,7 +267,7 @@ export const de = {
   tourTypePage: {
     heading: (name: string): string => `${name} der SAC-Sektion Uto`,
     count: (n: number): string => (n === 1 ? "1 ausgeschriebene Tour" : `${n} ausgeschriebene Touren`),
-    openInFinder: "Im Tourenfinder filtern und exportieren",
+    openInFinder: "Im Tourenfinder weiter filtern",
     emptyBefore: (name: string): string =>
       `Zurzeit sind keine ${name} ausgeschrieben. Vergangene Touren finden Sie im `,
     emptyLink: "Tourenfinder",
