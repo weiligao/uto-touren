@@ -1,10 +1,18 @@
 import type { Tour } from "@/lib/types";
+import type * as NextNavigation from "next/navigation";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   getCachedToursOnly: vi.fn(),
   resolveTours: vi.fn(),
+}));
+
+// Rendered outside the app router: the language switch's useRouter needs a stand-in.
+// Everything else (notFound) stays real.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof NextNavigation>()),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock("@/server/tours", () => ({

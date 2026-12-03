@@ -93,7 +93,7 @@ const TourRow = memo(function TourRow({
         </td>
         {showType && (
           <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-            {orUnknown(m, tour.tour_type)}
+            {tour.tour_type ? m.data.tourTypeShort(tour.tour_type) : m.common.unknown}
           </td>
         )}
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
@@ -152,7 +152,7 @@ const TourRow = memo(function TourRow({
             {showType && (
               <div>
                 <dt className="font-medium text-rock-500">{m.table.columns.type}</dt>
-                <dd className="text-rock-800">{orUnknown(m, tour.tour_type)}</dd>
+                <dd className="text-rock-800">{tour.tour_type ? m.data.tourType(tour.tour_type) : m.common.unknown}</dd>
               </div>
             )}
             <div>

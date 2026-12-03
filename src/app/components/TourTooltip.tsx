@@ -222,7 +222,7 @@ export function TourTooltip({
         </div>
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.type}</dt>
-          <dd className="text-rock-800">{orUnknown(m, tour.tour_type)}</dd>
+          <dd className="text-rock-800">{tour.tour_type ? m.data.tourType(tour.tour_type) : m.common.unknown}</dd>
         </div>
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.eventType}</dt>

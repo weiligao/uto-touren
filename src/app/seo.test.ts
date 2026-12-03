@@ -1,6 +1,6 @@
-import { metadata as legalMetadata } from "@/app/legal/page";
-import { metadata as mcpMetadata } from "@/app/mcp/page";
-import { metadata as privacyMetadata } from "@/app/privacy/page";
+import { metadata as legalMetadata } from "@/app/(de)/legal/page";
+import { metadata as mcpMetadata } from "@/app/(de)/mcp/page";
+import { metadata as privacyMetadata } from "@/app/(de)/privacy/page";
 import { pageMetadata } from "@/app/seo";
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";

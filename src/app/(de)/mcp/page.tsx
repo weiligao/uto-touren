@@ -1,5 +1,5 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
-import { DEFAULT_LOCALE } from "@/lib/i18n";
+import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { APP_URL, pageMetadata } from "@/app/seo";
 import { RATE_LIMITS } from "@/lib/constants";
@@ -61,7 +61,7 @@ function CodeBlock({ label, children, className = "" }: { label: string; childre
 export default function McpPage() {
   return (
     <div className="flex-1">
-      <BrandHeader compact>
+      <BrandHeader compact languageHref={localePath("en", "/")}>
         <HomeLink locale={DEFAULT_LOCALE} size="md" />
       </BrandHeader>
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">

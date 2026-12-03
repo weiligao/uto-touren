@@ -1,10 +1,11 @@
+import { DEFAULT_LOCALE, getMessages, localePath, type Locale } from "@/lib/i18n";
 import type { Metadata } from "next";
 
 /** Public base URL of the app, used for absolute URLs (metadataBase, sitemap, robots). */
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://uto-touren.vercel.app";
 
 /** Open Graph fields every page shares. */
-export const SITE_OPEN_GRAPH = {
+const SITE_OPEN_GRAPH = {
   type: "website",
   locale: "de_CH",
   siteName: "UtoTouren",
@@ -12,8 +13,10 @@ export const SITE_OPEN_GRAPH = {
 } satisfies Metadata["openGraph"];
 
 interface PageMetadataInput {
-  /** Path of the page, e.g. "/mcp". Resolved against metadataBase. */
+  /** Path of the page, e.g. "/mcp" or "/en/touren/skitouren". Resolved against metadataBase. */
   path: string;
+  /** The page's language, for its Open Graph locale. German if left out. */
+  locale?: Locale;
   title: string;
   description: string;
   noindex?: boolean;
@@ -36,15 +39,70 @@ export function pageMetadata({
   description,
   noindex = false,
   ownPreviewImage = false,
+  locale = DEFAULT_LOCALE,
 }: PageMetadataInput): Metadata {
   const { images, ...sharedOpenGraph } = SITE_OPEN_GRAPH;
+  const ogLocale = getMessages(locale).meta.ogLocale;
   return {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { ...sharedOpenGraph, ...(ownPreviewImage ? {} : { images }), url: path, title, description },
+    openGraph: {
+      ...sharedOpenGraph,
+      locale: ogLocale,
+      ...(ownPreviewImage ? {} : { images }),
+      url: path,
+      title,
+      description,
+    },
     // The page's own card, so X doesn't inherit the root layout's image.
     ...(ownPreviewImage ? { twitter: { card: "summary_large_image", title, description } } : {}),
     ...(noindex ? { robots: { index: false } } : {}),
+  };
+}
+
+/** The root layout's metadata: the site-wide defaults for one language. */
+export function siteMetadata(locale: Locale): Metadata {
+  const m = getMessages(locale).meta;
+  const home = localePath(locale, "/");
+  return {
+    metadataBase: new URL(APP_URL),
+    alternates: { canonical: home },
+    title: { default: m.siteTitle, template: "%s — UtoTouren" },
+    description: m.siteDescription,
+    keywords: m.keywords,
+    openGraph: {
+      ...SITE_OPEN_GRAPH,
+      locale: m.ogLocale,
+      url: home,
+      title: m.siteTitle,
+      description: m.shareDescription,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: m.siteTitle,
+      description: m.shareDescription,
+      images: ["/og-image.png"],
+    },
+    robots: { index: true, follow: true },
+    verification: { google: "0xh-tgjalWjkz4wb8gMfLw-ANaYUs5C--K7yptojHNw" },
+  };
+}
+
+/** Structured data (schema.org WebApplication) for the root layout, in one language. */
+export function siteJsonLd(locale: Locale) {
+  const m = getMessages(locale);
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "UtoTouren",
+    url: `${APP_URL}${localePath(locale, "/") === "/" ? "" : localePath(locale, "/")}`,
+    description: m.meta.appDescription,
+    applicationCategory: "SportsApplication",
+    operatingSystem: "Any",
+    inLanguage: m.intlLocale,
+    isAccessibleForFree: true,
+    author: { "@type": "Person", name: "Wei Li Gao", url: "https://github.com/weiligao" },
+    offers: { "@type": "Offer", price: "0", priceCurrency: "CHF" },
   };
 }

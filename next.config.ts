@@ -41,8 +41,21 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Don't generate AGENTS.md in the repo root on `next dev`.
   agentRules: false,
+  // Each language has its own root layout, so unmatched URLs need a 404 page that
+  // brings its own document (app/global-not-found.tsx).
+  experimental: {
+    globalNotFound: true,
+  },
   env: {
     NEXT_PUBLIC_APP_VERSION: `v${version}`,
+  },
+  // German lives at the site root; "/de/…" is a guessable alias, so send it to the real
+  // page instead of serving the same content twice.
+  async redirects() {
+    return [
+      { source: "/de", destination: "/", permanent: true },
+      { source: "/de/:path*", destination: "/:path*", permanent: true },
+    ];
   },
   async headers() {
     return [

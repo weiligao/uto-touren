@@ -15,6 +15,10 @@ import type { TourStatus } from "@/lib/types";
  */
 
 const TOUR_TYPE_LABELS: ReadonlyMap<string, string> = new Map(TOUR_TYPES.map((t) => [t.value, t.label]));
+/** For the table's type column: the label without its range ("Wandern (T1–T3)" → "Wandern"). */
+const TOUR_TYPE_SHORT: ReadonlyMap<string, string> = new Map(
+  TOUR_TYPES.map((t) => [t.value, t.label.replace(/\s*\(.*\)$/, "")]),
+);
 const TOUR_TYPE_PAGE_TEXT: ReadonlyMap<string, { name: string; intro: string }> = new Map(
   TOUR_TYPE_PAGES.map((page) => [page.slug, { name: page.name, intro: page.intro }]),
 );
@@ -32,6 +36,35 @@ export const de = {
   /** BCP 47 tag for Intl formatting and the page's lang attribute. */
   intlLocale: "de-CH",
 
+  /** Page titles and descriptions for search engines and link previews. */
+  meta: {
+    /** Open Graph locale (underscore form). */
+    ogLocale: "de_CH",
+    siteTitle: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
+    siteDescription:
+      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, nach Jahr, Typ und Gruppe filtern und in Google Kalender oder als .ics-Datei exportieren.",
+    shareDescription:
+      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, filtern und in Google Kalender oder als .ics exportieren.",
+    appDescription:
+      "Touren und Kurse der SAC-Sektion Uto suchen, filtern und in Google Kalender oder als .ics-Datei exportieren.",
+    keywords: [
+      "SAC Uto",
+      "SAC-Sektion Uto",
+      "Touren",
+      "Bergtouren",
+      "Hochtour",
+      "Skitour",
+      "Klettern",
+      "Wandern",
+      "Alpen",
+      "Kalender",
+      "Google Kalender",
+      "ics",
+    ],
+    tourTypeDescription: (intro: string): string =>
+      `${intro} Mit Datum, Schwierigkeit und Status, zum Filtern und Exportieren in den Kalender.`,
+  },
+
   common: {
     unknown: "Unbekannt",
     unknownDate: "Datum unbekannt",
@@ -44,6 +77,7 @@ export const de = {
   /** SAC's fixed vocabulary, by code or value. Unknown values fall back to themselves. */
   data: {
     tourType: (code: string): string => TOUR_TYPE_LABELS.get(code) ?? code,
+    tourTypeShort: (code: string): string => TOUR_TYPE_SHORT.get(code) ?? code,
     group: (value: string): string => value,
     eventType: (value: string): string => value,
     status: STATUS,
@@ -62,6 +96,18 @@ export const de = {
     ],
     tourTypePage: (slug: string): { name: string; intro: string } =>
       TOUR_TYPE_PAGE_TEXT.get(slug) ?? { name: slug, intro: "" },
+  },
+
+  /** The link to the other language, in the header band. */
+  languageSwitch: {
+    /** The other language's name, in that language (shown with its lang attribute). */
+    name: "English",
+    lang: "en",
+  },
+
+  /** For pages that exist in German only (privacy, legal notice). */
+  germanOnly: {
+    note: "Diese Seite gibt es nur auf Deutsch.",
   },
 
   header: {
@@ -189,6 +235,12 @@ export const de = {
     mcp: "MCP-Schnittstelle",
     github: "GitHub",
     releaseNotes: "Versionshinweise",
+  },
+
+  notFound: {
+    title: "Seite nicht gefunden",
+    text: "Diese Seite gibt es nicht. Vielleicht wurde sie verschoben, oder der Link ist falsch.",
+    home: "Zum Tourenfinder",
   },
 
   tourTypePage: {
