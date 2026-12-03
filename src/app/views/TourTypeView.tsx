@@ -1,4 +1,4 @@
-import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
+import { BrandHeader } from "@/app/components/BrandHeader";
 import { LanguageSuggestion } from "@/app/components/LanguageSuggestion";
 import { TableView } from "@/app/components/TableView";
 import { languageAlternates, pageMetadata } from "@/app/seo";
@@ -57,15 +57,11 @@ export async function TourTypeView({ locale, slug }: { locale: Locale; slug: str
 
   return (
     <div className="flex-1">
-      <BrandHeader languageHref={localePath(otherLocale(locale), `/touren/${page.slug}`)}>
-        <p className="mb-2">
-          <HomeLink locale={locale} />
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight">{m.tourTypePage.heading(name)}</h1>
-        <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{intro}</p>
-      </BrandHeader>
+      <BrandHeader locale={locale} languageHref={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
       <LanguageSuggestion href={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
+        <h1 className="text-2xl font-bold tracking-tight text-rock-900">{m.tourTypePage.heading(name)}</h1>
+        <p className="mt-1 mb-6 text-rock-700 max-w-[90ch]">{intro}</p>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <h2 className="text-lg font-semibold text-rock-800">{m.tourTypePage.count(tours.length)}</h2>
           <Link

@@ -1,7 +1,7 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { GermanOnlyNote } from "@/app/components/GermanOnlyNote";
 import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
-import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
+import { BrandHeader } from "@/app/components/BrandHeader";
 import { pageMetadata } from "@/app/seo";
 import Link from "next/link";
 
@@ -16,9 +16,7 @@ export const metadata = pageMetadata({
 export default function PrivacyPage() {
   return (
     <div className="flex-1">
-      <BrandHeader compact languageHref={localePath("en", "/")}>
-        <HomeLink locale={DEFAULT_LOCALE} size="md" />
-      </BrandHeader>
+      <BrandHeader locale={DEFAULT_LOCALE} languageHref={localePath("en", "/")} />
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
         <BackToHomeLink locale={DEFAULT_LOCALE} />
         <GermanOnlyNote />
