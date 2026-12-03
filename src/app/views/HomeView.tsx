@@ -1,5 +1,6 @@
 import HomeClient from "@/app/HomeClient";
 import { BrandHeader } from "@/app/components/BrandHeader";
+import { LanguageSuggestion } from "@/app/components/LanguageSuggestion";
 import { LogoMark } from "@/app/components/LogoMark";
 import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
 import { getUpcomingCachedTours } from "@/server/upcoming-tours";
@@ -23,6 +24,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-[60ch]">{m.header.tagline}</p>
       </BrandHeader>
+      <LanguageSuggestion href={localePath(otherLocale(locale), "/")} />
       {/* Suspense required because HomeClient uses useSearchParams. */}
       <Suspense>
         <HomeClient initialTours={initialTours} />

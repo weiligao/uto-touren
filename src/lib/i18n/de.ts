@@ -115,6 +115,17 @@ export const de = {
     lang: "en",
   },
 
+  /**
+   * The bar offering this language's version of a page to visitors whose browser
+   * prefers this language, shown on the other language's pages (LanguageSuggestion).
+   */
+  languageSuggestion: {
+    label: "Sprache",
+    text: "Diese Seite gibt es auch auf Deutsch.",
+    switch: "Auf Deutsch anzeigen",
+    dismiss: "Nicht mehr anzeigen",
+  },
+
   /** For pages that exist in German only (privacy, legal notice). */
   germanOnly: {
     note: "Diese Seite gibt es nur auf Deutsch.",

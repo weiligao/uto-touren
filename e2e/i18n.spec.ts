@@ -50,7 +50,8 @@ test.describe("English site", () => {
 
   test("the switch names the other language in that language", async ({ page }) => {
     await page.goto("/en/touren/skitouren");
-    const toGerman = page.getByRole("link", { name: "Deutsch" });
+    // The switch in the header band (the "Auf Deutsch anzeigen" bar may show too).
+    const toGerman = page.getByRole("banner").getByRole("link", { name: "Deutsch" });
     await expect(toGerman).toHaveAttribute("lang", "de");
     await expect(toGerman).toHaveAttribute("hreflang", "de");
     await expect(toGerman).toHaveText("Deutsch");
