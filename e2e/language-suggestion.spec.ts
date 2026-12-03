@@ -34,6 +34,31 @@ test.describe("English suggestion for an English browser", () => {
     await expect(bar(page)).toBeHidden();
   });
 
+  test("keyboard users keep their place after dismissing it", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await bar(page).getByRole("button", { name: "Don't show again" }).focus();
+    await page.keyboard.press("Enter");
+
+    await expect(bar(page)).toBeHidden();
+    expect(await page.evaluate(() => document.activeElement?.id)).toBe("main-content");
+    // The next Tab lands on the first control of the main content, not the header.
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("tab", { name: "Tabelle" })).toBeFocused();
+  });
+
+  test("reserves scroll space that follows the bar's height", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(bar(page)).toBeVisible();
+    const reserved = () => page.evaluate(() => parseFloat(document.documentElement.style.scrollPaddingBottom));
+    const barHeight = async () => (await bar(page).boundingBox())?.height ?? 0;
+
+    expect(await reserved()).toBeCloseTo((await barHeight()) + 24, 0);
+    // Narrow enough that the bar wraps onto more lines.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await expect.poll(async () => Math.round((await reserved()) - (await barHeight()))).toBe(24);
+  });
+
   test("isn't offered again after using the language switch", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/en");
     await page.getByRole("link", { name: "Deutsch" }).click();

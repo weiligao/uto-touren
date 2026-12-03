@@ -48,8 +48,15 @@ export function LanguageSuggestion({ href }: { href: string }) {
       return;
     }
     const root = document.documentElement;
-    root.style.scrollPaddingBottom = `${bar.offsetHeight + 24}px`;
+    const reserveSpace = () => {
+      root.style.scrollPaddingBottom = `${bar.offsetHeight + 24}px`;
+    };
+    reserveSpace();
+    // The bar wraps, so its height changes with the width (e.g. a phone rotating).
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reserveSpace);
+    observer?.observe(bar);
     return () => {
+      observer?.disconnect();
       root.style.scrollPaddingBottom = "";
     };
   }, [show]);
@@ -61,6 +68,17 @@ export function LanguageSuggestion({ href }: { href: string }) {
   const dismiss = () => {
     rememberLanguageChoice();
     listeners.forEach((listener) => listener());
+    // The bar (and the focused button) disappears: continue at the main content, which
+    // follows the bar in the page, instead of losing focus to the top (WCAG 2.4.3).
+    // Not normally focusable, so it gets tabindex -1, no outline, and no scroll jump.
+    const main = document.getElementById("main-content");
+    if (main) {
+      if (!main.hasAttribute("tabindex")) {
+        main.setAttribute("tabindex", "-1");
+        main.style.outline = "none";
+      }
+      main.focus({ preventScroll: true });
+    }
   };
 
   return (

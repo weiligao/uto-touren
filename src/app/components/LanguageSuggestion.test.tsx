@@ -102,4 +102,52 @@ describe("LanguageSuggestion", () => {
     cleanup();
     expect(document.documentElement.style.scrollPaddingBottom).toBe("");
   });
+
+  it("moves focus to the main content when dismissed, not back to the top of the page", async () => {
+    const user = userEvent.setup();
+    browserLanguages(["en-US"]);
+    render(
+      <LocaleProvider locale="de">
+        <LanguageSuggestion href="/en" />
+        <main id="main-content">
+          <button type="button">Erste Schaltfläche</button>
+        </main>
+      </LocaleProvider>,
+    );
+
+    const dismiss = screen.getByRole("button", { name: "Don't show again" });
+    dismiss.focus();
+    await user.keyboard("{Enter}");
+
+    expect(bar()).toBeNull();
+    expect(document.activeElement?.id).toBe("main-content");
+    // The next Tab continues inside the main content.
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Erste Schaltfläche" }));
+  });
+
+  it("re-measures the reserved scroll space when the bar's height changes", () => {
+    let resized: () => void = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    browserLanguages(["en-US"]);
+    renderOn("de");
+    const height = vi.spyOn(bar() as HTMLElement, "offsetHeight", "get");
+
+    height.mockReturnValue(120);
+    resized();
+    expect(document.documentElement.style.scrollPaddingBottom).toBe("144px");
+    height.mockReturnValue(60);
+    resized();
+    expect(document.documentElement.style.scrollPaddingBottom).toBe("84px");
+    vi.unstubAllGlobals();
+  });
 });
