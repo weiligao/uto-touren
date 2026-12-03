@@ -44,7 +44,11 @@ export const de = {
     ogImage: "/og-image.png",
     /** Second line of a tour type page's preview image, under its name. */
     previewSubtitle: "der SAC-Sektion Uto",
-    /** Alt text of the tour type preview images (static: Next reads it at build time). */
+    /**
+     * Alt text of the tour type preview images. Next reads an image route's alt
+     * statically, so the route files repeat it as a literal; TourTypePreview.test.ts
+     * keeps them equal to this.
+     */
     previewAlt: "Tourenart der SAC-Sektion Uto auf UtoTouren",
     siteTitle: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     siteDescription:
