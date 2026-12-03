@@ -8,6 +8,7 @@ import "server-only";
 import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
 import { redis } from "@/server/redis";
+import { YEARS } from "@/lib/constants";
 import { isTourStatus, type Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
 
@@ -179,11 +180,91 @@ async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
     const ttl = getCacheTTLForYear(year, new Date().getFullYear());
     const options = ttl ? { ex: ttl } : {};
     await redis.set(year, tours, options);
+    await redis.hset(TOUR_COUNTS_KEY, { [year]: tours.length });
   } catch (err) {
     unstable_rethrow(err);
     // eslint-disable-next-line no-console
     console.warn("Redis set failed:", err instanceof Error ? err.message : err);
   }
+}
+
+/**
+ * Redis hash of year → number of cached tours, kept beside the tours themselves so the
+ * home page can show the total of every year without loading all of them (about 15 MB).
+ * Written with every year's tours; counts for years cached before this hash existed are
+ * filled in by backfillTourCounts. Never expires: a past year's count never changes.
+ */
+const TOUR_COUNTS_KEY = "tour_counts";
+
+/** Per-year tour counts from Redis, or null if Redis is missing or fails. */
+async function readTourCounts(): Promise<Record<string, unknown> | null> {
+  if (!redis) {
+    return null;
+  }
+  try {
+    return (await redis.hgetall<Record<string, unknown>>(TOUR_COUNTS_KEY)) ?? {};
+  } catch (err) {
+    unstable_rethrow(err);
+    // eslint-disable-next-line no-console
+    console.warn("Redis hgetall failed:", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+function countOf(counts: Record<string, unknown>, year: string): number | null {
+  const count = Number(counts[year]);
+  return counts[year] !== undefined && counts[year] !== null && Number.isInteger(count) && count >= 0 ? count : null;
+}
+
+/**
+ * Number of tours in every year (2013 to next year), from the counts in Redis. One small
+ * Redis read; never loads tours and never scrapes. Null while any year has no count, so
+ * callers can fall back instead of showing a total that is too small.
+ */
+export async function getTotalTourCount(): Promise<number | null> {
+  const counts = await readTourCounts();
+  if (!counts) {
+    return null;
+  }
+  let total = 0;
+  for (const year of YEARS) {
+    const count = countOf(counts, year);
+    if (count === null) {
+      return null;
+    }
+    total += count;
+  }
+  return total;
+}
+
+/**
+ * Store the tour count of every cached year that has none yet, reading the year from
+ * the cache only (never scrapes). Needed once for years cached before counts were kept;
+ * afterwards every write records its count. Returns the years filled in.
+ */
+export async function backfillTourCounts(): Promise<string[]> {
+  const counts = await readTourCounts();
+  if (!redis || !counts) {
+    return [];
+  }
+  const filled: string[] = [];
+  for (const year of YEARS) {
+    if (countOf(counts, year) !== null) {
+      continue;
+    }
+    const tours = await getCachedToursOnly(year);
+    if (tours === null) {
+      continue;
+    }
+    try {
+      await redis.hset(TOUR_COUNTS_KEY, { [year]: tours.length });
+      filled.push(year);
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn("Failed to store tour count", { year, error: err instanceof Error ? err.message : err });
+    }
+  }
+  return filled;
 }
 
 /** Below this many cached tours, a year is too small for the shrink check to be meaningful. */

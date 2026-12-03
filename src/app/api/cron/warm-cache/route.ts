@@ -2,7 +2,7 @@ import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/li
 import { redis } from "@/server/redis";
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
-import { replaceCachedTours } from "@/server/tours";
+import { backfillTourCounts, replaceCachedTours } from "@/server/tours";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
 
 export const maxDuration = 300;
@@ -296,6 +296,16 @@ export async function GET(request: Request) {
     }
   }
 
+  // Fill in tour counts for years cached before counts were kept (once; a no-op after).
+  // Reads the cache only, so it costs no SAC requests.
+  let backfilledCounts: string[] = [];
+  try {
+    backfilledCounts = await backfillTourCounts();
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.warn("Tour count backfill failed", { error: err instanceof Error ? err.message : String(err) });
+  }
+
   // eslint-disable-next-line no-console
   console.log("Cron job completed", {
     ok: allOk,
@@ -303,6 +313,7 @@ export async function GET(request: Request) {
     scrapedTasks: results.length,
     failedTasks: failedCount,
     skippedTasks: skippedTasks.length,
+    backfilledCounts,
     elapsedMs: Date.now() - startedAt,
   });
   return NextResponse.json(
@@ -313,6 +324,7 @@ export async function GET(request: Request) {
       failedTasks: failedCount,
       skippedTasks,
       results,
+      backfilledCounts,
     },
     // Failed years answer 500 so Vercel marks the cron run as failed. Years deferred
     // to the next run (time budget during the backfill) are expected and stay 200.
