@@ -5,11 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   getCachedToursOnly: vi.fn(),
   resolveTours: vi.fn(),
+  getTotalTourCount: vi.fn(),
 }));
 
 vi.mock("@/server/tours", () => ({
   getCachedToursOnly: mocks.getCachedToursOnly,
   resolveTours: mocks.resolveTours,
+  getTotalTourCount: mocks.getTotalTourCount,
 }));
 // The client component isn't rendered here; only the props the page passes to it matter.
 vi.mock("@/app/HomeClient", () => ({ default: () => null }));
@@ -32,18 +34,20 @@ function tour(start_date: string): Tour {
   };
 }
 
-/** Find the initialTours prop the page passes to HomeClient. */
-function initialTours(node: unknown): Tour[] | undefined {
+type HomeClientProps = { initialTours: Tour[]; totalTourCount: number | null };
+
+/** Find the props the page passes to HomeClient. */
+function homeClientProps(node: unknown): HomeClientProps | undefined {
   if (!node || typeof node !== "object") {
     return undefined;
   }
-  const props = (node as ReactElement<{ initialTours?: Tour[]; children?: unknown }>).props;
+  const props = (node as ReactElement<Partial<HomeClientProps> & { children?: unknown }>).props;
   if (props.initialTours) {
-    return props.initialTours;
+    return props as HomeClientProps;
   }
   const children = Array.isArray(props.children) ? props.children : [props.children];
   for (const child of children) {
-    const found = initialTours(child);
+    const found = homeClientProps(child);
     if (found) {
       return found;
     }
@@ -51,11 +55,16 @@ function initialTours(node: unknown): Tour[] | undefined {
   return undefined;
 }
 
+function initialTours(node: unknown): Tour[] | undefined {
+  return homeClientProps(node)?.initialTours;
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-06-15T10:00:00Z"));
   mocks.getCachedToursOnly.mockReset();
   mocks.resolveTours.mockReset();
+  mocks.getTotalTourCount.mockReset().mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -88,5 +97,14 @@ describe("home page", () => {
 
     expect(mocks.resolveTours).not.toHaveBeenCalled();
     expect(initialTours(page)).toEqual([]);
+  });
+
+  it("passes the total of every year's tours, not only the years it reads", async () => {
+    mocks.getCachedToursOnly.mockResolvedValue([tour("2026-07-01")]);
+    mocks.getTotalTourCount.mockResolvedValue(13_512);
+
+    const page = await Home();
+
+    expect(homeClientProps(page)?.totalTourCount).toBe(13_512);
   });
 });

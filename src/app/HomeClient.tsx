@@ -26,9 +26,11 @@ const CalendarView = dynamic(
 interface HomeClientProps {
   /** Upcoming tours of the current and next year, read from the cache by the server component. Missing years are empty. */
   initialTours: Tour[];
+  /** Number of tours in every year, from the cached counts; null if not known. */
+  totalTourCount: number | null;
 }
 
-export default function HomeClient({ initialTours }: HomeClientProps) {
+export default function HomeClient({ initialTours, totalTourCount }: HomeClientProps) {
   const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
   const m = useMessages();
   const { selectedYears, showPastTours } = selectedFilters;
@@ -44,6 +46,9 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
   const filters = useFilterState(allTours, selectedFilters);
   const { matchesTour } = filters;
   const visibleTours = useMemo(() => allTours.filter((tour) => matchesTour(tour)), [allTours, matchesTour]);
+  // Only some years are loaded, so count all tours from the server's total. Never show
+  // less than what is loaded (the total is from the last nightly run, or unknown).
+  const totalCount = Math.max(totalTourCount ?? 0, allTours.length);
 
   const [showScrollTop, setShowScrollTop] = useState(false);
   const tableTabRef = useRef<HTMLButtonElement>(null);
@@ -182,7 +187,7 @@ export default function HomeClient({ initialTours }: HomeClientProps) {
               <div className="bg-surface rounded-lg border border-rock-200">
                 <ResultsHeader
                   filters={filters}
-                  totalCount={allTours.length}
+                  totalCount={totalCount}
                   visibleCount={visibleTours.length}
                   loadingMore={loadingMore}
                 />

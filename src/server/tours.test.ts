@@ -5,10 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   redisGet: vi.fn(),
   redisSet: vi.fn(),
+  redisHset: vi.fn(),
+  redisHgetall: vi.fn(),
   scrapeTours: vi.fn(),
 }));
 
-vi.mock("@/server/redis", () => ({ redis: { get: mocks.redisGet, set: mocks.redisSet } }));
+vi.mock("@/server/redis", () => ({
+  redis: { get: mocks.redisGet, set: mocks.redisSet, hset: mocks.redisHset, hgetall: mocks.redisHgetall },
+}));
 vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
   scrapeTours: mocks.scrapeTours,
@@ -16,8 +20,11 @@ vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
 
 import type * as ScraperModule from "@/server/scrape/scraper";
 import { UpstreamError } from "@/server/scrape/scraper";
+import { YEARS } from "@/lib/constants";
 import {
+  backfillTourCounts,
   getCachedToursOnly,
+  getTotalTourCount,
   isImplausibleShrink,
   LIVE_YEAR_MEMORY_TTL_MS,
   ON_DEMAND_SCRAPE_LOCK_SECONDS,
@@ -47,6 +54,8 @@ afterEach(() => {
 beforeEach(() => {
   mocks.redisGet.mockReset();
   mocks.redisSet.mockReset().mockResolvedValue("OK");
+  mocks.redisHset.mockReset().mockResolvedValue(1);
+  mocks.redisHgetall.mockReset();
   mocks.scrapeTours.mockReset();
 });
 
@@ -235,5 +244,55 @@ describe("on-demand scrape lock", () => {
     mocks.redisGet.mockResolvedValue([TOUR]);
     await resolveTours("2012");
     expect(mocks.redisSet).not.toHaveBeenCalled();
+  });
+});
+
+describe("tour counts", () => {
+  const allCounts = (count: number) => Object.fromEntries(YEARS.map((year) => [year, count]));
+
+  it("records the year's tour count whenever tours are written", async () => {
+    mocks.redisGet.mockResolvedValue(null);
+    await replaceCachedTours("2018", [TOUR, TOUR, TOUR]);
+    expect(mocks.redisHset).toHaveBeenCalledWith("tour_counts", { "2018": 3 });
+  });
+
+  it("sums the counts of every year", async () => {
+    mocks.redisHgetall.mockResolvedValue(allCounts(10));
+    await expect(getTotalTourCount()).resolves.toBe(10 * YEARS.length);
+  });
+
+  it("returns null while a year has no count, rather than a total that is too small", async () => {
+    const counts: Record<string, number> = allCounts(10);
+    delete counts["2015"];
+    mocks.redisHgetall.mockResolvedValue(counts);
+    await expect(getTotalTourCount()).resolves.toBeNull();
+  });
+
+  it("returns null when Redis has no counts or fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.redisHgetall.mockResolvedValueOnce(null);
+    await expect(getTotalTourCount()).resolves.toBeNull();
+    mocks.redisHgetall.mockRejectedValueOnce(new Error("down"));
+    await expect(getTotalTourCount()).resolves.toBeNull();
+  });
+
+  // The memory cache is module-level, so these use years no other test caches.
+  it("backfills counts for cached years that have none, without scraping", async () => {
+    const counts: Record<string, number> = allCounts(10);
+    delete counts["2013"];
+    mocks.redisHgetall.mockResolvedValue(counts);
+    mocks.redisGet.mockImplementation(async (key: string) => (key === "2013" ? [TOUR, TOUR] : null));
+    await expect(backfillTourCounts()).resolves.toEqual(["2013"]);
+    expect(mocks.redisHset).toHaveBeenCalledWith("tour_counts", { "2013": 2 });
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
+  });
+
+  it("leaves a year without count while it is not cached", async () => {
+    const counts: Record<string, number> = allCounts(10);
+    delete counts["2022"];
+    mocks.redisHgetall.mockResolvedValue(counts);
+    mocks.redisGet.mockResolvedValue(null);
+    await expect(backfillTourCounts()).resolves.toEqual([]);
+    expect(mocks.redisHset).not.toHaveBeenCalled();
   });
 });

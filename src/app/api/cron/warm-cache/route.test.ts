@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   scrapeTours: vi.fn(),
   replaceCachedTours: vi.fn(),
+  backfillTourCounts: vi.fn(),
   redisGet: vi.fn(),
   redisTtl: vi.fn(),
 }));
@@ -14,7 +15,10 @@ vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
   scrapeTours: mocks.scrapeTours,
 }));
-vi.mock("@/server/tours", () => ({ replaceCachedTours: mocks.replaceCachedTours }));
+vi.mock("@/server/tours", () => ({
+  replaceCachedTours: mocks.replaceCachedTours,
+  backfillTourCounts: mocks.backfillTourCounts,
+}));
 
 import type * as ScraperModule from "@/server/scrape/scraper";
 import { GET } from "./route";
@@ -39,6 +43,7 @@ beforeEach(() => {
   mocks.redisTtl.mockReset().mockResolvedValue(-1);
   mocks.scrapeTours.mockReset().mockResolvedValue([]);
   mocks.replaceCachedTours.mockReset().mockResolvedValue({ written: true });
+  mocks.backfillTourCounts.mockReset().mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -84,6 +89,23 @@ describe("GET /api/cron/warm-cache status codes", () => {
     mocks.replaceCachedTours.mockResolvedValueOnce({ written: false, reason: "scraped 0 tours, cached 100" });
     const res = await GET(request(`Bearer ${SECRET}`));
     expect(res.status).toBe(500);
+  });
+});
+
+describe("GET /api/cron/warm-cache tour counts", () => {
+  it("fills in missing tour counts after scraping and reports them", async () => {
+    mocks.backfillTourCounts.mockResolvedValue(["2015", "2016"]);
+    const res = await GET(request(`Bearer ${SECRET}`));
+    expect(mocks.backfillTourCounts).toHaveBeenCalledTimes(1);
+    expect(await res.json()).toMatchObject({ ok: true, backfilledCounts: ["2015", "2016"] });
+  });
+
+  it("doesn't fail the run when the count backfill throws", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.backfillTourCounts.mockRejectedValue(new Error("down"));
+    const res = await GET(request(`Bearer ${SECRET}`));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, backfilledCounts: [] });
   });
 });
 
