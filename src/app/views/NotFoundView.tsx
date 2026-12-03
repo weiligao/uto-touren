@@ -1,4 +1,4 @@
-import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
+import { BrandHeader } from "@/app/components/BrandHeader";
 import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
 import Link from "next/link";
 
@@ -11,9 +11,7 @@ export function NotFoundView({ locale, alsoInEnglish = false }: { locale: Locale
   const en = getMessages("en");
   return (
     <div className="flex-1">
-      <BrandHeader compact languageHref={localePath(otherLocale(locale), "/")}>
-        <HomeLink locale={locale} size="md" />
-      </BrandHeader>
+      <BrandHeader locale={locale} languageHref={localePath(otherLocale(locale), "/")} />
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-rock-900 mb-2">{m.notFound.title}</h1>
         <p className="text-rock-700">{m.notFound.text}</p>

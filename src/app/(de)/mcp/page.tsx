@@ -1,5 +1,5 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
-import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
+import { BrandHeader } from "@/app/components/BrandHeader";
 import { languageAlternates, pageMetadata } from "@/app/seo";
 import {
   ASSISTANT_HELP,
@@ -24,9 +24,7 @@ export const metadata = pageMetadata({
 export default function McpPage() {
   return (
     <div className="flex-1">
-      <BrandHeader compact languageHref={localePath("en", "/mcp")}>
-        <HomeLink locale={DEFAULT_LOCALE} size="md" />
-      </BrandHeader>
+      <BrandHeader locale={DEFAULT_LOCALE} languageHref={localePath("en", "/mcp")} />
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
         <BackToHomeLink locale={DEFAULT_LOCALE} />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>

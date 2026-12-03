@@ -1,5 +1,5 @@
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
-import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
+import { BrandHeader } from "@/app/components/BrandHeader";
 import { languageAlternates, pageMetadata } from "@/app/seo";
 import {
   ASSISTANT_HELP,
@@ -29,9 +29,7 @@ export default function EnglishMcpPage() {
   const { common } = getMessages("en");
   return (
     <div className="flex-1">
-      <BrandHeader compact languageHref={localePath("de", "/mcp")}>
-        <HomeLink locale="en" size="md" />
-      </BrandHeader>
+      <BrandHeader locale="en" languageHref={localePath("de", "/mcp")} />
       <main id="main-content" className="max-w-3xl mx-auto px-4 py-10">
         <BackToHomeLink locale="en" />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP interface for AI assistants</h1>
