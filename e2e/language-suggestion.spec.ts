@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, resultCount, test, WCAG_TAGS } from "./fixtures";
 
 const bar = (page: Page) => page.getByRole("region", { name: "Language" });
+const germanBar = (page: Page) => page.getByRole("region", { name: "Sprache" });
 
 test.describe("English suggestion for an English browser", () => {
   test.use({ locale: "en-US" });
@@ -59,9 +60,38 @@ test.describe("English suggestion in dark mode", () => {
   });
 });
 
-test("German browsers see no suggestion", async ({ page, tourApi: _tourApi }) => {
+test.describe("German suggestion for a German browser", () => {
   // The project default locale is de-CH.
-  await page.goto("/");
-  await expect(resultCount(page)).toBeVisible();
-  await expect(bar(page)).toBeHidden();
+
+  test("isn't shown on German pages", async ({ page, tourApi: _tourApi }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    await expect(bar(page)).toBeHidden();
+    await expect(germanBar(page)).toBeHidden();
+  });
+
+  test("offers the German page on English pages, in German, keeping the filters", async ({
+    page,
+    tourApi: _tourApi,
+  }) => {
+    await page.goto("/en?types=Sk");
+    await expect(page.getByTitle(/\d+ of \d+ tours shown/)).toBeVisible();
+    await expect(germanBar(page)).toContainText("Diese Seite gibt es auch auf Deutsch.");
+    await expect(germanBar(page)).toHaveAttribute("lang", "de");
+
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+
+    await germanBar(page).getByRole("link", { name: "Auf Deutsch anzeigen" }).click();
+    await expect(page).toHaveURL(/\/\?types=Sk$/);
+    await expect(page.getByRole("button", { name: "Skitour", pressed: true })).toBeVisible();
+  });
+
+  test("stays dismissed on English pages after a reload", async ({ page }) => {
+    await page.goto("/en/touren/skitouren");
+    await germanBar(page).getByRole("button", { name: "Nicht mehr anzeigen" }).click();
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(germanBar(page)).toBeHidden();
+  });
 });

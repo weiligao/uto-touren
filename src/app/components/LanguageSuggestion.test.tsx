@@ -13,15 +13,16 @@ function browserLanguages(languages: string[]) {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
 }
 
+/** The page in one language, with the other language's version as `href`. */
 function renderOn(locale: "de" | "en") {
   return render(
     <LocaleProvider locale={locale}>
-      <LanguageSuggestion href="/en/touren/skitouren" />
+      <LanguageSuggestion href={locale === "de" ? "/en/touren/skitouren" : "/touren/skitouren"} />
     </LocaleProvider>,
   );
 }
 
-const bar = () => screen.queryByRole("region", { name: "Language" });
+const bar = () => screen.queryByRole("region", { name: /^(Language|Sprache)$/ });
 
 afterEach(() => {
   cleanup();
@@ -41,7 +42,19 @@ describe("LanguageSuggestion", () => {
     expect(screen.getByRole("link", { name: "Show in English" }).getAttribute("href")).toBe("/en/touren/skitouren");
   });
 
-  it("stays hidden for a browser that prefers German, and on English pages", () => {
+  it("offers the German page, in German, on English pages when the browser prefers German", () => {
+    browserLanguages(["de-CH", "en"]);
+    renderOn("en");
+
+    expect(screen.getByRole("region", { name: "Sprache" }).getAttribute("lang")).toBe("de");
+    expect(screen.getByText("Diese Seite gibt es auch auf Deutsch.")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Auf Deutsch anzeigen" });
+    expect(link.getAttribute("href")).toBe("/touren/skitouren");
+    expect(link.getAttribute("hreflang")).toBe("de");
+    expect(screen.getByRole("button", { name: "Nicht mehr anzeigen" })).toBeTruthy();
+  });
+
+  it("stays hidden when the browser prefers the page's language, or neither", () => {
     browserLanguages(["de-CH", "en"]);
     renderOn("de");
     expect(bar()).toBeNull();
@@ -49,6 +62,11 @@ describe("LanguageSuggestion", () => {
 
     browserLanguages(["en-US"]);
     renderOn("en");
+    expect(bar()).toBeNull();
+    cleanup();
+
+    browserLanguages(["fr", "it"]);
+    renderOn("de");
     expect(bar()).toBeNull();
   });
 

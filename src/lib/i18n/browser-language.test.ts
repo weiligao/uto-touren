@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { prefersEnglish } from "./browser-language";
+import { preferredSiteLanguage } from "./browser-language";
 
-describe("prefersEnglish", () => {
+describe("preferredSiteLanguage", () => {
   it("follows the first German or English entry", () => {
-    expect(prefersEnglish(["en-US", "de"])).toBe(true);
-    expect(prefersEnglish(["fr", "en-GB", "de-CH"])).toBe(true);
-    expect(prefersEnglish(["de-CH", "en"])).toBe(false);
-    expect(prefersEnglish(["it", "de", "en"])).toBe(false);
+    expect(preferredSiteLanguage(["en-US", "de"])).toBe("en");
+    expect(preferredSiteLanguage(["fr", "en-GB", "de-CH"])).toBe("en");
+    expect(preferredSiteLanguage(["de-CH", "en"])).toBe("de");
+    expect(preferredSiteLanguage(["it", "de", "en"])).toBe("de");
   });
 
-  it("is false without German or English, or without any language", () => {
-    expect(prefersEnglish(["fr", "it"])).toBe(false);
-    expect(prefersEnglish([])).toBe(false);
+  it("is null without German or English, or without any language", () => {
+    expect(preferredSiteLanguage(["fr", "it"])).toBeNull();
+    expect(preferredSiteLanguage([])).toBeNull();
   });
 
   it("ignores case and region", () => {
-    expect(prefersEnglish(["EN"])).toBe(true);
-    expect(prefersEnglish(["De-AT", "en"])).toBe(false);
+    expect(preferredSiteLanguage(["EN"])).toBe("en");
+    expect(preferredSiteLanguage(["De-AT", "en"])).toBe("de");
   });
 });

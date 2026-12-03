@@ -65,7 +65,7 @@ export async function TourTypeView({ locale, slug }: { locale: Locale; slug: str
         <h1 className="text-2xl font-bold tracking-tight">{m.tourTypePage.heading(name)}</h1>
         <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{intro}</p>
       </BrandHeader>
-      {locale === "de" && <LanguageSuggestion href={localePath("en", `/touren/${page.slug}`)} />}
+      <LanguageSuggestion href={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <h2 className="text-lg font-semibold text-rock-800">{m.tourTypePage.count(tours.length)}</h2>

@@ -24,7 +24,7 @@ export async function HomeView({ locale }: { locale: Locale }) {
         </h1>
         <p className="mt-2 text-sm text-ink-muted max-w-[60ch]">{m.header.tagline}</p>
       </BrandHeader>
-      {locale === "de" && <LanguageSuggestion href={localePath("en", "/")} />}
+      <LanguageSuggestion href={localePath(otherLocale(locale), "/")} />
       {/* Suspense required because HomeClient uses useSearchParams. */}
       <Suspense>
         <HomeClient initialTours={initialTours} />

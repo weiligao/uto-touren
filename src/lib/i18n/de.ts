@@ -106,13 +106,13 @@ export const de = {
   },
 
   /**
-   * The bar offering the English page to visitors whose browser prefers English. Shown
-   * in English (en.ts); the German text keeps the dictionaries in the same shape.
+   * The bar offering this language's version of a page to visitors whose browser
+   * prefers this language, shown on the other language's pages (LanguageSuggestion).
    */
   languageSuggestion: {
     label: "Sprache",
-    text: "Diese Seite gibt es auch auf Englisch.",
-    switch: "Auf Englisch anzeigen",
+    text: "Diese Seite gibt es auch auf Deutsch.",
+    switch: "Auf Deutsch anzeigen",
     dismiss: "Nicht mehr anzeigen",
   },
 

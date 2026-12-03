@@ -1,14 +1,14 @@
 "use client";
 
-import { getMessages } from "@/lib/i18n";
-import { LANGUAGE_SUGGESTION_KEY, prefersEnglish } from "@/lib/i18n/browser-language";
+import { getMessages, otherLocale, type Locale } from "@/lib/i18n";
+import { LANGUAGE_SUGGESTION_KEY, preferredSiteLanguage } from "@/lib/i18n/browser-language";
 import { rememberLanguageChoice, useSwitchLanguage } from "./LanguageSwitch";
 import { useLocale } from "./LocaleProvider";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
-// Whether the bar should show: on a German page, for a browser that prefers English,
-// unless dismissed before (or the visitor used the language switch). Read from the
-// browser only; the server renders nothing, and listeners re-check after a dismissal.
+// The browser's preferred site language, or null once the visitor has dismissed the bar
+// (or used the language switch). Read from the browser only; the server renders
+// nothing, and listeners re-check after a dismissal.
 const listeners = new Set<() => void>();
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -21,24 +21,26 @@ function dismissedBefore(): boolean {
     return false;
   }
 }
-const getSnapshot = () => !dismissedBefore() && prefersEnglish(navigator.languages);
-const getServerSnapshot = () => false;
+const getSnapshot = (): Locale | null => (dismissedBefore() ? null : preferredSiteLanguage(navigator.languages));
+const getServerSnapshot = (): Locale | null => null;
 
 /**
- * A small bar at the bottom of German pages that have an English version, offering it
- * to visitors whose browser prefers English. A suggestion, not a redirect: the German
- * page stays reachable and search engines see no difference. Pinned to the bottom so
- * appearing after load doesn't shift the page; while it shows, the page keeps scroll
- * space below focused elements so the bar never hides them (WCAG 2.4.11). In English,
- * whatever the page's language, since it is meant for English readers.
+ * A small bar at the bottom of a page that exists in both languages, offering the other
+ * version to visitors whose browser prefers that language: the English page on German
+ * pages, the German page on English ones. A suggestion, not a redirect: every page stays
+ * reachable and search engines see no difference. Pinned to the bottom so appearing
+ * after load doesn't shift the page; while it shows, the page keeps scroll space below
+ * focused elements so the bar never hides them (WCAG 2.4.11). Written in the suggested
+ * language, since it is meant for its readers. `href` is the page in the other language.
  */
 export function LanguageSuggestion({ href }: { href: string }) {
   const locale = useLocale();
-  const offer = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const show = locale === "de" && offer;
+  const preferred = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const other = otherLocale(locale);
+  const show = preferred === other;
   const switchLanguage = useSwitchLanguage(href);
   const barRef = useRef<HTMLDivElement>(null);
-  const t = getMessages("en").languageSuggestion;
+  const t = getMessages(other).languageSuggestion;
 
   useEffect(() => {
     const bar = barRef.current;
@@ -66,14 +68,14 @@ export function LanguageSuggestion({ href }: { href: string }) {
       ref={barRef}
       role="region"
       aria-label={t.label}
-      lang="en"
+      lang={other}
       className="fixed inset-x-4 bottom-4 z-50 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-rock-200 bg-surface px-4 py-3 text-sm text-rock-800 shadow-lg sm:inset-x-auto sm:left-4 sm:max-w-md"
     >
       <p className="flex-1 min-w-[12rem]">{t.text}</p>
       <div className="flex items-center gap-2">
         <a
           href={href}
-          hrefLang="en"
+          hrefLang={other}
           onClick={switchLanguage}
           className="rounded-md bg-accent px-3 py-1.5 font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
         >
