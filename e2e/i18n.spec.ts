@@ -69,4 +69,28 @@ test.describe("English site", () => {
     await expect(privacy).toHaveAttribute("href", "/privacy");
     await expect(privacy).toHaveAttribute("hreflang", "de");
   });
+
+  test("both language versions point to each other for search engines", async ({ page, request }) => {
+    const alternates = async () =>
+      page.evaluate(() =>
+        Object.fromEntries(
+          [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map((l) => [
+            l.getAttribute("hreflang"),
+            new URL(l.getAttribute("href") ?? "").pathname,
+          ]),
+        ),
+      );
+    const expected = { "de-CH": "/touren/skitouren", en: "/en/touren/skitouren", "x-default": "/touren/skitouren" };
+
+    await page.goto("/touren/skitouren");
+    expect(await alternates()).toEqual(expected);
+    await page.goto("/en/touren/skitouren");
+    expect(await alternates()).toEqual(expected);
+    await page.goto("/privacy");
+    expect(await alternates()).toEqual({});
+
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/en/touren/skitouren</loc>");
+    expect(sitemap).toMatch(/hreflang="en"[^>]*href="[^"]*\/en\/touren\/skitouren"/);
+  });
 });

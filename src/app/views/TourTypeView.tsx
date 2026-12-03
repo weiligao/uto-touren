@@ -1,6 +1,6 @@
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { TableView } from "@/app/components/TableView";
-import { pageMetadata } from "@/app/seo";
+import { languageAlternates, pageMetadata } from "@/app/seo";
 import { TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
 import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
@@ -42,6 +42,7 @@ export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
     title: m.tourTypePage.heading(name),
     description: m.meta.tourTypeDescription(intro),
     ownPreviewImage: locale === "de",
+    languages: languageAlternates(`/touren/${page.slug}`),
   });
 }
 

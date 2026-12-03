@@ -28,7 +28,7 @@ const TOUR_TYPES: Record<string, { label: string; short: string }> = {
   Ss: { label: "Snowshoe tour", short: "Snowshoe tour" },
   Sk: { label: "Ski tour", short: "Ski tour" },
   Sb: { label: "Snowboard tour", short: "Snowboard tour" },
-  Sp: { label: "Sport and leisure climbing", short: "Sport climbing" },
+  Sp: { label: "Sport climbing", short: "Sport climbing" },
   Tr: { label: "Trail run", short: "Trail run" },
   Wa: { label: "Hike (T1–T3)", short: "Hike" },
 };
@@ -76,7 +76,7 @@ const TOUR_TYPE_PAGES: Record<string, { name: string; intro: string }> = {
   klettersteige: { name: "Via ferrata tours", intro: "Upcoming via ferrata tours of SAC Section Uto." },
   klettern: {
     name: "Climbing tours",
-    intro: "Upcoming climbing events of SAC Section Uto: sport and leisure climbing as well as alpine climbing.",
+    intro: "Upcoming climbing events of SAC Section Uto: sport climbing and alpine climbing.",
   },
   mountainbike: { name: "Mountain bike tours", intro: "Upcoming mountain bike tours of SAC Section Uto." },
   schneeschuhtouren: { name: "Snowshoe tours", intro: "Upcoming snowshoe tours of SAC Section Uto." },

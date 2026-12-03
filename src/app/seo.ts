@@ -12,11 +12,32 @@ const SITE_OPEN_GRAPH = {
   images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "UtoTouren" }],
 } satisfies Metadata["openGraph"];
 
+/**
+ * The language versions of a page that exists in both languages, by hreflang, as site
+ * paths: German at the given path, English under /en. x-default is German, the site's
+ * default. Used in page metadata (<link rel="alternate" hreflang>) and the sitemap, so
+ * search engines pair the two versions instead of treating them as unrelated pages.
+ */
+export function languageAlternates(germanPath: string): Record<string, string> {
+  return {
+    "de-CH": germanPath,
+    en: localePath("en", germanPath),
+    "x-default": germanPath,
+  };
+}
+
+/** A site path as an absolute URL ("/" is the bare APP_URL, as in the sitemap). */
+export function absoluteUrl(path: string): string {
+  return path === "/" ? APP_URL : `${APP_URL}${path}`;
+}
+
 interface PageMetadataInput {
   /** Path of the page, e.g. "/mcp" or "/en/touren/skitouren". Resolved against metadataBase. */
   path: string;
   /** The page's language, for its Open Graph locale. German if left out. */
   locale?: Locale;
+  /** For pages in both languages: their versions by hreflang (see languageAlternates). */
+  languages?: Record<string, string>;
   title: string;
   description: string;
   noindex?: boolean;
@@ -40,13 +61,14 @@ export function pageMetadata({
   noindex = false,
   ownPreviewImage = false,
   locale = DEFAULT_LOCALE,
+  languages,
 }: PageMetadataInput): Metadata {
   const { images, ...sharedOpenGraph } = SITE_OPEN_GRAPH;
   const ogLocale = getMessages(locale).meta.ogLocale;
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(languages ? { languages } : {}) },
     openGraph: {
       ...sharedOpenGraph,
       locale: ogLocale,
@@ -67,7 +89,7 @@ export function siteMetadata(locale: Locale): Metadata {
   const home = localePath(locale, "/");
   return {
     metadataBase: new URL(APP_URL),
-    alternates: { canonical: home },
+    alternates: { canonical: home, languages: languageAlternates("/") },
     title: { default: m.siteTitle, template: "%s — UtoTouren" },
     description: m.siteDescription,
     keywords: m.keywords,

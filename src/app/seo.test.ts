@@ -1,7 +1,8 @@
 import { metadata as legalMetadata } from "@/app/(de)/legal/page";
 import { metadata as mcpMetadata } from "@/app/(de)/mcp/page";
 import { metadata as privacyMetadata } from "@/app/(de)/privacy/page";
-import { pageMetadata } from "@/app/seo";
+import { tourTypeMetadata } from "@/app/views/TourTypeView";
+import { languageAlternates, pageMetadata, siteMetadata } from "@/app/seo";
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
 
@@ -41,5 +42,32 @@ describe("pageMetadata", () => {
     const own = pageMetadata({ path: "/x", title: "T", description: "D", ownPreviewImage: true });
     expect(own.openGraph?.images).toBeUndefined();
     expect(own.twitter).toEqual({ card: "summary_large_image", title: "T", description: "D" });
+  });
+});
+
+describe("language alternates (hreflang)", () => {
+  it("pairs the German and English path, with German as the default", () => {
+    expect(languageAlternates("/touren/skitouren")).toEqual({
+      "de-CH": "/touren/skitouren",
+      en: "/en/touren/skitouren",
+      "x-default": "/touren/skitouren",
+    });
+  });
+
+  it("are set for the home page and tour type pages in both languages", () => {
+    for (const locale of ["de", "en"] as const) {
+      expect(siteMetadata(locale).alternates?.languages).toEqual(languageAlternates("/"));
+      expect(tourTypeMetadata(locale, "skitouren").alternates?.languages).toEqual(
+        languageAlternates("/touren/skitouren"),
+      );
+    }
+    expect(siteMetadata("en").alternates?.canonical).toBe("/en");
+    expect(tourTypeMetadata("en", "skitouren").alternates?.canonical).toBe("/en/touren/skitouren");
+  });
+
+  it("are left out on German-only pages", () => {
+    for (const metadata of [legalMetadata, mcpMetadata, privacyMetadata]) {
+      expect(metadata.alternates?.languages).toBeUndefined();
+    }
   });
 });
