@@ -18,8 +18,7 @@ function bilingual(germanPath: string, entry: Omit<MetadataRoute.Sitemap[number]
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...bilingual("/", { changeFrequency: "daily", priority: 1 }),
-    // German only (an English version follows).
-    { url: absoluteUrl("/mcp"), changeFrequency: "monthly", priority: 0.5 },
+    ...bilingual("/mcp", { changeFrequency: "monthly", priority: 0.5 }),
     ...TOUR_TYPE_PAGES.flatMap((page) =>
       bilingual(`/touren/${page.slug}`, { changeFrequency: "daily", priority: 0.8 }),
     ),

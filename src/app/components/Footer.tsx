@@ -36,7 +36,7 @@ export function Footer({ locale }: { locale: Locale }) {
             <Link href="/legal" hrefLang={germanOnlyHrefLang} className="hover:text-rock-700 hover:underline">
               {m.footer.legal}
             </Link>
-            <Link href="/mcp" hrefLang={germanOnlyHrefLang} className="hover:text-rock-700 hover:underline">
+            <Link href={localePath(locale, "/mcp")} className="hover:text-rock-700 hover:underline">
               {m.footer.mcp}
             </Link>
             <a

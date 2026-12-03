@@ -36,6 +36,18 @@ test.describe("English site", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ski tours of SAC Section Uto");
   });
 
+  test("the MCP page switches to its English counterpart and back", async ({ page }) => {
+    await page.goto("/mcp");
+    await page.getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/en\/mcp$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("MCP interface for AI assistants");
+    await expect(page.getByRole("region", { name: "Server URL" })).toContainText("/api/mcp");
+
+    await page.getByRole("link", { name: "Deutsch" }).click();
+    await expect(page).toHaveURL(/\/mcp$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("MCP-Schnittstelle für KI-Assistenten");
+  });
+
   test("the switch names the other language in that language", async ({ page }) => {
     await page.goto("/en/touren/skitouren");
     const toGerman = page.getByRole("link", { name: "Deutsch" });
@@ -65,6 +77,7 @@ test.describe("English site", () => {
     await page.goto("/en/touren/skitouren");
     const footer = page.getByRole("contentinfo");
     await expect(footer.getByRole("link", { name: "Ski tours" })).toHaveAttribute("href", "/en/touren/skitouren");
+    await expect(footer.getByRole("link", { name: "MCP interface" })).toHaveAttribute("href", "/en/mcp");
     const privacy = footer.getByRole("link", { name: "Privacy policy (in German)" });
     await expect(privacy).toHaveAttribute("href", "/privacy");
     await expect(privacy).toHaveAttribute("hreflang", "de");

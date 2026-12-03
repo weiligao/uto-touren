@@ -10,6 +10,7 @@ describe("sitemap", () => {
         APP_URL,
         `${APP_URL}/en`,
         `${APP_URL}/mcp`,
+        `${APP_URL}/en/mcp`,
         `${APP_URL}/touren/skitouren`,
         `${APP_URL}/en/touren/skitouren`,
         `${APP_URL}/touren/jugend`,
@@ -17,7 +18,6 @@ describe("sitemap", () => {
       ]),
     );
     expect(urls).not.toContain(`${APP_URL}/privacy`);
-    expect(urls).not.toContain(`${APP_URL}/en/mcp`);
   });
 
   it("pairs both language versions of a page, German as the default", () => {
@@ -36,7 +36,11 @@ describe("sitemap", () => {
     });
   });
 
-  it("gives German-only pages no language alternates", () => {
-    expect(sitemap().find((entry) => entry.url === `${APP_URL}/mcp`)?.alternates).toBeUndefined();
+  it("pairs the MCP page too", () => {
+    expect(sitemap().find((entry) => entry.url === `${APP_URL}/en/mcp`)?.alternates?.languages).toEqual({
+      "de-CH": `${APP_URL}/mcp`,
+      en: `${APP_URL}/en/mcp`,
+      "x-default": `${APP_URL}/mcp`,
+    });
   });
 });
