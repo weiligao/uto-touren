@@ -97,6 +97,9 @@ export const en: Messages = {
 
   meta: {
     ogLocale: "en_US",
+    ogImage: "/og-image-en.png",
+    previewSubtitle: "of SAC Section Uto",
+    previewAlt: "Tour type of SAC Section Uto on UtoTouren",
     siteTitle: "UtoTouren – Tour program of SAC Section Uto",
     siteDescription:
       "Tour program of SAC Section Uto: search tours and courses, filter by year, type and group, and export them to Google Calendar or as an .ics file.",

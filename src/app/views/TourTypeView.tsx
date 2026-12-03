@@ -28,9 +28,8 @@ function toursOf(tours: Tour[], page: TourTypePage): Tour[] {
 }
 
 /**
- * Title, description and canonical URL of a tour type page. The German pages have their
- * own preview images (opengraph-image.tsx next to the route); the English ones use the
- * site's image for now.
+ * Title, description and canonical URL of a tour type page. Both languages have their
+ * own preview images (opengraph-image.tsx next to each route, see TourTypePreview.tsx).
  */
 export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
   const page = tourTypePageFor(slug);
@@ -41,7 +40,7 @@ export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
     path: localePath(locale, `/touren/${page.slug}`),
     title: m.tourTypePage.heading(name),
     description: m.meta.tourTypeDescription(intro),
-    ownPreviewImage: locale === "de",
+    ownPreviewImage: true,
     languages: languageAlternates(`/touren/${page.slug}`),
   });
 }

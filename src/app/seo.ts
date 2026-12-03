@@ -9,8 +9,12 @@ const SITE_OPEN_GRAPH = {
   type: "website",
   locale: "de_CH",
   siteName: "UtoTouren",
-  images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "UtoTouren" }],
 } satisfies Metadata["openGraph"];
+
+/** The site-wide link preview image in one language (public/og-image*.png). */
+function siteImages(locale: Locale) {
+  return [{ url: getMessages(locale).meta.ogImage, width: 1200, height: 630, alt: "UtoTouren" }];
+}
 
 /**
  * The language versions of a page that exists in both languages, by hreflang, as site
@@ -63,16 +67,15 @@ export function pageMetadata({
   locale = DEFAULT_LOCALE,
   languages,
 }: PageMetadataInput): Metadata {
-  const { images, ...sharedOpenGraph } = SITE_OPEN_GRAPH;
   const ogLocale = getMessages(locale).meta.ogLocale;
   return {
     title,
     description,
     alternates: { canonical: path, ...(languages ? { languages } : {}) },
     openGraph: {
-      ...sharedOpenGraph,
+      ...SITE_OPEN_GRAPH,
       locale: ogLocale,
-      ...(ownPreviewImage ? {} : { images }),
+      ...(ownPreviewImage ? {} : { images: siteImages(locale) }),
       url: path,
       title,
       description,
@@ -95,6 +98,7 @@ export function siteMetadata(locale: Locale): Metadata {
     keywords: m.keywords,
     openGraph: {
       ...SITE_OPEN_GRAPH,
+      images: siteImages(locale),
       locale: m.ogLocale,
       url: home,
       title: m.siteTitle,
@@ -104,7 +108,7 @@ export function siteMetadata(locale: Locale): Metadata {
       card: "summary_large_image",
       title: m.siteTitle,
       description: m.shareDescription,
-      images: ["/og-image.png"],
+      images: [m.ogImage],
     },
     robots: { index: true, follow: true },
     verification: { google: "0xh-tgjalWjkz4wb8gMfLw-ANaYUs5C--K7yptojHNw" },
