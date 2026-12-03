@@ -160,6 +160,13 @@ export const en: Messages = {
     lang: "de",
   },
 
+  languageSuggestion: {
+    label: "Language",
+    text: "This page is also available in English.",
+    switch: "Show in English",
+    dismiss: "Don't show again",
+  },
+
   germanOnly: {
     note: "This page is available in German only. The German text applies.",
   },

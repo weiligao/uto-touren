@@ -105,6 +105,17 @@ export const de = {
     lang: "en",
   },
 
+  /**
+   * The bar offering the English page to visitors whose browser prefers English. Shown
+   * in English (en.ts); the German text keeps the dictionaries in the same shape.
+   */
+  languageSuggestion: {
+    label: "Sprache",
+    text: "Diese Seite gibt es auch auf Englisch.",
+    switch: "Auf Englisch anzeigen",
+    dismiss: "Nicht mehr anzeigen",
+  },
+
   /** For pages that exist in German only (privacy, legal notice). */
   germanOnly: {
     note: "Diese Seite gibt es nur auf Deutsch.",

@@ -32,9 +32,10 @@ export default function PrivacyPage() {
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
               Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
-              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) bleibt nur in
-              Ihrem Browser gespeichert. Diese Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über
-              den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
+              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) und ob Sie den
+              Hinweis auf die englische Version ausgeblendet haben, bleiben nur in Ihrem Browser gespeichert. Diese
+              Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über den Datenschutz (nDSG / revDSG),
+              in Kraft seit 1. September 2023.
             </p>
           </section>
 
@@ -80,6 +81,14 @@ export default function PrivacyPage() {
               enthält nur «light» oder «dark», wird nie an uns oder Dritte übertragen und wird gelöscht, sobald Sie
               «Automatisch» wählen oder die Website-Daten in Ihrem Browser löschen. Ohne Ihre Wahl wird nichts
               gespeichert.
+            </p>
+            <p className="mt-2">
+              Bevorzugt Ihr Browser Englisch, weist ein kleiner Hinweis am unteren Rand auf die englische Version der
+              Seite hin. Dafür prüft die Seite in Ihrem Browser die bevorzugten Sprachen, die Ihr Browser ohnehin
+              mitteilt; diese Angabe wird weder gespeichert noch übertragen. Blenden Sie den Hinweis aus oder wechseln
+              Sie die Sprache, speichert Ihr Browser das lokal (localStorage, Eintrag «language-suggestion», Wert
+              «dismissed»), damit der Hinweis nicht wieder erscheint. Auch dieser Eintrag wird nie an uns oder Dritte
+              übertragen und verschwindet, wenn Sie die Website-Daten in Ihrem Browser löschen.
             </p>
           </section>
 
