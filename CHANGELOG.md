@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.24.1](https://github.com/weiligao/uto-touren/compare/v1.24.0...v1.24.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* count tours of every year in the results header ([#263](https://github.com/weiligao/uto-touren/issues/263)) ([5cfec9e](https://github.com/weiligao/uto-touren/commit/5cfec9ee598ce292d99c77d161d2e36392dcd368))
+
 ## [1.24.0](https://github.com/weiligao/uto-touren/compare/v1.23.0...v1.24.0) (2026-12-03)
 
 
