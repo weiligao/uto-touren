@@ -3,7 +3,7 @@
 import { StatusMark } from "@/app/components/StatusMark";
 import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
-import type { CalendarRef, EventClickInfo, EventDisplayInfo } from "@fullcalendar/react";
+import type { CalendarRef, EventClickInfo, EventDisplayInfo, LocaleSingularArg } from "@fullcalendar/react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/react/daygrid";
 import deLocale from "@fullcalendar/react/locales/de";
@@ -20,8 +20,11 @@ import { TourTooltip } from "./TourTooltip";
 // Swipe gesture constants
 const SWIPE_THRESHOLD_PX = 50;
 
-/** FullCalendar's own texts (buttons, weekday headers) per UI language. */
-const CALENDAR_LOCALES: Record<Locale, typeof deLocale> = { de: deLocale };
+/**
+ * FullCalendar's own texts (buttons, weekday headers) per UI language. English is
+ * FullCalendar's built-in default, so it needs no locale file.
+ */
+const CALENDAR_LOCALES: Record<Locale, LocaleSingularArg> = { de: deLocale, en: "en" };
 
 /** Format a Date to YYYY-MM-DD string in local timezone (no ISO conversion) */
 function formatLocalDate(date: Date): string {

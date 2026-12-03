@@ -1,7 +1,8 @@
 import { BrandHeader, HomeLink } from "@/app/components/BrandHeader";
 import { TableView } from "@/app/components/TableView";
+import { languageAlternates, pageMetadata } from "@/app/seo";
 import { TABLE_ROWS_PER_PAGE } from "@/lib/constants";
-import { pageMetadata } from "@/app/seo";
+import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
 import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
 import type { Tour } from "@/lib/types";
 import { encodeList } from "@/lib/url-list";
@@ -9,17 +10,9 @@ import { getUpcomingCachedTours } from "@/server/upcoming-tours";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DEFAULT_LOCALE, getMessages } from "@/lib/i18n";
 
-// Render on every request, like the home page, so the listed tours are current.
-export const dynamic = "force-dynamic";
-
-interface Props {
-  params: Promise<{ slug: string }>;
-}
-
-async function pageFor(props: Props): Promise<TourTypePage> {
-  const { slug } = await props.params;
+/** The tour type page for a slug; a 404 for unknown slugs. */
+function tourTypePageFor(slug: string): TourTypePage {
   const page = findTourTypePage(slug);
   if (!page) {
     notFound();
@@ -34,29 +27,39 @@ function toursOf(tours: Tour[], page: TourTypePage): Tour[] {
     .sort((a, b) => a.start_date.localeCompare(b.start_date) || a.title.localeCompare(b.title));
 }
 
-export async function generateMetadata(props: Props): Promise<Metadata> {
-  const page = await pageFor(props);
+/**
+ * Title, description and canonical URL of a tour type page. The German pages have their
+ * own preview images (opengraph-image.tsx next to the route); the English ones use the
+ * site's image for now.
+ */
+export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
+  const page = tourTypePageFor(slug);
+  const m = getMessages(locale);
+  const { name, intro } = m.data.tourTypePage(page.slug);
   return pageMetadata({
-    path: `/touren/${page.slug}`,
-    title: `${page.name} der SAC-Sektion Uto`,
-    description: `${page.intro} Mit Datum, Schwierigkeit und Status, zum Filtern und Exportieren in den Kalender.`,
-    ownPreviewImage: true,
+    locale,
+    path: localePath(locale, `/touren/${page.slug}`),
+    title: m.tourTypePage.heading(name),
+    description: m.meta.tourTypeDescription(intro),
+    ownPreviewImage: locale === "de",
+    languages: languageAlternates(`/touren/${page.slug}`),
   });
 }
 
-export default async function TourTypePageView(props: Props) {
-  const page = await pageFor(props);
+/** A tour type page ("/touren/skitouren", "/en/touren/skitouren"), in one language. */
+export async function TourTypeView({ locale, slug }: { locale: Locale; slug: string }) {
+  const page = tourTypePageFor(slug);
   const tours = toursOf(await getUpcomingCachedTours(), page);
   // Same URL format as the app's own filter links (see serializeFilters).
-  const appLink = `/?${new URLSearchParams({ types: encodeList(page.types) })}`;
-  const m = getMessages(DEFAULT_LOCALE);
+  const appLink = localePath(locale, `/?${new URLSearchParams({ types: encodeList(page.types) })}`);
+  const m = getMessages(locale);
   const { name, intro } = m.data.tourTypePage(page.slug);
 
   return (
     <div className="flex-1">
-      <BrandHeader>
+      <BrandHeader languageHref={localePath(otherLocale(locale), `/touren/${page.slug}`)}>
         <p className="mb-2">
-          <HomeLink locale={DEFAULT_LOCALE} />
+          <HomeLink locale={locale} />
         </p>
         <h1 className="text-2xl font-bold tracking-tight">{m.tourTypePage.heading(name)}</h1>
         <p className="mt-1 text-sm text-ink-muted max-w-[70ch]">{intro}</p>
@@ -88,7 +91,7 @@ export default async function TourTypePageView(props: Props) {
           <p className="bg-surface rounded-lg border border-rock-200 px-4 py-8 text-center text-sm text-rock-600">
             {m.tourTypePage.emptyBefore(name)}
             <Link
-              href={`/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`}
+              href={localePath(locale, `/?${new URLSearchParams({ types: encodeList(page.types), showPast: "true" })}`)}
               className="text-glacier-600 underline underline-offset-2"
             >
               {m.tourTypePage.emptyLink}

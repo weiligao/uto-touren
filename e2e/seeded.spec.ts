@@ -42,6 +42,21 @@ test.describe("tour type page with tours", () => {
   });
 });
 
+test.describe("English tour type page with tours", () => {
+  test("lists the same tours with English labels, no WCAG 2.2 AA violations and no horizontal scroll", async ({
+    page,
+  }) => {
+    await page.goto("/en/touren/skitouren");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText("25 upcoming tours");
+    await expect(page.getByRole("link", { name: /^Seeded Skitour 25/ })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+});
+
 test.describe("home page server render", () => {
   test("puts the upcoming cached tours in the initial HTML, without past ones", async ({ request }) => {
     const html = await (await request.get("/")).text();
