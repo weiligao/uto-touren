@@ -3,8 +3,13 @@
 </p>
 <h1 align="center">UtoTouren</h1>
 
-A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/). Scrapes the official tour listing, parses results server-side, and displays them in a filterable table or month calendar view.
+<p align="center">
+  <a href="https://github.com/weiligao/uto-touren/actions/workflows/release.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/release.yml/badge.svg?branch=main" alt="CI and release status of main"></a>
+  <a href="https://github.com/weiligao/uto-touren/actions/workflows/health.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/health.yml/badge.svg?branch=main" alt="Cache health"></a>
+  <a href="https://github.com/weiligao/uto-touren/releases/latest"><img src="https://img.shields.io/github/v/release/weiligao/uto-touren" alt="Latest release"></a>
+</p>
 
+A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/). Scrapes the official tour listing, parses results server-side, and displays them in a filterable table or month calendar view. Live at [uto-touren.vercel.app](https://uto-touren.vercel.app), in German and [English](https://uto-touren.vercel.app/en).
 
 ## Features
 
@@ -14,6 +19,12 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 - Collapsible filter panel with active-filter count badge
 - Table view (expandable rows on mobile)
 - Calendar view (multi-day spanning, swipe navigation on mobile)
+- A landing page per tour type (e.g. `/touren/skitouren`) listing its upcoming tours
+
+### Languages & Accessibility
+- German at the site root, English under `/en`. Visitors whose browser prefers the other language get a suggestion to switch
+- Tour titles, names and difficulty grades stay as SAC publishes them; SAC's fixed vocabulary (tour types, groups, statuses) is translated
+- Built to WCAG 2.2 AA: every page is checked with axe in the browser tests, on desktop and phone
 
 ### Tour Details & Export
 - Status indicators: open, full/cancelled, not yet open
@@ -23,7 +34,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 
 ### Sharing, Caching & Automation
 - All filters and view state are persisted in the URL for easy sharing
-- Results cached in Redis for 7 days and in server memory (1 hour for the current and next year, 7 days for past years), for instant repeat filtering
+- Results cached in Redis (7 days for the current and next year, permanently for past years) and in server memory (1 hour for the current and next year, 7 days for past years), for instant repeat filtering
 - Automated backend job (cron) fetches and updates tours with resumable backfill strategy
 
 ### MCP Server for AI Assistants
@@ -32,6 +43,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 
 ### Analytics & Monitoring
 - Vercel Analytics and Speed Insights for performance monitoring
+- A daily health check that fails when the cached tours stop being refreshed (see [Monitoring](#monitoring))
 
 ## Development
 
@@ -51,12 +63,17 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run dev` | Start development server |
 | `npm run build` | Production build |
 | `npm run lint` | Run ESLint |
+| `npm run format` | Format with Prettier (`format:check` only checks, as CI does) |
 | `npm run typecheck` | Type-check with TypeScript |
 | `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
 | `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
-| `npm run test:e2e` | Browser tests (Playwright) |
 | `npm test` | Run Vitest tests |
-| `node scripts/generate-icons.mjs` | Regenerate app icons (apple-icon, 512 px) |
+| `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
+| `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
+| `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
+| `npm run generate-og-image` | Regenerate the link preview images |
+
+Git hooks ([lefthook](https://lefthook.dev)) run lint, typecheck and the architecture rules on commit, and the tests on push. Releases and the changelog are made by [release-please](https://github.com/googleapis/release-please) from Conventional Commit PR titles; production deploys when a release is created.
 
 ## Caching & Scraping Strategy
 
@@ -92,7 +109,7 @@ Configured in `vercel.json`. See that file for the exact schedule.
 
 ## MCP Server
 
-The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions (German) are at [`/mcp`](https://uto-touren.vercel.app/mcp).
+The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions are at [`/mcp`](https://uto-touren.vercel.app/mcp) (German) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) (English).
 
 ```bash
 # Claude Code
@@ -130,15 +147,20 @@ Without Upstash env vars the app falls back to an in-process cache that is lost 
 
 ## Tech Stack
 
-- [Next.js](https://nextjs.org) 16 (App Router)
-- [React](https://react.dev) 19
+- [Next.js](https://nextjs.org) 16 (App Router), [React](https://react.dev) 19 and [TypeScript](https://www.typescriptlang.org) (strict)
 - [Tailwind CSS](https://tailwindcss.com) v4
+- [FullCalendar](https://fullcalendar.io) for the month calendar
 - [cheerio](https://cheerio.js.org) for HTML parsing
 - [Upstash Redis](https://upstash.com) for persistent serverless cache and rate limiting
-- [mcp-handler](https://github.com/vercel/mcp-handler) and the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) for the MCP endpoint
-- [Vitest](https://vitest.dev) for unit tests
-- [Vercel Analytics](https://vercel.com/docs/analytics) for usage analytics
-- [Vercel Speed Insights](https://vercel.com/docs/speed-insights) for performance monitoring
+- [mcp-handler](https://github.com/vercel/mcp-handler), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [zod](https://zod.dev) for the MCP endpoint
+- [Vercel Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights) for usage and performance monitoring
+
+Tooling:
+
+- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for unit and component tests
+- [Playwright](https://playwright.dev) with [axe](https://github.com/dequelabs/axe-core) for browser and accessibility tests
+- [ESLint](https://eslint.org), [Prettier](https://prettier.io), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) (layering rules) and [knip](https://knip.dev) (unused code)
+- [lefthook](https://lefthook.dev) for git hooks, [release-please](https://github.com/googleapis/release-please) for releases
 
 ## Contributing
 
