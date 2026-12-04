@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
   languages: languageAlternates("/mcp"),
   title: "MCP-Schnittstelle",
   description:
-    "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini oder Grok durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+    "Touren der SAC-Sektion Uto mit KI-Assistenten wie Claude, ChatGPT, Gemini, Grok oder Perplexity durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
 });
 
 export default function McpPage() {
@@ -29,7 +29,7 @@ export default function McpPage() {
         <BackToHomeLink locale={DEFAULT_LOCALE} />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-rock-500 mb-8">
-          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok oder anderen KI-Assistenten
+          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok, Perplexity oder anderen KI-Assistenten
           durchsuchen.
         </p>
 
