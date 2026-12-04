@@ -29,8 +29,7 @@ export default function McpPage() {
         <BackToHomeLink locale={DEFAULT_LOCALE} />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP-Schnittstelle für KI-Assistenten</h1>
         <p className="text-sm text-rock-500 mb-8">
-          Touren und Kurse der SAC-Sektion Uto mit Claude, ChatGPT, Gemini, Grok, Perplexity oder anderen KI-Assistenten
-          durchsuchen.
+          Touren und Kurse der SAC-Sektion Uto mit KI-Assistenten durchsuchen.
         </p>
 
         <div className="space-y-6 text-sm text-rock-700">

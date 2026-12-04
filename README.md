@@ -38,7 +38,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 - Automated backend job (cron) fetches and updates tours with resumable backfill strategy
 
 ### MCP Server for AI Assistants
-- Public [MCP](https://modelcontextprotocol.io) endpoint so assistants like Claude can search the cached tour data
+- Public [MCP](https://modelcontextprotocol.io) endpoint so AI assistants can search the cached tour data
 - See [MCP Server](#mcp-server) below
 
 ### Analytics & Monitoring
