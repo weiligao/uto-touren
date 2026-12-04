@@ -87,7 +87,7 @@ export function LanguageSuggestion({ href }: { href: string }) {
       role="region"
       aria-label={t.label}
       lang={other}
-      className="fixed inset-x-4 bottom-4 z-50 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-rock-200 bg-surface px-4 py-3 text-sm text-rock-800 shadow-lg sm:inset-x-auto sm:left-4 sm:max-w-md"
+      className="fixed inset-x-4 bottom-4 z-50 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-rock-200 bg-surface px-4 py-3 text-sm text-rock-800 shadow-lg sm:inset-x-auto sm:left-4 sm:max-w-[calc(100vw-2rem)]"
     >
       <p className="flex-1 min-w-[12rem]">{t.text}</p>
       <div className="flex items-center gap-2">
