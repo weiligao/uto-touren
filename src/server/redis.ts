@@ -24,13 +24,20 @@ export function selectRedisToken(env: NodeJS.ProcessEnv = process.env): string |
  * Set KV_REST_API_URL and KV_REST_API_TOKEN in your Vercel project
  * (or .env.local) to enable the persistent cache.
  */
-function createRedisClient(): Redis | null {
+function createRedisClient(token: string | undefined): Redis | null {
   const url = process.env.KV_REST_API_URL;
-  const token = selectRedisToken();
   if (!url || !token) {
     return null;
   }
   return new Redis({ url, token });
 }
 
-export const redis = createRedisClient();
+const selectedToken = selectRedisToken();
+
+export const redis = createRedisClient(selectedToken);
+
+/**
+ * True when `redis` uses the read-only token (dev server, preview deployments). Every
+ * write fails, including the scrape lock, so code that would write must not rely on it.
+ */
+export const redisReadOnly = redis !== null && selectedToken === process.env.KV_REST_API_READ_ONLY_TOKEN;

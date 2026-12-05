@@ -89,7 +89,7 @@ The dev server needs no configuration to start, but without one of the setups be
 
 3. Restart `npm run dev`.
 
-Under `npm run dev` (and in PR preview deployments), the app uses the read-only token whenever it is set, so it can read the production cache but never write to it. Writes that the app tries anyway fail with a logged warning: rate limits let every request through, and a year that is missing from the cache is still scraped.
+Under `npm run dev` (and in PR preview deployments), the app uses the read-only token whenever it is set, so it can read the production cache but never write to it. A year that is missing from the cache is not scraped: it fails to load (503), because neither the scrape lock nor the result could be stored. Rate limits can't be recorded either and let every request through, with a logged warning.
 
 Don't use `vercel env pull` for this: the Upstash variables in Vercel are Secrets and include the read-write token, which doesn't belong on your machine. Copy the two values by hand instead. Don't put `KV_REST_API_TOKEN` or `CRON_SECRET` in `.env.local`. Without `CRON_SECRET`, the cron endpoint needs no authorization under `npm run dev`.
 
