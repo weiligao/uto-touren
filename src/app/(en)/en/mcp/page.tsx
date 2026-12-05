@@ -21,8 +21,7 @@ export const metadata = pageMetadata({
   path: "/en/mcp",
   languages: languageAlternates("/mcp"),
   title: "MCP interface",
-  description:
-    "Search the tours of SAC Section Uto with AI assistants such as Claude, ChatGPT, Gemini or Grok, through UtoTouren's public MCP interface.",
+  description: "Search the tours of SAC Section Uto with AI assistants through UtoTouren's public MCP interface.",
 });
 
 export default function EnglishMcpPage() {
@@ -34,7 +33,7 @@ export default function EnglishMcpPage() {
         <BackToHomeLink locale="en" />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">MCP interface for AI assistants</h1>
         <p className="text-sm text-rock-500 mb-8">
-          Search the tours and courses of SAC Section Uto with Claude, ChatGPT, Gemini, Grok or other AI assistants.
+          Search the tours and courses of SAC Section Uto with AI assistants.
         </p>
 
         <div className="space-y-6 text-sm text-rock-700">
