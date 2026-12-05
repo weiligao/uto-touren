@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.25.1](https://github.com/weiligao/uto-touren/compare/v1.25.0...v1.25.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* keep PR previews and local dev from writing to production Redis ([#271](https://github.com/weiligao/uto-touren/issues/271)) ([555d956](https://github.com/weiligao/uto-touren/commit/555d95693711062dfa382e3fa1608401799bc411))
+* refresh cached tour details daily instead of weekly ([#275](https://github.com/weiligao/uto-touren/issues/275)) ([be8035e](https://github.com/weiligao/uto-touren/commit/be8035ef077921487465f250128a89e4a766e6ba))
+
 ## [1.25.0](https://github.com/weiligao/uto-touren/compare/v1.24.1...v1.25.0) (2026-12-05)
 
 
