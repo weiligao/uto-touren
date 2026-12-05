@@ -58,14 +58,24 @@ npm run dev          # http://localhost:3000
 
 Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
 
-Run checks before committing:
+### Scripts
 
-```bash
-npm run lint         # ESLint
-npm run typecheck    # TypeScript
-npm test             # Vitest
-npm run build        # Ensure the production build passes
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Production build |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format with Prettier (`format:check` only checks, as CI does) |
+| `npm run typecheck` | Type-check with TypeScript |
+| `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
+| `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
+| `npm test` | Run Vitest tests |
+| `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
+| `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
+| `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
+| `npm run generate-og-image` | Regenerate the link preview images |
+
+Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
 
 ### Tour data for local development
 
@@ -93,13 +103,7 @@ Under `npm run dev` (and in PR preview deployments), the app uses the read-only 
 
 Don't use `vercel env pull` for this: the Upstash variables in Vercel are Secrets and include the read-write token, which doesn't belong on your machine. Copy the two values by hand instead. Don't put `KV_REST_API_TOKEN` or `CRON_SECRET` in `.env.local`. Without `CRON_SECRET`, the cron endpoint needs no authorization under `npm run dev`.
 
-**Writing to production Redis locally** (maintainers only, rarely): only when you mean to change production data, for example to refresh or repair the cache by running the nightly job by hand, or to test rate limiting.
-
-1. In `.env.local`, comment out `KV_REST_API_READ_ONLY_TOKEN` and add `KV_REST_API_TOKEN` with the read-write token from the same Upstash page. With no read-only token set, the dev server uses the read-write token.
-2. Restart `npm run dev` and call the endpoint you need; see [API endpoints](README.md#api-endpoints).
-3. Afterwards, delete `KV_REST_API_TOKEN`, restore the read-only token, and restart again.
-
-Coding agents never do this unless asked.
+To write to production Redis from your machine on purpose (maintainers only), see [Refreshing or Repairing the Cache by Hand](README.md#refreshing-or-repairing-the-cache-by-hand) in the README.
 
 ## Pull Request Process
 
