@@ -2,17 +2,22 @@ import "server-only";
 import { Redis } from "@upstash/redis";
 
 /**
- * Pick the Redis token. Under `next dev`, the read-only token is used whenever it is
- * set, so local development (including coding agents running the dev server) can
- * read the production cache but never write to it. Set REDIS_ALLOW_DEV_WRITES=1 to
- * use the read-write token locally. Production, previews, `next start` and tests
- * always use KV_REST_API_TOKEN.
+ * Pick the Redis token. Under `next dev` and in Vercel preview deployments, the
+ * read-only token is used whenever it is set, so local development (including coding
+ * agents running the dev server) and PR previews can read the production cache but
+ * never write to it. Set REDIS_ALLOW_DEV_WRITES=1 to use the read-write token locally;
+ * previews have no such override. Production, `next start` and tests use
+ * KV_REST_API_TOKEN.
  */
 export function selectRedisToken(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  const isDev = env.NODE_ENV === "development";
   const readOnly = env.KV_REST_API_READ_ONLY_TOKEN;
-  if (isDev && readOnly && env.REDIS_ALLOW_DEV_WRITES !== "1") {
-    return readOnly;
+  if (readOnly) {
+    if (env.VERCEL_ENV === "preview") {
+      return readOnly;
+    }
+    if (env.NODE_ENV === "development" && env.REDIS_ALLOW_DEV_WRITES !== "1") {
+      return readOnly;
+    }
   }
   return env.KV_REST_API_TOKEN;
 }

@@ -56,7 +56,7 @@ npm run dev          # http://localhost:3000
 
 `npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint and type check on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
 
-Under `npm run dev`, the app uses `KV_REST_API_READ_ONLY_TOKEN` when it is set, so local development can read the production cache but never write to it. Set `REDIS_ALLOW_DEV_WRITES=1` to use the read-write token locally.
+Under `npm run dev` and in Vercel preview deployments, the app uses `KV_REST_API_READ_ONLY_TOKEN` when it is set, so local development and PR previews can read the production cache but never write to it. Set `REDIS_ALLOW_DEV_WRITES=1` to use the read-write token locally (previews have no such override).
 
 Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
 
