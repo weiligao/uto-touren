@@ -7,7 +7,7 @@
 import "server-only";
 import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
-import { redis } from "@/server/redis";
+import { redis, redisReadOnly } from "@/server/redis";
 import { YEARS } from "@/lib/constants";
 import { isTourStatus, type Tour } from "@/lib/types";
 import { unstable_rethrow } from "next/navigation";
@@ -380,7 +380,7 @@ async function acquireScrapeLock(year: string): Promise<boolean> {
  * 2. Redis cache (current/next year: 7-day TTL for fallback if a scrape fails;
  *    historical years: no TTL since past tour data is immutable)
  * 3. Expired memory entry younger than 7 days, if Redis has nothing (e.g. outage)
- * 4. Fresh scrape from SAC
+ * 4. Fresh scrape from SAC, unless Redis is read-only (dev server, previews)
  */
 export async function resolveTours(year: string): Promise<Tour[]> {
   const existingFlight = inFlight.get(year);
@@ -418,6 +418,11 @@ export async function resolveTours(year: string): Promise<Tour[]> {
       return stale;
     }
 
+    // With the read-only token, neither the scrape lock nor the result can be stored, so
+    // every request for this year would scrape SAC again. Serve only what is cached.
+    if (redisReadOnly) {
+      throw new UpstreamError(`Tours for ${year} are not cached, and this deployment cannot cache a scrape`, 503);
+    }
     if (!(await acquireScrapeLock(year))) {
       throw new UpstreamError(`Tours for ${year} were scraped recently; try again later`, 503);
     }

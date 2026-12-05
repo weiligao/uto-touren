@@ -26,7 +26,7 @@ npm test; echo "tests: $?"
 | Pages, routes, `next.config.ts`, caching, anything in `src/server/` | `rm -rf .next && npm run build`, then check the log: `grep -c "Scrape 20[0-9][0-9] offset=" <log>` must be **0** (a build must never contact sac-uto.ch) |
 | UI, client-side data loading, URL/filter state | `npm run test:e2e` (builds the app itself; first time: `npx playwright install chromium`) |
 | A new page | Add it to `PAGES` in `e2e/accessibility.spec.ts` (axe scan and no horizontal scroll) |
-| Runtime behaviour against real data | `npm run dev` uses the **read-only** Redis token from `.env.local`. Never set `REDIS_ALLOW_DEV_WRITES=1` for this. Exercise the endpoint with `curl`. |
+| Runtime behaviour against real data | `npm run dev` uses the **read-only** Redis token from `.env.local`. Never swap in the read-write token for this. Exercise the endpoint with `curl`. |
 | Data collected, stored, logged or sent anywhere | Use the `privacy-check` skill |
 
 ## 3. Prove new tests can fail

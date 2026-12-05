@@ -54,7 +54,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). To see real tour data locally without scraping sac-uto.ch, set up `.env.local` as described in [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development).
 
 ## Scripts
 
@@ -107,6 +107,19 @@ Configured in `vercel.json`. See that file for the exact schedule.
 ### Monitoring
 `GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health.
 
+## API Endpoints
+
+| Use case | Endpoint | Access | What it does |
+|---|---|---|---|
+| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`). Can't refresh cached data. |
+| Get one tour's details (calendar export) | `GET /api/tour-detail?url=<detail_url>` | Public, rate limited | Fetches and parses one tour's page on sac-uto.ch; only URLs of known tours. |
+| Query tours from an AI assistant | `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP Server](#mcp-server). |
+| Check that the cache is fresh | `GET /api/health` | Public | Read-only: age of the cached current and next year; 503 after 48 hours. |
+| See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
+| Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. |
+
+Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically. Under `npm run dev` without `CRON_SECRET` set, no header is needed; the cron endpoint can only write to Redis there if `.env.local` holds the read-write token (see [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development)).
+
 ## MCP Server
 
 The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions are at [`/mcp`](https://uto-touren.vercel.app/mcp) (German) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) (English).
@@ -139,8 +152,8 @@ Design notes:
 | `NEXT_PUBLIC_APP_URL` | No | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
 | `KV_REST_API_URL` | No | Upstash Redis REST endpoint — enables persistent cross-cold-start cache |
 | `KV_REST_API_TOKEN` | No | Upstash Redis REST token |
-| `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev`, so local development can't write to production Redis |
-| `REDIS_ALLOW_DEV_WRITES` | No | Set to `1` to use the read-write token under `npm run dev` |
+| `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
+| `SCRAPE_DISABLED` | No | Set to `1` to turn off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start. Without `CRON_SECRET`, the cron endpoint is disabled in production.

@@ -8,10 +8,14 @@ const mocks = vi.hoisted(() => ({
   redisHset: vi.fn(),
   redisHgetall: vi.fn(),
   scrapeTours: vi.fn(),
+  redisReadOnly: false,
 }));
 
 vi.mock("@/server/redis", () => ({
   redis: { get: mocks.redisGet, set: mocks.redisSet, hset: mocks.redisHset, hgetall: mocks.redisHgetall },
+  get redisReadOnly() {
+    return mocks.redisReadOnly;
+  },
 }));
 vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
@@ -238,6 +242,32 @@ describe("on-demand scrape lock", () => {
 
     releaseWrite();
     await expect(result).resolves.toEqual([TOUR]);
+  });
+
+  it("never scrapes with a read-only Redis token, where the lock and the result can't be stored", async () => {
+    mocks.redisReadOnly = true;
+    try {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      mocks.redisGet.mockResolvedValue(null);
+      mocks.redisSet.mockRejectedValue(new Error("NOPERM this user has no permissions to run the 'set' command"));
+      mocks.scrapeTours.mockResolvedValue([TOUR]);
+      const error = await resolveTours("2017").catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(UpstreamError);
+      expect((error as UpstreamError).httpStatus).toBe(503);
+      expect(mocks.scrapeTours).not.toHaveBeenCalled();
+    } finally {
+      mocks.redisReadOnly = false;
+    }
+  });
+
+  it("still serves cached years with a read-only Redis token", async () => {
+    mocks.redisReadOnly = true;
+    try {
+      mocks.redisGet.mockResolvedValue([TOUR]);
+      await expect(resolveTours("2018")).resolves.toEqual([TOUR]);
+    } finally {
+      mocks.redisReadOnly = false;
+    }
   });
 
   it("is not needed when the year is cached", async () => {
