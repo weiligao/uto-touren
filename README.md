@@ -94,7 +94,7 @@ Configured in `vercel.json`. See that file for the exact schedule.
 
 | Use case | Endpoint | Access | What it does |
 |---|---|---|---|
-| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`). Can't refresh cached data. |
+| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`), and never with the read-only token (previews, `npm run dev`), which answers 503 instead. Can't refresh cached data. |
 | Get one tour's details (calendar export) | `GET /api/tour-detail?url=<detail_url>` | Public, rate limited | Fetches and parses one tour's page on sac-uto.ch; only URLs of known tours. |
 | Query tours from an AI assistant | `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP Server](#mcp-server). |
 | Check that the cache is fresh | `GET /api/health` | Public | Read-only: age of the cached current and next year; 503 after 48 hours. |
@@ -156,6 +156,8 @@ Design notes:
 | `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
 | `SCRAPE_DISABLED` | No | Set to `1` to turn off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
+
+In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start. Without `CRON_SECRET`, the cron endpoint is disabled in production.
 
