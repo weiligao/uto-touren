@@ -104,7 +104,7 @@ Two switches decide it. **Read-only mode** is automatic: with `KV_REST_API_READ_
 | Browser tests (`npm run test:e2e`) | None, or a local fake | No | `1` | No | No |
 | Unit tests, builds | Mocked or none | No | Not set | No (`fetch` is mocked; no page renders tours at build time) | No |
 
-Tour detail pages are fetched only for tours already in the cache and are cached for 7 days (`tour-detail.ts`), the same in every environment.
+Tour detail pages are fetched only for tours already in the cache, and each is cached (`tour-detail.ts`), the same in every environment.
 
 ## API Endpoints
 
