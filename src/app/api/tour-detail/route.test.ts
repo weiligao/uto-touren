@@ -44,7 +44,7 @@ describe("GET /api/tour-detail", () => {
     const res = await get(DETAIL_URL);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(DETAIL);
-    expect(res.headers.get("Cache-Control")).toContain("s-maxage=");
+    expect(res.headers.get("Cache-Control")).toBe("public, s-maxage=3600, stale-while-revalidate=86400");
     expect(mocks.checkRateLimit).toHaveBeenCalledWith(expect.anything(), ["tourDetailApi"]);
   });
 

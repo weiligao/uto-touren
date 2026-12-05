@@ -1,12 +1,20 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ getCachedToursOnly: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  getCachedToursOnly: vi.fn(),
+  cacheOptions: [] as Array<{ revalidate?: number }>,
+}));
 
 vi.mock("@/server/tours", () => ({ getCachedToursOnly: mocks.getCachedToursOnly }));
-vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: unknown, _key: unknown, options: { revalidate?: number }) => {
+    mocks.cacheOptions.push(options);
+    return fn;
+  },
+}));
 
-import { cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "./tour-detail";
+import { TOUR_DETAIL_CACHE_SECONDS, cachedFetchDetail, checkDetailUrl, validateDetailUrl } from "./tour-detail";
 
 const DETAIL_URL =
   "https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/?page=detail&selected_jahr=2024&touren_nummer=7";
@@ -192,5 +200,12 @@ describe("cachedFetchDetail", () => {
       registration_start: "2026-01-01",
       route_details: null,
     });
+  });
+});
+
+describe("detail page cache", () => {
+  it("reuses a detail page for one day, like the nightly refresh of the tour lists", () => {
+    expect(TOUR_DETAIL_CACHE_SECONDS).toBe(24 * 60 * 60);
+    expect(mocks.cacheOptions).toEqual([{ revalidate: TOUR_DETAIL_CACHE_SECONDS }]);
   });
 });

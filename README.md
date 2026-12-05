@@ -143,7 +143,7 @@ npx @modelcontextprotocol/inspector   # connect to http://localhost:3000/api/mcp
 Design notes:
 - **Cache-only lists.** `search_tours` reads only from the memory/Redis cache (`getCachedToursOnly`) and never scrapes sac-uto.ch. Uncached years are reported in `unavailable_years`.
 - **Details** use the same cached fetch as `/api/tour-detail`, so a cache miss makes one request to sac-uto.ch. Failed fetches are not cached, so a temporary SAC outage is retried.
-- **`/api/tour-detail`** (used by the website's calendar export) has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN (`s-maxage=86400`).
+- **`/api/tour-detail`** (used by the website's calendar export) has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN for an hour (`s-maxage=3600`). The server reuses a fetched detail page for a day, so edits on sac-uto.ch show up within about a day, like the tour lists.
 - **Rate limiting** per client via `@upstash/ratelimit`: 60 requests/min overall, 10/min for `get_tour_details`. Clients are keyed by a truncated HMAC-SHA-256 of their IP (keyed with the Redis token), so raw IPs are never stored. Without Redis, limits are disabled.
 
 ## Environment Variables

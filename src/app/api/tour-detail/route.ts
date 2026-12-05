@@ -5,9 +5,11 @@ import { NextResponse } from "next/server";
 
 /**
  * Successful responses are cached on Vercel's CDN, so repeat requests for the same
- * tour skip this function, Redis and SAC entirely. Errors are never cached.
+ * tour skip this function, Redis and SAC entirely. Errors are never cached. Kept short
+ * (1 hour, then one stale answer within a day) because the server already caches the
+ * detail page for a day (TOUR_DETAIL_CACHE_SECONDS); longer CDN times would add up.
  */
-const CDN_CACHE_CONTROL = "public, s-maxage=86400, stale-while-revalidate=604800";
+const CDN_CACHE_CONTROL = "public, s-maxage=3600, stale-while-revalidate=86400";
 const NO_STORE = { "Cache-Control": "no-store" };
 
 /**

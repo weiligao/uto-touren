@@ -10,7 +10,7 @@ import type { TourDetail } from "@/lib/types";
 import { calendarDate, germanMonthIndex } from "@/lib/dates";
 import * as cheerio from "cheerio";
 import { unstable_cache } from "next/cache";
-import { CACHE_REVALIDATE_SECONDS, FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
+import { FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
 
 const ALLOWED_HOSTNAME = "sac-uto.ch";
 
@@ -136,7 +136,7 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
     const resp = await fetchFromSac(url, controller.signal);
     // Throw instead of returning EMPTY_DETAIL: unstable_cache does not store rejections,
     // so a temporary SAC outage is retried on the next request instead of caching
-    // empty details for CACHE_REVALIDATE_SECONDS. Callers map errors to EMPTY_DETAIL.
+    // empty details for TOUR_DETAIL_CACHE_SECONDS. Callers map errors to EMPTY_DETAIL.
     if (!resp.ok) {
       throw new Error(`SAC detail page returned HTTP ${resp.status}`);
     }
@@ -158,9 +158,16 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
   };
 }
 
-/** Fetch and parse a detail page, cached for CACHE_REVALIDATE_SECONDS. */
+/**
+ * How long a parsed detail page is reused before the next request fetches it again in the
+ * background. One day, like the nightly refresh of the tour lists: edits on sac-uto.ch show
+ * up within about a day, and SAC gets at most one request per opened tour per day.
+ */
+export const TOUR_DETAIL_CACHE_SECONDS = 86_400;
+
+/** Fetch and parse a detail page, cached for TOUR_DETAIL_CACHE_SECONDS. */
 export const cachedFetchDetail = unstable_cache(fetchDetailUncached, ["tour-detail"], {
-  revalidate: CACHE_REVALIDATE_SECONDS,
+  revalidate: TOUR_DETAIL_CACHE_SECONDS,
 });
 
 const KNOWN_YEARS = new Set(YEARS);
