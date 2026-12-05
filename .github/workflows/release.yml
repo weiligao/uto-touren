@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Run Release Please
         id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@v5.0.0
         with:
           release-type: node
 
@@ -43,7 +43,7 @@ jobs:
     if: needs.release-please.outputs.release_created == 'true'
     steps:
       - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        uses: actions/checkout@v7.0.1
 
       - name: Deploy to Vercel
         run: npx --yes vercel@65.17.0 --prod --token "$VERCEL_TOKEN" --yes

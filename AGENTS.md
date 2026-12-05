@@ -59,3 +59,4 @@ Past years are cached in Redis permanently; current and next year expire after 7
 - Conventional Commits (`fix:`, `feat:`, `chore:` …). PRs are squash-merged, so the **PR title** becomes the commit that release-please reads: give it the right type.
 - Commits must be signed. Never force-push to shared branches; to update a PR branch with `main`, merge rather than rebase.
 - Keep PRs to one logical change.
+- Actions used in workflows are locked to exact commits in `.github/workflows/actions.lock` (CI checks it). After changing a `uses:` line, run `gh actions-lock` (extension: `gh extension install github/gh-actions-lock`) and commit the lockfile with the workflow. Never edit the lockfile by hand.
