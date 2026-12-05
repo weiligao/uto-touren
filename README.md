@@ -90,6 +90,22 @@ Configured in `vercel.json`. See that file for the exact schedule.
 ### Monitoring
 `GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health.
 
+### Where sac-uto.ch Is Contacted
+
+Two switches decide it. **Read-only mode** is automatic: with `KV_REST_API_READ_ONLY_TOKEN` set, previews and `npm run dev` use that token, and `scrapeTours` refuses to scrape because the result couldn't be stored. **`SCRAPE_DISABLED=1`** is set by hand and stops every request to sac-uto.ch, including tour detail pages; it is also the emergency stop for production.
+
+| Environment | Redis | Read-only mode | `SCRAPE_DISABLED` | Tour lists scraped | Tour detail pages fetched |
+|---|---|---|---|---|---|
+| Production | Read-write token | No | Not set | Nightly cron job; a visitor's request for an uncached year (behind a lock) | Yes |
+| Preview | Read-only token | Yes | Not set | No | Yes |
+| `npm run dev` with the read-only token | Read-only token | Yes | Not set | No | Yes |
+| `npm run dev` with `SCRAPE_DISABLED=1` | None | No | `1` | No | No |
+| `npm run dev` with nothing set (avoid) | None | No | Not set | Yes, on every restart | Yes |
+| Browser tests (`npm run test:e2e`) | None, or a local fake | No | `1` | No | No |
+| Unit tests, builds | Mocked or none | No | Not set | No (`fetch` is mocked; no page renders tours at build time) | No |
+
+Tour detail pages are fetched only for tours already in the cache and are cached for 7 days (`tour-detail.ts`), the same in every environment.
+
 ## API Endpoints
 
 | Use case | Endpoint | Access | What it does |
