@@ -18,7 +18,7 @@ export const metadata = pageMetadata({
   languages: languageAlternates("/mcp"),
   title: "MCP-Schnittstelle",
   description:
-    "Touren der SAC-Sektion Uto mit KI-Assistenten durchsuchen – über die öffentliche MCP-Schnittstelle von UtoTouren.",
+    "Touren der SAC-Sektion Uto mit KI-Assistenten über die öffentliche MCP-Schnittstelle von UtoTouren durchsuchen.",
 });
 
 export default function McpPage() {

@@ -12,9 +12,9 @@ export const linkClass = "text-glacier-600 underline underline-offset-2 hover:te
 
 /**
  * Official help pages on adding a custom MCP server ("connector"), in the page's
- * language where the provider offers one (Grok and Perplexity: English only). Checked
- * 2026-12-05; menu names and plan rules change often, which is why the page links here
- * instead of describing them.
+ * language where the provider offers one (Grok: English only). Checked 2026-12-05;
+ * menu names and plan rules change often, which is why the page links here instead of
+ * describing them.
  */
 export const ASSISTANT_HELP: Record<Locale, { name: string; href: string }[]> = {
   de: [
@@ -30,7 +30,7 @@ export const ASSISTANT_HELP: Record<Locale, { name: string; href: string }[]> = 
     { name: "Grok", href: "https://docs.grok.com/grok/connectors#custom-mcp-connectors" },
     {
       name: "Perplexity",
-      href: "https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors",
+      href: "https://www.perplexity.ai/help-center/de/articles/13915507-benutzerdefinierte-remote-connectors-hinzufugen",
     },
   ],
   en: [
