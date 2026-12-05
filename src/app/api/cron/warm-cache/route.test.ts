@@ -6,10 +6,14 @@ const mocks = vi.hoisted(() => ({
   backfillTourCounts: vi.fn(),
   redisGet: vi.fn(),
   redisTtl: vi.fn(),
+  redisReadOnly: false,
 }));
 
 vi.mock("@/server/redis", () => ({
   redis: { get: mocks.redisGet, ttl: mocks.redisTtl, set: vi.fn(), mget: vi.fn() },
+  get redisReadOnly() {
+    return mocks.redisReadOnly;
+  },
 }));
 vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
@@ -74,6 +78,30 @@ describe("GET /api/cron/warm-cache auth", () => {
     const res = await GET(request(`Bearer ${SECRET}`));
     expect(res.status).toBe(200);
     expect(mocks.scrapeTours).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("GET /api/cron/warm-cache with the read-only Redis token", () => {
+  afterEach(() => {
+    mocks.redisReadOnly = false;
+  });
+
+  it("refuses to scrape, because the result could not be stored", async () => {
+    mocks.redisReadOnly = true;
+    const res = await GET(request(`Bearer ${SECRET}`));
+    expect(res.status).toBe(409);
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
+    expect(mocks.replaceCachedTours).not.toHaveBeenCalled();
+  });
+
+  it("still answers ?status=check", async () => {
+    mocks.redisReadOnly = true;
+    const req = new Request("https://uto-touren.test/api/cron/warm-cache?status=check", {
+      headers: { authorization: `Bearer ${SECRET}` },
+    });
+    const res = await GET(req);
+    expect(res.status).toBe(200);
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
   });
 });
 

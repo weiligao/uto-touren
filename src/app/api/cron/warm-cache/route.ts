@@ -1,5 +1,5 @@
 import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/lib/constants";
-import { redis } from "@/server/redis";
+import { redis, redisReadOnly } from "@/server/redis";
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { backfillTourCounts, replaceCachedTours } from "@/server/tours";
@@ -235,6 +235,15 @@ export async function GET(request: Request) {
       pendingHistoricalYears: pendingYears,
       totalHistoricalYears: HISTORICAL_YEARS_COUNT,
     });
+  }
+
+  // With the read-only token (dev server, previews), the scraped years couldn't be
+  // stored, so the scrape would only load sac-uto.ch for nothing.
+  if (redisReadOnly) {
+    return NextResponse.json(
+      { error: "Redis is read-only here, so a scrape could not be stored; use ?status=check" },
+      { status: 409 },
+    );
   }
 
   const startedAt = Date.now();
