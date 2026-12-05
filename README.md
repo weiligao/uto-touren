@@ -51,29 +51,12 @@ Requires Node.js 26 (see `.nvmrc`).
 
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000). To see real tour data locally without scraping sac-uto.ch, set up `.env.local` as described in [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development).
+Everything else a developer needs (tour data for local development without scraping sac-uto.ch, all npm scripts, tests, code style, the PR process) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format with Prettier (`format:check` only checks, as CI does) |
-| `npm run typecheck` | Type-check with TypeScript |
-| `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
-| `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
-| `npm test` | Run Vitest tests |
-| `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
-| `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
-| `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
-| `npm run generate-og-image` | Regenerate the link preview images |
-
-Git hooks ([lefthook](https://lefthook.dev)) run lint, typecheck and the architecture rules on commit, and the tests on push. Releases and the changelog are made by [release-please](https://github.com/googleapis/release-please) from Conventional Commit PR titles; production deploys when a release is created.
+Releases and the changelog are made by [release-please](https://github.com/googleapis/release-please) from Conventional Commit PR titles; production deploys when a release is created.
 
 ## Caching & Scraping Strategy
 
@@ -118,7 +101,25 @@ Configured in `vercel.json`. See that file for the exact schedule.
 | See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
 | Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. |
 
-Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically. Under `npm run dev` without `CRON_SECRET` set, no header is needed; the cron endpoint can only write to Redis there if `.env.local` holds the read-write token (see [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development)).
+Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically.
+
+### Refreshing or Repairing the Cache by Hand
+
+Maintainers only, and only when you mean to change production data.
+
+**In production:** call the nightly job yourself. Each call is a real scrape of sac-uto.ch.
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" https://uto-touren.vercel.app/api/cron/warm-cache
+```
+
+**From your machine** (for example to test the job or rate limiting against real Redis): `npm run dev` normally runs with the read-only token and can't write (see [Tour data for local development](CONTRIBUTING.md#tour-data-for-local-development)). To write:
+
+1. In `.env.local`, comment out `KV_REST_API_READ_ONLY_TOKEN` and add `KV_REST_API_TOKEN` with the read-write token from the Upstash database page. With no read-only token set, the dev server uses the read-write token.
+2. Restart `npm run dev` and call the endpoint, e.g. `curl http://localhost:3000/api/cron/warm-cache`. Under `npm run dev` without `CRON_SECRET`, no header is needed.
+3. Afterwards, delete `KV_REST_API_TOKEN`, restore the read-only token, and restart again.
+
+Coding agents never do this unless asked.
 
 ## MCP Server
 
