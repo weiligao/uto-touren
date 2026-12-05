@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.25.0](https://github.com/weiligao/uto-touren/compare/v1.24.1...v1.25.0) (2026-12-05)
+
+
+### Features
+
+* list Perplexity among the AI assistants on the MCP page ([#266](https://github.com/weiligao/uto-touren/issues/266)) ([8d8d45d](https://github.com/weiligao/uto-touren/commit/8d8d45d404c6e7c4058c4b78ae174aa54e087f87))
+
+
+### Bug Fixes
+
+* size the language suggestion to its content on wider screens ([#267](https://github.com/weiligao/uto-touren/issues/267)) ([785a90c](https://github.com/weiligao/uto-touren/commit/785a90c81743a8713d8b54f9a7b321088b25080f))
+
 ## [1.24.1](https://github.com/weiligao/uto-touren/compare/v1.24.0...v1.24.1) (2026-12-03)
 
 
