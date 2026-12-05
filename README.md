@@ -51,29 +51,12 @@ Requires Node.js 26 (see `.nvmrc`).
 
 ```bash
 npm install
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000). To see real tour data locally without scraping sac-uto.ch, set up `.env.local` as described in [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development).
+Everything else a developer needs (tour data for local development without scraping sac-uto.ch, all npm scripts, tests, code style, the PR process) is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run build` | Production build |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format with Prettier (`format:check` only checks, as CI does) |
-| `npm run typecheck` | Type-check with TypeScript |
-| `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
-| `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
-| `npm test` | Run Vitest tests |
-| `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
-| `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
-| `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
-| `npm run generate-og-image` | Regenerate the link preview images |
-
-Git hooks ([lefthook](https://lefthook.dev)) run lint, typecheck and the architecture rules on commit, and the tests on push. Releases and the changelog are made by [release-please](https://github.com/googleapis/release-please) from Conventional Commit PR titles; production deploys when a release is created.
+Releases and the changelog are made by [release-please](https://github.com/googleapis/release-please) from Conventional Commit PR titles; production deploys when a release is created.
 
 ## Caching & Scraping Strategy
 
@@ -111,14 +94,32 @@ Configured in `vercel.json`. See that file for the exact schedule.
 
 | Use case | Endpoint | Access | What it does |
 |---|---|---|---|
-| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`). Can't refresh cached data. |
+| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`), and never with the read-only token (previews, `npm run dev`), which answers 503 instead. Can't refresh cached data. |
 | Get one tour's details (calendar export) | `GET /api/tour-detail?url=<detail_url>` | Public, rate limited | Fetches and parses one tour's page on sac-uto.ch; only URLs of known tours. |
 | Query tours from an AI assistant | `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP Server](#mcp-server). |
 | Check that the cache is fresh | `GET /api/health` | Public | Read-only: age of the cached current and next year; 503 after 48 hours. |
 | See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
 | Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. With the read-only token (`npm run dev`), nothing is scraped: every year fails and the call returns 500. |
 
-Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically. Under `npm run dev` without `CRON_SECRET` set, no header is needed; the cron endpoint can only write to Redis there if `.env.local` holds the read-write token (see [CONTRIBUTING.md](CONTRIBUTING.md#tour-data-for-local-development)).
+Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically.
+
+### Refreshing or Repairing the Cache by Hand
+
+Maintainers only, and only when you mean to change production data.
+
+**In production:** call the nightly job yourself. Each call is a real scrape of sac-uto.ch.
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" https://uto-touren.vercel.app/api/cron/warm-cache
+```
+
+**From your machine** (for example to test the job or rate limiting against real Redis): `npm run dev` normally runs with the read-only token and can't write (see [Tour data for local development](CONTRIBUTING.md#tour-data-for-local-development)). To write:
+
+1. In `.env.local`, comment out `KV_REST_API_READ_ONLY_TOKEN` and add `KV_REST_API_TOKEN` with the read-write token from the Upstash database page. With no read-only token set, the dev server uses the read-write token.
+2. Restart `npm run dev` and call the endpoint, e.g. `curl http://localhost:3000/api/cron/warm-cache`. Under `npm run dev` without `CRON_SECRET`, no header is needed.
+3. Afterwards, delete `KV_REST_API_TOKEN`, restore the read-only token, and restart again.
+
+Coding agents never do this unless asked.
 
 ## MCP Server
 
@@ -155,6 +156,8 @@ Design notes:
 | `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
 | `SCRAPE_DISABLED` | No | Set to `1` to turn off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
+
+In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start. Without `CRON_SECRET`, the cron endpoint is disabled in production.
 
