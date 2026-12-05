@@ -4,14 +4,14 @@
  * Clients are identified by a truncated HMAC-SHA-256 of their IP address, keyed with
  * a server secret, so raw IPs are never stored and the stored keys cannot be reversed
  * by hashing all possible IPs. Counters expire after about two minutes (two windows).
- * With the read-only Redis token (dev server, preview deployments), counters can't be
- * written, so they are kept in memory per server instance instead. Without Redis (local
- * dev) or when Redis fails, requests are allowed through.
+ * Without Redis (local dev) or when Redis fails, requests are allowed through. With the
+ * read-only token (dev server, previews behind Vercel Authentication), counters can't be
+ * written, so the same applies there.
  */
 
 import "server-only";
 import { RATE_LIMITS } from "@/lib/constants";
-import { redis, redisReadOnly } from "@/server/redis";
+import { redis } from "@/server/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { createHmac } from "node:crypto";
 
@@ -24,57 +24,9 @@ const PREFIXES: Record<RateLimitKind, string> = {
   tourDetailApi: "ratelimit:tour-detail",
 };
 
-/** The part of Ratelimit that checkRateLimit uses. */
-type Limiter = Pick<Ratelimit, "limit">;
-
-const WINDOW_MS = 60_000;
-/** Above this many tracked clients, expired counters are dropped before adding one. */
-const MAX_MEMORY_KEYS = 10_000;
-
-/**
- * Fixed one-minute window per client, kept in this server instance's memory. Used where
- * Redis is read-only, so previews and the dev server still limit the endpoints that
- * fetch from sac-uto.ch instead of letting every request through.
- */
-export function createMemoryLimiter(max: number): Limiter {
-  const windows = new Map<string, { count: number; reset: number }>();
-  return {
-    limit: async (key: string) => {
-      const now = Date.now();
-      let entry = windows.get(key);
-      if (!entry || entry.reset <= now) {
-        if (!entry && windows.size >= MAX_MEMORY_KEYS) {
-          for (const [k, w] of windows) {
-            if (w.reset <= now) {
-              windows.delete(k);
-            }
-          }
-        }
-        entry = { count: 0, reset: now + WINDOW_MS };
-        windows.set(key, entry);
-      }
-      entry.count += 1;
-      return {
-        success: entry.count <= max,
-        limit: max,
-        remaining: Math.max(0, max - entry.count),
-        reset: entry.reset,
-        pending: Promise.resolve(),
-      };
-    },
-  };
-}
-
-function createLimiters(): Record<RateLimitKind, Limiter> | null {
+function createLimiters(): Record<RateLimitKind, Ratelimit> | null {
   if (!redis) {
     return null;
-  }
-  if (redisReadOnly) {
-    return {
-      mcp: createMemoryLimiter(RATE_LIMITS.mcp),
-      mcpDetails: createMemoryLimiter(RATE_LIMITS.mcpDetails),
-      tourDetailApi: createMemoryLimiter(RATE_LIMITS.tourDetailApi),
-    };
   }
   const client = redis;
   const make = (kind: RateLimitKind) =>

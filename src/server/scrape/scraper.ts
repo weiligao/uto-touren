@@ -1,5 +1,6 @@
 import "server-only";
 import type { Tour } from "@/lib/types";
+import { redisReadOnly } from "@/server/redis";
 import { FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
 import { getTotalCount, parseTourRows } from "./parser";
 
@@ -85,6 +86,11 @@ export async function scrapeTours(
   // browser tests (see playwright.config.ts). Fails like an upstream outage.
   if (process.env.SCRAPE_DISABLED === "1") {
     throw new UpstreamError("Scraping is disabled (SCRAPE_DISABLED=1)", 503);
+  }
+  // With the read-only Redis token (dev server, previews), a scrape could never be
+  // cached, nor could the on-demand scrape lock, so every request would scrape again.
+  if (redisReadOnly) {
+    throw new UpstreamError("Scraping is disabled: Redis is read-only here, so the result could not be stored", 503);
   }
 
   const allTours: Tour[] = [];
