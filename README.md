@@ -90,6 +90,22 @@ Configured in `vercel.json`. See that file for the exact schedule.
 ### Monitoring
 `GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health.
 
+### Where sac-uto.ch Is Contacted
+
+Two switches decide it. **Read-only mode** is automatic: with `KV_REST_API_READ_ONLY_TOKEN` set, previews and `npm run dev` use that token, and `scrapeTours` refuses to scrape because the result couldn't be stored. **`SCRAPE_DISABLED=1`** is set by hand and stops every request to sac-uto.ch, including tour detail pages; it is also the emergency stop for production.
+
+| Environment | Redis | Read-only mode | `SCRAPE_DISABLED` | Tour lists scraped | Tour detail pages fetched |
+|---|---|---|---|---|---|
+| Production | Read-write token | No | Not set | Nightly cron job; a visitor's request for an uncached year (behind a lock) | Yes |
+| Preview | Read-only token | Yes | Not set | No | Yes |
+| `npm run dev` with the read-only token | Read-only token | Yes | Not set | No | Yes |
+| `npm run dev` with `SCRAPE_DISABLED=1` | None | No | `1` | No | No |
+| `npm run dev` with nothing set (avoid) | None | No | Not set | Yes, on every restart | Yes |
+| Browser tests (`npm run test:e2e`) | None, or a local fake | No | `1` | No | No |
+| Unit tests, builds | Mocked or none | No | Not set | No (`fetch` is mocked; no page renders tours at build time) | No |
+
+Tour detail pages are fetched only for tours already in the cache, and each is cached (`tour-detail.ts`), the same in every environment.
+
 ## API Endpoints
 
 | Use case | Endpoint | Access | What it does |
@@ -99,7 +115,7 @@ Configured in `vercel.json`. See that file for the exact schedule.
 | Query tours from an AI assistant | `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP Server](#mcp-server). |
 | Check that the cache is fresh | `GET /api/health` | Public | Read-only: age of the cached current and next year; 503 after 48 hours. |
 | See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
-| Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. |
+| Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. With the read-only token (`npm run dev`), nothing is scraped: every year fails and the call returns 500. |
 
 Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically.
 

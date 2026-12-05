@@ -1,4 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const redisState = vi.hoisted(() => ({ readOnly: false }));
+vi.mock("@/server/redis", () => ({
+  get redisReadOnly() {
+    return redisState.readOnly;
+  },
+}));
+
 import { UpstreamError, allowedShortfall, scrapeTours } from "./scraper";
 
 /** One SAC result row with the cell layout the parser expects (11 cells). */
@@ -108,6 +116,19 @@ describe("scrapeTours", () => {
     expect(error).toBeInstanceOf(UpstreamError);
     expect(fetchMock).not.toHaveBeenCalled();
     vi.unstubAllEnvs();
+  });
+
+  it("never fetches with the read-only Redis token, where the result couldn't be stored", async () => {
+    redisState.readOnly = true;
+    try {
+      const fetchMock = serve({ 0: page(0, 50, 50) });
+      const { error } = await run();
+      expect(error).toBeInstanceOf(UpstreamError);
+      expect((error as UpstreamError).httpStatus).toBe(503);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      redisState.readOnly = false;
+    }
   });
 
   it("returns an empty list for a year without tours", async () => {
