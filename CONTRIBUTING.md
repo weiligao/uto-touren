@@ -56,8 +56,6 @@ npm run dev          # http://localhost:3000
 
 `npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint and type check on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
 
-Under `npm run dev` and in Vercel preview deployments, the app uses `KV_REST_API_READ_ONLY_TOKEN` when it is set, so local development and PR previews can read the production cache but never write to it. Set `REDIS_ALLOW_DEV_WRITES=1` to use the read-write token locally (previews have no such override).
-
 Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
 
 Run checks before committing:
@@ -68,6 +66,40 @@ npm run typecheck    # TypeScript
 npm test             # Vitest
 npm run build        # Ensure the production build passes
 ```
+
+### Tour data for local development
+
+The dev server needs no configuration to start, but without one of the setups below it has no cache, and the first page load after each start scrapes sac-uto.ch live. Pick one:
+
+| Setup in `.env.local` | Tour data | Requests to sac-uto.ch | For |
+|---|---|---|---|
+| **Read-only Redis** (recommended) | Real data from the production cache | None | Maintainers (needs access to the Upstash database) |
+| `SCRAPE_DISABLED=1` | None: tour lists don't load | None | Everyone else, for layout and text changes (the browser tests in `e2e/` use fixture data) |
+| Nothing | Scraped live on every dev-server restart | Tens per year shown | Avoid |
+
+**Read-only Redis:**
+
+1. In the Vercel dashboard, open Storage → `upstash-kv-uto-touren` → **Open in Upstash**. On the database page, copy the REST URL and the **read-only** token.
+2. Create `.env.local` in the repository root (git ignores it):
+
+   ```bash
+   KV_REST_API_URL=https://<database>.upstash.io
+   KV_REST_API_READ_ONLY_TOKEN=<read-only token>
+   ```
+
+3. Restart `npm run dev`.
+
+Under `npm run dev` (and in PR preview deployments), the app uses the read-only token whenever it is set, so it can read the production cache but never write to it. Writes that the app tries anyway fail with a logged warning: rate limits let every request through, and a year that is missing from the cache is still scraped.
+
+Don't use `vercel env pull` for this: the Upstash variables in Vercel are Secrets and include the read-write token, which doesn't belong on your machine. Copy the two values by hand instead. Don't put `KV_REST_API_TOKEN` or `CRON_SECRET` in `.env.local`. Without `CRON_SECRET`, the cron endpoint needs no authorization under `npm run dev`.
+
+**Writing to production Redis locally** (maintainers only, rarely): only when you mean to change production data, for example to refresh or repair the cache by running the nightly job by hand, or to test rate limiting.
+
+1. In `.env.local`, comment out `KV_REST_API_READ_ONLY_TOKEN` and add `KV_REST_API_TOKEN` with the read-write token from the same Upstash page. With no read-only token set, the dev server uses the read-write token.
+2. Restart `npm run dev` and call the endpoint you need; see [API endpoints](README.md#api-endpoints).
+3. Afterwards, delete `KV_REST_API_TOKEN`, restore the read-only token, and restart again.
+
+Coding agents never do this unless asked.
 
 ## Pull Request Process
 

@@ -8,8 +8,8 @@ describe("selectRedisToken", () => {
     expect(selectRedisToken({ ...tokens, NODE_ENV: "development" })).toBe("read");
   });
 
-  it("uses the read-write token in dev when explicitly allowed", () => {
-    expect(selectRedisToken({ ...tokens, NODE_ENV: "development", REDIS_ALLOW_DEV_WRITES: "1" })).toBe("write");
+  it("has no switch that lets next dev write while a read-only token is set", () => {
+    expect(selectRedisToken({ ...tokens, NODE_ENV: "development", REDIS_ALLOW_DEV_WRITES: "1" })).toBe("read");
   });
 
   it("uses the read-write token in production and tests", () => {
@@ -22,19 +22,10 @@ describe("selectRedisToken", () => {
     expect(selectRedisToken({ ...tokens, NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe("read");
   });
 
-  it("ignores REDIS_ALLOW_DEV_WRITES in preview deployments", () => {
-    expect(
-      selectRedisToken({ ...tokens, NODE_ENV: "production", VERCEL_ENV: "preview", REDIS_ALLOW_DEV_WRITES: "1" }),
-    ).toBe("read");
-  });
-
-  it("falls back to the read-write token in previews when no read-only token is set", () => {
+  it("falls back to the read-write token when no read-only token is set", () => {
+    expect(selectRedisToken({ KV_REST_API_TOKEN: "write", NODE_ENV: "development" })).toBe("write");
     expect(selectRedisToken({ KV_REST_API_TOKEN: "write", NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(
       "write",
     );
-  });
-
-  it("falls back to the read-write token in dev when no read-only token is set", () => {
-    expect(selectRedisToken({ KV_REST_API_TOKEN: "write", NODE_ENV: "development" })).toBe("write");
   });
 });
