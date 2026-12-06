@@ -36,6 +36,12 @@ Three layers, enforced by `npm run lint:architecture` (dependency-cruiser, `.dep
 
 Past years are cached in Redis permanently; current and next year expire after 7 days and are refreshed nightly. After New Year, the nightly job scrapes the previous year once more so it is stored permanently instead of expiring. A busy year has about 1,400 tours.
 
+## Deployment, and what it rules out
+
+The app runs on Vercel (Hobby plan). Only production (`uto-touren.vercel.app`) is public. Every other deployment, including each PR preview, sits behind Vercel Authentication, so only the owner can open it. The read-only Redis token is used only in previews and under `npm run dev`, so whatever happens under it affects the owner, not visitors.
+
+Keep code simple: handle what can happen in production. Don't add code or tests for cases that this setup rules out, such as visitors abusing a preview or the missing rate limits under the read-only token. If such an assumption matters to the code, note it in one comment. Before adding a guard, fallback or retry, name the production scenario it covers; if there is none, leave it out.
+
 ## Rules
 
 - **Never send requests to sac-uto.ch from tests or builds.** Mock `fetch` in tests (see `src/server/scrape/scraper.test.ts`). A build that scrapes is a bug; check build logs for `Scrape 20xx offset=` lines. Any new code path that can scrape must be protected (read the cache first, and rate limit or lock anything public visitors can trigger in production). Previews (behind Vercel Authentication) and `npm run dev` only need what read-only mode gives them: no tour list scraping. Rate limits fail open there by design, and tour detail pages are still fetched.
