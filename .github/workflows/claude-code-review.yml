@@ -47,6 +47,12 @@ jobs:
             broken project rules, missing tests for changed behaviour. Skip style
             nitpicks that lint and format already enforce, and don't praise.
 
+            Report only problems that can happen in production. AGENTS.md, "Deployment,
+            and what it rules out", says which cases the setup makes impossible: PR
+            previews and `npm run dev` are reachable only by the owner, so don't report
+            what only affects them. Do report code that is more complex than the real
+            cases need, such as guards and fallbacks for cases that can't happen.
+
             Check these project rules in particular:
             - Nothing may send requests to sac-uto.ch from tests or builds. Any new code
               path that can scrape must read the cache first and be rate limited or
