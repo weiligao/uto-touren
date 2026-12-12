@@ -30,10 +30,14 @@ test.describe("English site", () => {
   });
 
   test("a tour type page switches to its counterpart", async ({ page }) => {
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     await page.getByRole("link", { name: "English" }).click();
-    await expect(page).toHaveURL(/\/en\/touren\/skitouren$/);
+    await expect(page).toHaveURL(/\/en\/tours\/ski-tours$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ski tours of SAC Section Uto");
+
+    await page.getByRole("banner").getByRole("link", { name: "Deutsch" }).click();
+    await expect(page).toHaveURL(/\/\/[^/]+\/tours\/ski-tours$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Skitouren der SAC-Sektion Uto");
   });
 
   test("the MCP page switches to its English counterpart and back", async ({ page }) => {
@@ -49,7 +53,7 @@ test.describe("English site", () => {
   });
 
   test("the switch names the other language in that language", async ({ page }) => {
-    await page.goto("/en/touren/skitouren");
+    await page.goto("/en/tours/ski-tours");
     // The switch in the header band (the "Auf Deutsch anzeigen" bar may show too).
     const toGerman = page.getByRole("banner").getByRole("link", { name: "Deutsch" });
     await expect(toGerman).toHaveAttribute("lang", "de");
@@ -58,8 +62,8 @@ test.describe("English site", () => {
   });
 
   test("/de sends visitors to the German page", async ({ page }) => {
-    await page.goto("/de/touren/skitouren");
-    await expect(page).toHaveURL(/\/touren\/skitouren$/);
+    await page.goto("/de/tours/ski-tours");
+    await expect(page).toHaveURL(/\/tours\/ski-tours$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Skitouren der SAC-Sektion Uto");
   });
 
@@ -75,9 +79,9 @@ test.describe("English site", () => {
   });
 
   test("the English footer links to English tour pages and marks German-only pages", async ({ page }) => {
-    await page.goto("/en/touren/skitouren");
+    await page.goto("/en/tours/ski-tours");
     const footer = page.getByRole("contentinfo");
-    await expect(footer.getByRole("link", { name: "Ski tours" })).toHaveAttribute("href", "/en/touren/skitouren");
+    await expect(footer.getByRole("link", { name: "Ski tours" })).toHaveAttribute("href", "/en/tours/ski-tours");
     await expect(footer.getByRole("link", { name: "MCP interface" })).toHaveAttribute("href", "/en/mcp");
     const privacy = footer.getByRole("link", { name: "Privacy policy (in German)" });
     await expect(privacy).toHaveAttribute("href", "/privacy");
@@ -94,17 +98,17 @@ test.describe("English site", () => {
           ]),
         ),
       );
-    const expected = { "de-CH": "/touren/skitouren", en: "/en/touren/skitouren", "x-default": "/touren/skitouren" };
+    const expected = { "de-CH": "/tours/ski-tours", en: "/en/tours/ski-tours", "x-default": "/tours/ski-tours" };
 
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     expect(await alternates()).toEqual(expected);
-    await page.goto("/en/touren/skitouren");
+    await page.goto("/en/tours/ski-tours");
     expect(await alternates()).toEqual(expected);
     await page.goto("/privacy");
     expect(await alternates()).toEqual({});
 
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain("/en/touren/skitouren</loc>");
-    expect(sitemap).toMatch(/hreflang="en"[^>]*href="[^"]*\/en\/touren\/skitouren"/);
+    expect(sitemap).toContain("/en/tours/ski-tours</loc>");
+    expect(sitemap).toMatch(/hreflang="en"[^>]*href="[^"]*\/en\/tours\/ski-tours"/);
   });
 });

@@ -59,34 +59,34 @@ const STATUS_SPOKEN: Record<TourStatus, string> = {
 };
 
 const TOUR_TYPE_PAGES: Record<string, { name: string; intro: string }> = {
-  alpinwandern: {
+  "alpine-hikes": {
     name: "Alpine hikes",
     intro: "Upcoming alpine hikes of SAC Section Uto in demanding terrain (T4 to T6).",
   },
-  eisklettern: { name: "Ice climbing tours", intro: "Upcoming ice climbing tours of SAC Section Uto." },
-  hochtouren: {
+  "ice-climbing-tours": { name: "Ice climbing tours", intro: "Upcoming ice climbing tours of SAC Section Uto." },
+  "high-alpine-tours": {
     name: "High-alpine tours",
     intro: "Upcoming high-alpine tours of SAC Section Uto on glaciers, firn and rock.",
   },
-  jugend: {
+  "youth-tours": {
     name: "Youth tours",
     intro:
       "Upcoming tours and events of SAC Section Uto's youth group: ski tours, high-alpine tours, climbing, bouldering and more.",
   },
-  klettersteige: { name: "Via ferrata tours", intro: "Upcoming via ferrata tours of SAC Section Uto." },
-  klettern: {
+  "via-ferrata-tours": { name: "Via ferrata tours", intro: "Upcoming via ferrata tours of SAC Section Uto." },
+  "climbing-tours": {
     name: "Climbing tours",
     intro: "Upcoming climbing events of SAC Section Uto: sport climbing and alpine climbing.",
   },
-  mountainbike: { name: "Mountain bike tours", intro: "Upcoming mountain bike tours of SAC Section Uto." },
-  schneeschuhtouren: { name: "Snowshoe tours", intro: "Upcoming snowshoe tours of SAC Section Uto." },
-  skitouren: {
+  "mountain-bike-tours": { name: "Mountain bike tours", intro: "Upcoming mountain bike tours of SAC Section Uto." },
+  "snowshoe-tours": { name: "Snowshoe tours", intro: "Upcoming snowshoe tours of SAC Section Uto." },
+  "ski-tours": {
     name: "Ski tours",
     intro: "Upcoming ski tours of SAC Section Uto, from day trips to multi-day high-alpine tours on skis.",
   },
-  snowboardtouren: { name: "Snowboard tours", intro: "Upcoming snowboard tours of SAC Section Uto." },
-  trailrun: { name: "Trail runs", intro: "Upcoming trail runs of SAC Section Uto." },
-  wandern: {
+  "snowboard-tours": { name: "Snowboard tours", intro: "Upcoming snowboard tours of SAC Section Uto." },
+  "trail-runs": { name: "Trail runs", intro: "Upcoming trail runs of SAC Section Uto." },
+  hikes: {
     name: "Hikes",
     intro: "Upcoming hikes of SAC Section Uto on mountain trails of difficulty T1 to T3.",
   },

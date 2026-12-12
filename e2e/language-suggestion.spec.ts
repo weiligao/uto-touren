@@ -26,7 +26,7 @@ test.describe("English suggestion for an English browser", () => {
   });
 
   test("stays dismissed after a reload", async ({ page, tourApi: _tourApi }) => {
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     await bar(page).getByRole("button", { name: "Don't show again" }).click();
     await expect(bar(page)).toBeHidden();
     await page.reload();
@@ -113,7 +113,7 @@ test.describe("German suggestion for a German browser", () => {
   });
 
   test("stays dismissed on English pages after a reload", async ({ page }) => {
-    await page.goto("/en/touren/skitouren");
+    await page.goto("/en/tours/ski-tours");
     await germanBar(page).getByRole("button", { name: "Nicht mehr anzeigen" }).click();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

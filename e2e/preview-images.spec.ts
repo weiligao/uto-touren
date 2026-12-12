@@ -7,7 +7,7 @@ function pngSize(body: Buffer): { width: number; height: number } {
 }
 
 test.describe("link preview images", () => {
-  for (const path of ["/touren/skitouren", "/en/touren/skitouren"]) {
+  for (const path of ["/tours/ski-tours", "/en/tours/ski-tours"]) {
     test(`${path} has its own preview image for Open Graph and X`, async ({ page, request }) => {
       await page.goto(path);
 

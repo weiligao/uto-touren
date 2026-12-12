@@ -48,22 +48,22 @@ describe("pageMetadata", () => {
 
 describe("language alternates (hreflang)", () => {
   it("pairs the German and English path, with German as the default", () => {
-    expect(languageAlternates("/touren/skitouren")).toEqual({
-      "de-CH": "/touren/skitouren",
-      en: "/en/touren/skitouren",
-      "x-default": "/touren/skitouren",
+    expect(languageAlternates("/tours/ski-tours")).toEqual({
+      "de-CH": "/tours/ski-tours",
+      en: "/en/tours/ski-tours",
+      "x-default": "/tours/ski-tours",
     });
   });
 
   it("are set for the home page and tour type pages in both languages", () => {
     for (const locale of ["de", "en"] as const) {
       expect(siteMetadata(locale).alternates?.languages).toEqual(languageAlternates("/"));
-      expect(tourTypeMetadata(locale, "skitouren").alternates?.languages).toEqual(
-        languageAlternates("/touren/skitouren"),
+      expect(tourTypeMetadata(locale, "ski-tours").alternates?.languages).toEqual(
+        languageAlternates("/tours/ski-tours"),
       );
     }
     expect(siteMetadata("en").alternates?.canonical).toBe("/en");
-    expect(tourTypeMetadata("en", "skitouren").alternates?.canonical).toBe("/en/touren/skitouren");
+    expect(tourTypeMetadata("en", "ski-tours").alternates?.canonical).toBe("/en/tours/ski-tours");
   });
 
   it("are set on the MCP page, in both languages", () => {
@@ -91,7 +91,7 @@ describe("site-wide preview image", () => {
   });
 
   it("is left to the tour type pages' own images in both languages", () => {
-    expect(tourTypeMetadata("de", "skitouren").openGraph?.images).toBeUndefined();
-    expect(tourTypeMetadata("en", "skitouren").openGraph?.images).toBeUndefined();
+    expect(tourTypeMetadata("de", "ski-tours").openGraph?.images).toBeUndefined();
+    expect(tourTypeMetadata("en", "ski-tours").openGraph?.images).toBeUndefined();
   });
 });

@@ -36,7 +36,7 @@ export function absoluteUrl(path: string): string {
 }
 
 interface PageMetadataInput {
-  /** Path of the page, e.g. "/mcp" or "/en/touren/skitouren". Resolved against metadataBase. */
+  /** Path of the page, e.g. "/mcp" or "/en/tours/ski-tours". Resolved against metadataBase. */
   path: string;
   /** The page's language, for its Open Graph locale. German if left out. */
   locale?: Locale;

@@ -1,5 +1,5 @@
 import { getMessages, localePath, type Locale } from "@/lib/i18n";
-import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import { TOUR_TYPE_PAGES, tourTypePath } from "@/lib/tour-type-pages";
 import Link from "next/link";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
@@ -12,6 +12,7 @@ export function Footer({ locale }: { locale: Locale }) {
   const collator = new Intl.Collator(m.intlLocale);
   const tourTypes = TOUR_TYPE_PAGES.map((page) => ({
     slug: page.slug,
+    href: tourTypePath(locale, page),
     name: m.data.tourTypePage(page.slug).name,
   })).sort((a, b) => collator.compare(a.name, b.name));
   return (
@@ -19,9 +20,9 @@ export function Footer({ locale }: { locale: Locale }) {
       <div className="max-w-7xl mx-auto px-4 py-6">
         <nav aria-label={m.footer.tourTypesNav} className="mb-4 pb-4 border-b border-rock-100 text-sm text-rock-600">
           <ul className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-1">
-            {tourTypes.map(({ slug, name }) => (
+            {tourTypes.map(({ slug, href, name }) => (
               <li key={slug}>
-                <Link href={localePath(locale, `/touren/${slug}`)} className="hover:text-rock-700 hover:underline">
+                <Link href={href} className="hover:text-rock-700 hover:underline">
                   {name}
                 </Link>
               </li>

@@ -1,6 +1,6 @@
 import { absoluteUrl, languageAlternates } from "@/app/seo";
 import { localePath, type Locale } from "@/lib/i18n";
-import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import { TOUR_TYPE_PAGES, tourTypePath } from "@/lib/tour-type-pages";
 import type { MetadataRoute } from "next";
 
 /** A page in both languages: one entry per language, each listing both as alternates. */
@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...bilingual("/", { changeFrequency: "daily", priority: 1 }),
     ...bilingual("/mcp", { changeFrequency: "monthly", priority: 0.5 }),
     ...TOUR_TYPE_PAGES.flatMap((page) =>
-      bilingual(`/touren/${page.slug}`, { changeFrequency: "daily", priority: 0.8 }),
+      bilingual(tourTypePath("de", page), { changeFrequency: "daily", priority: 0.8 }),
     ),
   ];
 }

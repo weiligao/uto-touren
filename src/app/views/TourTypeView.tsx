@@ -4,7 +4,7 @@ import { TableView } from "@/app/components/TableView";
 import { languageAlternates, pageMetadata } from "@/app/seo";
 import { TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
-import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
+import { findTourTypePage, tourTypePath, type TourTypePage } from "@/lib/tour-type-pages";
 import type { Tour } from "@/lib/types";
 import { encodeList } from "@/lib/url-list";
 import { getUpcomingCachedTours } from "@/server/upcoming-tours";
@@ -38,15 +38,15 @@ export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
   const { name, intro } = m.data.tourTypePage(page.slug);
   return pageMetadata({
     locale,
-    path: localePath(locale, `/touren/${page.slug}`),
+    path: tourTypePath(locale, page),
     title: m.tourTypePage.heading(name),
     description: m.meta.tourTypeDescription(intro),
     ownPreviewImage: true,
-    languages: languageAlternates(`/touren/${page.slug}`),
+    languages: languageAlternates(tourTypePath("de", page)),
   });
 }
 
-/** A tour type page ("/touren/skitouren", "/en/touren/skitouren"), in one language. */
+/** A tour type page ("/tours/ski-tours", "/en/tours/ski-tours"), in one language. */
 export async function TourTypeView({ locale, slug }: { locale: Locale; slug: string }) {
   const page = tourTypePageFor(slug);
   const tours = toursOf(await getUpcomingCachedTours(), page);
@@ -57,8 +57,8 @@ export async function TourTypeView({ locale, slug }: { locale: Locale; slug: str
 
   return (
     <div className="flex-1">
-      <BrandHeader locale={locale} languageHref={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
-      <LanguageSuggestion href={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
+      <BrandHeader locale={locale} languageHref={tourTypePath(otherLocale(locale), page)} />
+      <LanguageSuggestion href={tourTypePath(otherLocale(locale), page)} />
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <h1 className="text-2xl font-bold tracking-tight text-rock-900">{m.tourTypePage.heading(name)}</h1>
         <p className="mt-1 mb-6 text-rock-700 max-w-[90ch]">{intro}</p>

@@ -14,7 +14,7 @@ function allStrings(value: unknown): string[] {
   }
   if (typeof value === "function") {
     // A real slug as first argument, so lookups like tourTypePage find something.
-    return allStrings((value as (...args: unknown[]) => unknown)("skitouren", "Y"));
+    return allStrings((value as (...args: unknown[]) => unknown)("ski-tours", "Y"));
   }
   if (value && typeof value === "object") {
     return Object.values(value).flatMap(allStrings);
@@ -80,10 +80,10 @@ describe("German short type names", () => {
 
 describe("locale paths", () => {
   it("leaves German paths alone and prefixes English ones with /en", () => {
-    expect(localePath("de", "/touren/skitouren")).toBe("/touren/skitouren");
+    expect(localePath("de", "/tours/ski-tours")).toBe("/tours/ski-tours");
     expect(localePath("en", "/")).toBe("/en");
     expect(localePath("en", "/?types=Sk")).toBe("/en?types=Sk");
-    expect(localePath("en", "/touren/skitouren")).toBe("/en/touren/skitouren");
+    expect(localePath("en", "/tours/ski-tours")).toBe("/en/tours/ski-tours");
   });
 
   it("switches to the other language", () => {

@@ -1,5 +1,5 @@
 import { TOUR_TYPES } from "@/lib/constants";
-import { findTourTypePage, TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import { findTourTypePage, TOUR_TYPE_PAGES, tourTypePath } from "@/lib/tour-type-pages";
 import { describe, expect, it } from "vitest";
 
 describe("TOUR_TYPE_PAGES", () => {
@@ -32,7 +32,15 @@ describe("TOUR_TYPE_PAGES", () => {
 
 describe("findTourTypePage", () => {
   it("finds a page by slug and returns undefined for unknown slugs", () => {
-    expect(findTourTypePage("skitouren")?.types).toEqual(["Sk"]);
-    expect(findTourTypePage("unbekannt")).toBeUndefined();
+    expect(findTourTypePage("ski-tours")?.types).toEqual(["Sk"]);
+    expect(findTourTypePage("skitouren")).toBeUndefined();
+  });
+});
+
+describe("tourTypePath", () => {
+  it("uses the same slug in both languages", () => {
+    const page = findTourTypePage("ice-climbing-tours");
+    expect(page && tourTypePath("de", page)).toBe("/tours/ice-climbing-tours");
+    expect(page && tourTypePath("en", page)).toBe("/en/tours/ice-climbing-tours");
   });
 });

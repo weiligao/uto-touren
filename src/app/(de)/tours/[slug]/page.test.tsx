@@ -67,7 +67,7 @@ describe("tour type page", () => {
         : [tour("2027-01-05", "Sk", "Naechstes-Jahr"), tour("2026-12-01", "Sk", "Frueher")],
     );
 
-    const html = await render("skitouren");
+    const html = await render("ski-tours");
 
     expect(mocks.resolveTours).not.toHaveBeenCalled();
     const titles = [...html.matchAll(/detail\/([^/]+)\//g)].map((m) => m[1]);
@@ -83,7 +83,7 @@ describe("tour type page", () => {
     );
     mocks.getCachedToursOnly.mockImplementation(async (year: string) => (year === "2026" ? many : []));
 
-    const html = await render("skitouren");
+    const html = await render("ski-tours");
 
     expect([...html.matchAll(/detail\/(Tour-\d+)\//g)]).toHaveLength(25);
     expect(html).not.toContain("Mehr anzeigen");
@@ -94,22 +94,22 @@ describe("tour type page", () => {
       year === "2026" ? [tour("2026-08-01", "Sk", "Ski"), tour("2026-08-02", "JS", "Jugend-Ski")] : [],
     );
 
-    expect(await render("skitouren")).not.toMatch(/<th[^>]*>Typ<\/th>/);
-    expect(await render("jugend")).toMatch(/<th[^>]*>Typ<\/th>/);
+    expect(await render("ski-tours")).not.toMatch(/<th[^>]*>Typ<\/th>/);
+    expect(await render("youth-tours")).toMatch(/<th[^>]*>Typ<\/th>/);
   });
 
   it("shows an empty state that links to past tours when nothing is cached", async () => {
     mocks.getCachedToursOnly.mockResolvedValue(null);
 
-    const html = await render("hochtouren");
+    const html = await render("high-alpine-tours");
 
     expect(html).toContain("Zurzeit sind keine Hochtouren ausgeschrieben");
     expect(html).toContain('href="/?types=Ht&amp;showPast=true"');
   });
 
   it("has its own canonical URL and title", async () => {
-    const metadata = await generateMetadata(props("klettern"));
-    expect(metadata.alternates?.canonical).toBe("/touren/klettern");
+    const metadata = await generateMetadata(props("climbing-tours"));
+    expect(metadata.alternates?.canonical).toBe("/tours/climbing-tours");
     expect(metadata.title).toBe("Klettertouren der SAC-Sektion Uto");
   });
 
