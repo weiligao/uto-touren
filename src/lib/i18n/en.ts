@@ -63,7 +63,7 @@ const TOUR_TYPE_PAGES: Record<string, { name: string; intro: string }> = {
     name: "Alpine hikes",
     intro: "Upcoming alpine hikes of SAC Section Uto in demanding terrain (T4 to T6).",
   },
-  "ice-climbing-tours": { name: "Ice climbing events", intro: "Upcoming ice climbing events of SAC Section Uto." },
+  "ice-climbing-tours": { name: "Ice climbing tours", intro: "Upcoming ice climbing tours of SAC Section Uto." },
   "high-alpine-tours": {
     name: "High-alpine tours",
     intro: "Upcoming high-alpine tours of SAC Section Uto on glaciers, firn and rock.",

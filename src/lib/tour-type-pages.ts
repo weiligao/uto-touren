@@ -32,8 +32,8 @@ export const TOUR_TYPE_PAGES: readonly TourTypePage[] = [
     slug: "ice-climbing-tours",
     germanSlug: "eisklettern",
     types: ["Ek"],
-    name: "Eiskletteranlässe",
-    intro: "Ausgeschriebene Eiskletteranlässe der SAC-Sektion Uto.",
+    name: "Eisklettertouren",
+    intro: "Ausgeschriebene Eisklettertouren der SAC-Sektion Uto.",
   },
   {
     slug: "high-alpine-tours",
