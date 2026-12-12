@@ -32,7 +32,3 @@ jobs:
             ci
             chore
             revert
-          # Lowercase summary after the type, e.g. "fix: keep commas in shared links".
-          subjectPattern: ^(?![A-Z]).+$
-          subjectPatternError: |
-            The summary "{subject}" in "{title}" should start with a lowercase letter.

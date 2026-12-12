@@ -143,6 +143,8 @@ The most important prefixes are:
 
 Use the imperative mood in the summary: **"add calendar swipe"**, not ~~"added calendar swipe"~~.
 
+**The PR title is what counts.** PRs are squash-merged, and the squash commit on `main` takes the PR's title, so give the title the format above, e.g. `fix: keep commas in shared links`. A check on every PR (`.github/workflows/pr-title.yml`) fails if the title doesn't start with one of the types `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`. To fix it, edit the title: no new push is needed. Messages of the individual commits in a PR end up in the squash commit's body and aren't checked.
+
 Every PR runs the checks in `.github/workflows/ci.yml` and gets a Vercel preview deployment. After each merge, `release.yml` runs the same checks on `main` again, because a PR doesn't have to be up to date with `main` to be merged. Merging the release PR deploys to production only when those checks pass.
 
 ## Code Style
