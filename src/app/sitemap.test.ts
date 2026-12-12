@@ -12,9 +12,9 @@ describe("sitemap", () => {
         `${APP_URL}/mcp`,
         `${APP_URL}/en/mcp`,
         `${APP_URL}/touren/skitouren`,
-        `${APP_URL}/en/touren/skitouren`,
+        `${APP_URL}/en/tours/ski-tours`,
         `${APP_URL}/touren/jugend`,
-        `${APP_URL}/en/touren/jugend`,
+        `${APP_URL}/en/tours/youth-tours`,
       ]),
     );
     expect(urls).not.toContain(`${APP_URL}/privacy`);
@@ -23,7 +23,7 @@ describe("sitemap", () => {
   it("pairs both language versions of a page, German as the default", () => {
     const languages = {
       "de-CH": `${APP_URL}/touren/skitouren`,
-      en: `${APP_URL}/en/touren/skitouren`,
+      en: `${APP_URL}/en/tours/ski-tours`,
       "x-default": `${APP_URL}/touren/skitouren`,
     };
     for (const url of [languages["de-CH"], languages.en]) {

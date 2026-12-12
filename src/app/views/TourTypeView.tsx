@@ -4,7 +4,7 @@ import { TableView } from "@/app/components/TableView";
 import { languageAlternates, pageMetadata } from "@/app/seo";
 import { TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import { getMessages, localePath, otherLocale, type Locale } from "@/lib/i18n";
-import { findTourTypePage, type TourTypePage } from "@/lib/tour-type-pages";
+import { findTourTypePage, tourTypePath, type TourTypePage } from "@/lib/tour-type-pages";
 import type { Tour } from "@/lib/types";
 import { encodeList } from "@/lib/url-list";
 import { getUpcomingCachedTours } from "@/server/upcoming-tours";
@@ -12,9 +12,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-/** The tour type page for a slug; a 404 for unknown slugs. */
-function tourTypePageFor(slug: string): TourTypePage {
-  const page = findTourTypePage(slug);
+/** The tour type page for the slug in a URL of the given language; a 404 for unknown slugs. */
+function tourTypePageFor(locale: Locale, slug: string): TourTypePage {
+  const page = findTourTypePage(locale, slug);
   if (!page) {
     notFound();
   }
@@ -33,22 +33,22 @@ function toursOf(tours: Tour[], page: TourTypePage): Tour[] {
  * own preview images (opengraph-image.tsx next to each route, see TourTypePreview.tsx).
  */
 export function tourTypeMetadata(locale: Locale, slug: string): Metadata {
-  const page = tourTypePageFor(slug);
+  const page = tourTypePageFor(locale, slug);
   const m = getMessages(locale);
   const { name, intro } = m.data.tourTypePage(page.slug);
   return pageMetadata({
     locale,
-    path: localePath(locale, `/touren/${page.slug}`),
+    path: tourTypePath(locale, page),
     title: m.tourTypePage.heading(name),
     description: m.meta.tourTypeDescription(intro),
     ownPreviewImage: true,
-    languages: languageAlternates(`/touren/${page.slug}`),
+    languages: languageAlternates(tourTypePath("de", page), tourTypePath("en", page)),
   });
 }
 
-/** A tour type page ("/touren/skitouren", "/en/touren/skitouren"), in one language. */
+/** A tour type page ("/touren/skitouren", "/en/tours/ski-tours"), in one language. */
 export async function TourTypeView({ locale, slug }: { locale: Locale; slug: string }) {
-  const page = tourTypePageFor(slug);
+  const page = tourTypePageFor(locale, slug);
   const tours = toursOf(await getUpcomingCachedTours(), page);
   // Same URL format as the app's own filter links (see serializeFilters).
   const appLink = localePath(locale, `/?${new URLSearchParams({ types: encodeList(page.types) })}`);
@@ -57,8 +57,8 @@ export async function TourTypeView({ locale, slug }: { locale: Locale; slug: str
 
   return (
     <div className="flex-1">
-      <BrandHeader locale={locale} languageHref={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
-      <LanguageSuggestion href={localePath(otherLocale(locale), `/touren/${page.slug}`)} />
+      <BrandHeader locale={locale} languageHref={tourTypePath(otherLocale(locale), page)} />
+      <LanguageSuggestion href={tourTypePath(otherLocale(locale), page)} />
       <main id="main-content" className="max-w-7xl mx-auto px-4 py-6 w-full">
         <h1 className="text-2xl font-bold tracking-tight text-rock-900">{m.tourTypePage.heading(name)}</h1>
         <p className="mt-1 mb-6 text-rock-700 max-w-[90ch]">{intro}</p>

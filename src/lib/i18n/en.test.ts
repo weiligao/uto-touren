@@ -14,7 +14,7 @@ function allStrings(value: unknown): string[] {
   }
   if (typeof value === "function") {
     // A real slug as first argument, so lookups like tourTypePage find something.
-    return allStrings((value as (...args: unknown[]) => unknown)("skitouren", "Y"));
+    return allStrings((value as (...args: unknown[]) => unknown)("ski-tours", "Y"));
   }
   if (value && typeof value === "object") {
     return Object.values(value).flatMap(allStrings);

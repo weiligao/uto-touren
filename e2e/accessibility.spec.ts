@@ -10,7 +10,7 @@ const PAGES = [
   { path: "/touren/skitouren", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/en", ready: (page: Page) => expect(page.getByTitle(/\d+ of \d+ tours shown/)).toBeVisible() },
   {
-    path: "/en/touren/skitouren",
+    path: "/en/tours/ski-tours",
     ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible(),
   },
   { path: "/en/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },

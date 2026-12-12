@@ -1,10 +1,10 @@
 import { TOUR_TYPES } from "@/lib/constants";
-import { findTourTypePage, TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import { findTourTypePage, TOUR_TYPE_PAGES, tourTypePath } from "@/lib/tour-type-pages";
 import { describe, expect, it } from "vitest";
 
 describe("TOUR_TYPE_PAGES", () => {
-  it("has unique, URL-safe slugs", () => {
-    const slugs = TOUR_TYPE_PAGES.map((page) => page.slug);
+  it.each(["slug", "germanSlug"] as const)("has unique, URL-safe values of %s", (key) => {
+    const slugs = TOUR_TYPE_PAGES.map((page) => page[key]);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const slug of slugs) {
       expect(slug).toMatch(/^[a-z]+(-[a-z]+)*$/);
@@ -31,8 +31,22 @@ describe("TOUR_TYPE_PAGES", () => {
 });
 
 describe("findTourTypePage", () => {
-  it("finds a page by slug and returns undefined for unknown slugs", () => {
-    expect(findTourTypePage("skitouren")?.types).toEqual(["Sk"]);
-    expect(findTourTypePage("unbekannt")).toBeUndefined();
+  it("finds a page by the slug in its URL, in that URL's language", () => {
+    expect(findTourTypePage("de", "skitouren")?.types).toEqual(["Sk"]);
+    expect(findTourTypePage("en", "ski-tours")?.types).toEqual(["Sk"]);
+  });
+
+  it("doesn't take one language's slug for the other's", () => {
+    expect(findTourTypePage("de", "ski-tours")).toBeUndefined();
+    expect(findTourTypePage("en", "skitouren")).toBeUndefined();
+    expect(findTourTypePage("de", "unbekannt")).toBeUndefined();
+  });
+});
+
+describe("tourTypePath", () => {
+  it("uses a German path for German and an English one for English", () => {
+    const page = findTourTypePage("de", "eisklettern")!;
+    expect(tourTypePath("de", page)).toBe("/touren/eisklettern");
+    expect(tourTypePath("en", page)).toBe("/en/tours/ice-climbing-tours");
   });
 });

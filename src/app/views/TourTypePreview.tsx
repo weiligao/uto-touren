@@ -1,6 +1,6 @@
 import contours from "@/app/components/topo-contours.json";
 import { getMessages, type Locale } from "@/lib/i18n";
-import { findTourTypePage, TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
+import { findTourTypePage, TOUR_TYPE_PAGES, urlSlugOf } from "@/lib/tour-type-pages";
 import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 
@@ -30,14 +30,14 @@ const CONTOURS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height
 
 const dataUri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 
-/** One image per tour type, rendered at build time. */
-export function tourTypePreviewParams() {
-  return TOUR_TYPE_PAGES.map((page) => ({ slug: page.slug }));
+/** One image per tour type, rendered at build time, keyed by the slug in the page's URL. */
+export function tourTypePreviewParams(locale: Locale) {
+  return TOUR_TYPE_PAGES.map((page) => ({ slug: urlSlugOf(locale, page) }));
 }
 
-/** The preview image of one tour type page, in one language. */
+/** The preview image of one tour type page, in one language, by the slug in its URL. */
 export function tourTypePreview(locale: Locale, slug: string): ImageResponse {
-  const page = findTourTypePage(slug);
+  const page = findTourTypePage(locale, slug);
   if (!page) {
     notFound();
   }

@@ -46,7 +46,7 @@ test.describe("English tour type page with tours", () => {
   test("lists the same tours with English labels, no WCAG 2.2 AA violations and no horizontal scroll", async ({
     page,
   }) => {
-    await page.goto("/en/touren/skitouren");
+    await page.goto("/en/tours/ski-tours");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText("25 upcoming tours");
     await expect(page.getByRole("link", { name: /^Seeded Skitour 25/ })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en-US");

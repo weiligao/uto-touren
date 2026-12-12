@@ -18,14 +18,18 @@ function siteImages(locale: Locale) {
 
 /**
  * The language versions of a page that exists in both languages, by hreflang, as site
- * paths: German at the given path, English under /en. x-default is German, the site's
- * default. Used in page metadata (<link rel="alternate" hreflang>) and the sitemap, so
- * search engines pair the two versions instead of treating them as unrelated pages.
+ * paths: German at the given path, English under /en at the same path unless given its
+ * own. x-default is German, the site's default. Used in page metadata (<link
+ * rel="alternate" hreflang>) and the sitemap, so search engines pair the two versions
+ * instead of treating them as unrelated pages.
  */
-export function languageAlternates(germanPath: string): Record<string, string> {
+export function languageAlternates(
+  germanPath: string,
+  englishPath = localePath("en", germanPath),
+): Record<string, string> {
   return {
     "de-CH": germanPath,
-    en: localePath("en", germanPath),
+    en: englishPath,
     "x-default": germanPath,
   };
 }
@@ -36,7 +40,7 @@ export function absoluteUrl(path: string): string {
 }
 
 interface PageMetadataInput {
-  /** Path of the page, e.g. "/mcp" or "/en/touren/skitouren". Resolved against metadataBase. */
+  /** Path of the page, e.g. "/mcp" or "/en/tours/ski-tours". Resolved against metadataBase. */
   path: string;
   /** The page's language, for its Open Graph locale. German if left out. */
   locale?: Locale;

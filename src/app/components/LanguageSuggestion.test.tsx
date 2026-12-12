@@ -17,7 +17,7 @@ function browserLanguages(languages: string[]) {
 function renderOn(locale: "de" | "en") {
   return render(
     <LocaleProvider locale={locale}>
-      <LanguageSuggestion href={locale === "de" ? "/en/touren/skitouren" : "/touren/skitouren"} />
+      <LanguageSuggestion href={locale === "de" ? "/en/tours/ski-tours" : "/touren/skitouren"} />
     </LocaleProvider>,
   );
 }
@@ -39,7 +39,7 @@ describe("LanguageSuggestion", () => {
 
     expect(bar()?.getAttribute("lang")).toBe("en");
     expect(screen.getByText("This page is also available in English.")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Show in English" }).getAttribute("href")).toBe("/en/touren/skitouren");
+    expect(screen.getByRole("link", { name: "Show in English" }).getAttribute("href")).toBe("/en/tours/ski-tours");
   });
 
   it("offers the German page, in German, on English pages when the browser prefers German", () => {
@@ -91,7 +91,7 @@ describe("LanguageSuggestion", () => {
     renderOn("de");
 
     await user.click(screen.getByRole("link", { name: "Show in English" }));
-    expect(push).toHaveBeenCalledWith("/en/touren/skitouren?statuses=open");
+    expect(push).toHaveBeenCalledWith("/en/tours/ski-tours?statuses=open");
     expect(localStorage.getItem(LANGUAGE_SUGGESTION_KEY)).toBe("dismissed");
   });
 
