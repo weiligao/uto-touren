@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.26.0](https://github.com/weiligao/uto-touren/compare/v1.25.1...v1.26.0) (2026-12-12)
+
+
+### Features
+
+* use English paths for tour type pages ([#285](https://github.com/weiligao/uto-touren/issues/285)) ([06f0446](https://github.com/weiligao/uto-touren/commit/06f0446fd549839eee1f182cf68bfdaf14f2a4c5))
+
+
+### Bug Fixes
+
+* rename Eiskletteranlässe to Eisklettertouren ([#283](https://github.com/weiligao/uto-touren/issues/283)) ([c2ed3dd](https://github.com/weiligao/uto-touren/commit/c2ed3dd21df1ca47f9476aea648570dac3e46b1f))
+
 ## [1.25.1](https://github.com/weiligao/uto-touren/compare/v1.25.0...v1.25.1) (2026-12-05)
 
 
