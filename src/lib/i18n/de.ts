@@ -24,9 +24,9 @@ const TOUR_TYPE_PAGE_TEXT: ReadonlyMap<string, { name: string; intro: string }> 
 );
 
 const TRAIL_MARKINGS: Record<TrailMarking, string> = {
-  wanderweg: "Wanderweg",
-  bergwanderweg: "Bergwanderweg",
-  alpinwanderweg: "Alpinwanderweg",
+  hiking_trail: "Wanderweg",
+  mountain_hiking_trail: "Bergwanderweg",
+  alpine_hiking_trail: "Alpinwanderweg",
 };
 
 const STATUS: Record<TourStatus, string> = STATUS_LABELS;

@@ -4,7 +4,7 @@
  * Alpinwanderweg. Other scales have no trail marking. Display names are in the UI
  * dictionaries (src/lib/i18n).
  */
-export type TrailMarking = "wanderweg" | "bergwanderweg" | "alpinwanderweg";
+export type TrailMarking = "hiking_trail" | "mountain_hiking_trail" | "alpine_hiking_trail";
 
 /** The trail marking for a difficulty value, or null if it isn't on the hiking scale. */
 export function trailMarking(difficulty: string): TrailMarking | null {
@@ -15,7 +15,7 @@ export function trailMarking(difficulty: string): TrailMarking | null {
   }
   const grade = Number(match[1]);
   if (grade === 1) {
-    return "wanderweg";
+    return "hiking_trail";
   }
-  return grade <= 3 ? "bergwanderweg" : "alpinwanderweg";
+  return grade <= 3 ? "mountain_hiking_trail" : "alpine_hiking_trail";
 }

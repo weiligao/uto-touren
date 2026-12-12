@@ -141,9 +141,9 @@ export const en: Messages = {
     status: STATUS,
     statusSpoken: STATUS_SPOKEN,
     trailMarking: {
-      wanderweg: "Hiking trail",
-      bergwanderweg: "Mountain hiking trail",
-      alpinwanderweg: "Alpine hiking trail",
+      hiking_trail: "Hiking trail",
+      mountain_hiking_trail: "Mountain hiking trail",
+      alpine_hiking_trail: "Alpine hiking trail",
     },
     duration: (days) => (days === 1 ? "1 day" : `${days} days`),
     weekdays: [
