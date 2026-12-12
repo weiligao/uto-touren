@@ -45,8 +45,8 @@ describe("findTourTypePage", () => {
 
 describe("tourTypePath", () => {
   it("uses a German path for German and an English one for English", () => {
-    const page = findTourTypePage("de", "eisklettern")!;
-    expect(tourTypePath("de", page)).toBe("/touren/eisklettern");
-    expect(tourTypePath("en", page)).toBe("/en/tours/ice-climbing-tours");
+    const page = TOUR_TYPE_PAGES.find((p) => p.types.includes("Ek"));
+    expect(page && tourTypePath("de", page)).toBe("/touren/eisklettern");
+    expect(page && tourTypePath("en", page)).toBe("/en/tours/ice-climbing-tours");
   });
 });
