@@ -5,15 +5,15 @@ version: 'v0.0.3'
 workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/setup-node@v7.1.0'
+        - 'actions/setup-node@v7.2.0'
         - 'actions/upload-artifact@v7.0.2'
         - 'github/gh-actions-lock@verify/v0.5.1'
     '.github/workflows/claude-code-review.yml':
         - 'actions/checkout@v7.0.1'
-        - 'anthropics/claude-code-action@v1.0.292'
+        - 'anthropics/claude-code-action@v1.0.295'
     '.github/workflows/claude.yml':
         - 'actions/checkout@v7.0.1'
-        - 'anthropics/claude-code-action@v1.0.292'
+        - 'anthropics/claude-code-action@v1.0.295'
     '.github/workflows/health.yml': []
     '.github/workflows/pr-title.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
@@ -26,9 +26,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/setup-node@v7.1.0':
-        ref: 'v7.1.0'
-        commit: 'sha1-949feb2413d6458794dcd2491c4babbbce0c15c1'
+    'actions/setup-node@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
         owner_id: 44036562
         repo_id: 189476904
     'actions/upload-artifact@v7.0.2':
@@ -41,9 +41,9 @@ dependencies:
         commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
         owner_id: 4038316
         repo_id: 220418983
-    'anthropics/claude-code-action@v1.0.292':
-        ref: 'v1.0.292'
-        commit: 'sha1-9f8ede8e419ef9c96137a6e6da7e943d25a08412'
+    'anthropics/claude-code-action@v1.0.295':
+        ref: 'v1.0.295'
+        commit: 'sha1-55f40d5a5f8e26ab89392273c9ba4aa91db07a19'
         owner_id: 76263028
         repo_id: 986421638
         uses:
