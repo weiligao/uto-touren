@@ -19,7 +19,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 - Collapsible filter panel with active-filter count badge
 - Table view (expandable rows on mobile)
 - Calendar view (multi-day spanning, swipe navigation on mobile)
-- A landing page per tour type (e.g. `/touren/skitouren`, in English `/en/tours/ski-tours`) listing its upcoming tours
+- A landing page per tour type (e.g. `/tours/ski-tours`, in English `/en/tours/ski-tours`) listing its upcoming tours
 
 ### Languages & Accessibility
 - German at the site root, English under `/en`. Visitors whose browser prefers the other language get a suggestion to switch

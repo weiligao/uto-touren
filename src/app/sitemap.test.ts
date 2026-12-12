@@ -11,9 +11,9 @@ describe("sitemap", () => {
         `${APP_URL}/en`,
         `${APP_URL}/mcp`,
         `${APP_URL}/en/mcp`,
-        `${APP_URL}/touren/skitouren`,
+        `${APP_URL}/tours/ski-tours`,
         `${APP_URL}/en/tours/ski-tours`,
-        `${APP_URL}/touren/jugend`,
+        `${APP_URL}/tours/youth-tours`,
         `${APP_URL}/en/tours/youth-tours`,
       ]),
     );
@@ -22,9 +22,9 @@ describe("sitemap", () => {
 
   it("pairs both language versions of a page, German as the default", () => {
     const languages = {
-      "de-CH": `${APP_URL}/touren/skitouren`,
+      "de-CH": `${APP_URL}/tours/ski-tours`,
       en: `${APP_URL}/en/tours/ski-tours`,
-      "x-default": `${APP_URL}/touren/skitouren`,
+      "x-default": `${APP_URL}/tours/ski-tours`,
     };
     for (const url of [languages["de-CH"], languages.en]) {
       expect(sitemap().find((entry) => entry.url === url)?.alternates).toEqual({ languages });

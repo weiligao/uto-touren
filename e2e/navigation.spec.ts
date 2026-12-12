@@ -1,7 +1,7 @@
 import { expect, resultCount, test } from "./fixtures";
 
 // Every page except home has the logo in its header band, linking to the home page.
-for (const path of ["/privacy", "/legal", "/mcp", "/touren/skitouren"]) {
+for (const path of ["/privacy", "/legal", "/mcp", "/tours/ski-tours"]) {
   test(`the logo on ${path} leads to the home page`, async ({ page, tourApi: _tourApi }) => {
     await page.goto(path);
     const homeLink = page.getByRole("banner").getByRole("link", { name: "UtoTouren – Startseite" });

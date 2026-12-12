@@ -7,7 +7,7 @@ const PAGES = [
   { path: "/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/privacy", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/legal", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
-  { path: "/touren/skitouren", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+  { path: "/tours/ski-tours", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/en", ready: (page: Page) => expect(page.getByTitle(/\d+ of \d+ tours shown/)).toBeVisible() },
   {
     path: "/en/tours/ski-tours",

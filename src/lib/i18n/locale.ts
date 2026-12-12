@@ -1,7 +1,6 @@
 /**
  * The languages of the UI. German is the default and lives at the site root ("/…");
- * English lives under "/en/…". Query strings are the same in both; tour type pages
- * have a slug per language (see tourTypePath in tour-type-pages.ts).
+ * English lives under "/en/…". Paths and query strings are otherwise the same in both.
  */
 export type Locale = "de" | "en";
 export const DEFAULT_LOCALE: Locale = "de";
@@ -14,7 +13,7 @@ export function otherLocale(locale: Locale): Locale {
 }
 
 /**
- * A site path ("/", "/touren/skitouren", "/?types=Sk") in the given language:
+ * A site path ("/", "/tours/ski-tours", "/?types=Sk") in the given language:
  * unchanged for German, prefixed with "/en" for English ("/en", "/en?types=Sk").
  */
 export function localePath(locale: Locale, path: string): string {

@@ -14,7 +14,7 @@ test.beforeAll(async ({ request }) => {
 
 test.describe("tour type page with tours", () => {
   test("lists every upcoming tour of its type in the server HTML, in date order", async ({ request }) => {
-    const html = await (await request.get("/touren/skitouren")).text();
+    const html = await (await request.get("/tours/ski-tours")).text();
 
     const positions = SKI_TITLES.map((title) => html.indexOf(title));
     expect(positions.every((pos) => pos >= 0)).toBe(true);
@@ -25,7 +25,7 @@ test.describe("tour type page with tours", () => {
   });
 
   test("lists the tours of all its types on a page with several", async ({ page }) => {
-    await page.goto("/touren/jugend");
+    await page.goto("/tours/youth-tours");
     const table = page.getByRole("table", { name: "Tourenliste" });
     await expect(table.getByRole("link", { name: /^Seeded Jugend-Skitour/ })).toBeVisible();
     await expect(table.getByRole("link", { name: /^Seeded Jugend-Klettern/ })).toBeVisible();
@@ -33,7 +33,7 @@ test.describe("tour type page with tours", () => {
   });
 
   test("has no WCAG 2.2 AA violations and no horizontal page scroll, with every status shown", async ({ page }) => {
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     await expect(page.getByRole("link", { name: /^Seeded Skitour 25/ })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

@@ -30,13 +30,14 @@ test.describe("English site", () => {
   });
 
   test("a tour type page switches to its counterpart", async ({ page }) => {
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     await page.getByRole("link", { name: "English" }).click();
     await expect(page).toHaveURL(/\/en\/tours\/ski-tours$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ski tours of SAC Section Uto");
 
     await page.getByRole("banner").getByRole("link", { name: "Deutsch" }).click();
-    await expect(page).toHaveURL(/\/touren\/skitouren$/);
+    await expect(page).toHaveURL(/\/\/[^/]+\/tours\/ski-tours$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Skitouren der SAC-Sektion Uto");
   });
 
   test("the MCP page switches to its English counterpart and back", async ({ page }) => {
@@ -61,15 +62,9 @@ test.describe("English site", () => {
   });
 
   test("/de sends visitors to the German page", async ({ page }) => {
-    await page.goto("/de/touren/skitouren");
-    await expect(page).toHaveURL(/\/touren\/skitouren$/);
+    await page.goto("/de/tours/ski-tours");
+    await expect(page).toHaveURL(/\/tours\/ski-tours$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Skitouren der SAC-Sektion Uto");
-  });
-
-  test("tour type pages only answer to their own language's slug", async ({ page }) => {
-    expect((await page.goto("/en/touren/skitouren"))?.status()).toBe(404);
-    expect((await page.goto("/en/tours/skitouren"))?.status()).toBe(404);
-    expect((await page.goto("/touren/ski-tours"))?.status()).toBe(404);
   });
 
   test("unknown pages get a 404 page in the right language", async ({ page }) => {
@@ -103,9 +98,9 @@ test.describe("English site", () => {
           ]),
         ),
       );
-    const expected = { "de-CH": "/touren/skitouren", en: "/en/tours/ski-tours", "x-default": "/touren/skitouren" };
+    const expected = { "de-CH": "/tours/ski-tours", en: "/en/tours/ski-tours", "x-default": "/tours/ski-tours" };
 
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     expect(await alternates()).toEqual(expected);
     await page.goto("/en/tours/ski-tours");
     expect(await alternates()).toEqual(expected);

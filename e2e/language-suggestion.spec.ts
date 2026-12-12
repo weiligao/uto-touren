@@ -26,7 +26,7 @@ test.describe("English suggestion for an English browser", () => {
   });
 
   test("stays dismissed after a reload", async ({ page, tourApi: _tourApi }) => {
-    await page.goto("/touren/skitouren");
+    await page.goto("/tours/ski-tours");
     await bar(page).getByRole("button", { name: "Don't show again" }).click();
     await expect(bar(page)).toBeHidden();
     await page.reload();

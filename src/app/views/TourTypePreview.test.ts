@@ -1,5 +1,5 @@
-import * as germanOpenGraph from "@/app/(de)/touren/[slug]/opengraph-image";
-import * as germanTwitter from "@/app/(de)/touren/[slug]/twitter-image";
+import * as germanOpenGraph from "@/app/(de)/tours/[slug]/opengraph-image";
+import * as germanTwitter from "@/app/(de)/tours/[slug]/twitter-image";
 import * as englishOpenGraph from "@/app/(en)/en/tours/[slug]/opengraph-image";
 import * as englishTwitter from "@/app/(en)/en/tours/[slug]/twitter-image";
 import { getMessages } from "@/lib/i18n";

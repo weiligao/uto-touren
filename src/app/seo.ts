@@ -18,18 +18,14 @@ function siteImages(locale: Locale) {
 
 /**
  * The language versions of a page that exists in both languages, by hreflang, as site
- * paths: German at the given path, English under /en at the same path unless given its
- * own. x-default is German, the site's default. Used in page metadata (<link
- * rel="alternate" hreflang>) and the sitemap, so search engines pair the two versions
- * instead of treating them as unrelated pages.
+ * paths: German at the given path, English under /en. x-default is German, the site's
+ * default. Used in page metadata (<link rel="alternate" hreflang>) and the sitemap, so
+ * search engines pair the two versions instead of treating them as unrelated pages.
  */
-export function languageAlternates(
-  germanPath: string,
-  englishPath = localePath("en", germanPath),
-): Record<string, string> {
+export function languageAlternates(germanPath: string): Record<string, string> {
   return {
     "de-CH": germanPath,
-    en: englishPath,
+    en: localePath("en", germanPath),
     "x-default": germanPath,
   };
 }
