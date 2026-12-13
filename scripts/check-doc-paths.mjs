@@ -19,6 +19,7 @@ const DOCS = [
   ".github/PULL_REQUEST_TEMPLATE.md",
   ".github/ISSUE_TEMPLATE/*.md",
   ".claude/skills/*/SKILL.md",
+  "docs/*.md",
 ];
 
 const EXTENSIONS = /\.(ts|tsx|mjs|cjs|js|json|jsonc|ya?ml|md|css|svg|png|ico)$/;

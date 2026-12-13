@@ -13,6 +13,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Unused code | `npm run lint:unused` (knip: unused files, exports, dependencies) |
 | Markdown | `npm run lint:md` (markdownlint; `-- --fix` fixes what it can) |
 | File paths in docs | `npm run lint:paths` (every path named in inline code must exist) |
+| Mermaid diagrams | `npm run lint:mermaid` (every diagram in the docs must parse) |
 | Type check | `npm run typecheck` |
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
 | Tests with coverage | `npm run test:coverage` (fails below the floors for `src/lib` and `src/server` in `vitest.config.ts`; CI runs this) |
@@ -47,7 +48,7 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 ## Rules
 
 - **Never send requests to sac-uto.ch from tests or builds.** Mock `fetch` in tests (see `src/server/scrape/scraper.test.ts`). A build that scrapes is a bug; check build logs for `Scrape 20xx offset=` lines. Any new code path that can scrape must be protected (read the cache first, and rate limit or lock anything public visitors can trigger in production). Previews (behind Vercel Authentication) and `npm run dev` only need what read-only mode gives them: no tour list scraping. Rate limits fail open there by design, and tour detail pages are still fetched.
-- **Don't read, print or commit `.env*` files.** Locally, `npm run dev` uses the read-only Redis token when `KV_REST_API_READ_ONLY_TOKEN` is set, so the dev server, like PR previews, can't write to production Redis. Never ask for or use the read-write token locally, and never call `/api/cron/warm-cache` (a real scrape), unless the user asks. Which endpoint does what: README.md, "API Endpoints".
+- **Don't read, print or commit `.env*` files.** Locally, `npm run dev` uses the read-only Redis token when `KV_REST_API_READ_ONLY_TOKEN` is set, so the dev server, like PR previews, can't write to production Redis. Never ask for or use the read-write token locally, and never call `/api/cron/warm-cache` (a real scrape), unless the user asks. Which endpoint does what: docs/ARCHITECTURE.md, "API endpoints".
 - **Swallowed errors during rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
 - **Privacy:** when a change affects what data is collected, stored, logged or sent to a third party, update `src/app/(de)/privacy/page.tsx` in the same PR.
 - **UI text** exists in Swiss Standard German (`src/lib/i18n/de.ts`, write "ss", never "ß") and US English (`src/lib/i18n/en.ts`), never as a literal in a component. `en.ts` must match the German dictionary's shape, so a missing string fails the type check: add every new string to both. SAC's fixed vocabulary (tour types, groups, statuses) is translated by code; free text from SAC (titles, names, details) and difficulty grades are never translated. The German source lists in `constants.ts` and `tour-type-pages.ts` stay German: the MCP endpoint reads them. Internal links go through `localePath(locale, path)`. Code, comments, commit messages and API/MCP descriptions are English, and so are identifiers, dictionary keys and URL slugs, even for Swiss concepts (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data stay German (tour type codes, group names such as `Jugend`).
@@ -64,7 +65,7 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 
 ## Git and releases
 
-- Conventional Commits (`fix:`, `feat:`, `chore:` …). PRs are squash-merged, so the **PR title** becomes the commit that release-please reads: give it the right type (CI checks it, see CONTRIBUTING.md, "Commit Messages").
+- Conventional Commits (`fix:`, `feat:`, `chore:` …). PRs are squash-merged, so the **PR title** becomes the commit that release-please reads: give it the right type (CI checks it, see CONTRIBUTING.md, "Commit messages").
 - Commits must be signed. Never force-push to shared branches; to update a PR branch with `main`, merge rather than rebase.
 - Keep PRs to one logical change.
 - Actions used in workflows are locked to exact commits in `.github/workflows/actions.lock` (CI checks it). After changing a `uses:` line, run `gh actions-lock` (extension: `gh extension install github/gh-actions-lock`) and commit the lockfile with the workflow. Never edit the lockfile by hand.
