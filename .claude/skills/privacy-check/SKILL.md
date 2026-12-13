@@ -5,7 +5,7 @@ description: Check a UtoTouren change for privacy impact and keep the privacy pa
 
 # Privacy check
 
-UtoTouren's privacy page (`src/app/privacy/page.tsx`, Swiss nDSG) promises data minimisation. Every change that affects what data is handled must keep that page true, in the same PR.
+UtoTouren's privacy page (`src/app/(de)/privacy/page.tsx`, Swiss nDSG) promises data minimisation. Every change that affects what data is handled must keep that page true, in the same PR.
 
 ## 1. What does the change handle?
 
@@ -37,7 +37,7 @@ Find the matching section and update it in Swiss Standard German (de-CH, "ss" no
 | New service, provider or region (hosting: Vercel; database: Upstash, Frankfurt) | "Internationale Datenübermittlung", naming the legal basis (adequacy under Anhang 1 DSV, Swiss-U.S. DPF, or SCCs) |
 | Data shown from sac-uto.ch (e.g. tour leader names) | "Drittanbieter-Datenquelle" |
 
-Update "Stand: <Monat Jahr>" at the top when the content changes. Check claims against the code: a statement like "kept for about two minutes" must match the actual TTL.
+Update `Stand: <Monat Jahr>` at the top when the content changes. Check claims against the code: a statement like "kept for about two minutes" must match the actual TTL.
 
 ## 4. Report
 
