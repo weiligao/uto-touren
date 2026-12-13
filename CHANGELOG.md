@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.26.1](https://github.com/weiligao/uto-touren/compare/v1.26.0...v1.26.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* spell the author's name Weili Gao ([#293](https://github.com/weiligao/uto-touren/issues/293)) ([a42a5b8](https://github.com/weiligao/uto-touren/commit/a42a5b83e41d4b3f25a854d61ca9658aa3287e6d))
+
 ## [1.26.0](https://github.com/weiligao/uto-touren/compare/v1.25.1...v1.26.0) (2026-12-12)
 
 
