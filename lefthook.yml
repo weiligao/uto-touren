@@ -20,8 +20,7 @@ pre-commit:
             stage_fixed: true
     - name: markdown
       glob: "*.md"
-      exclude: "CHANGELOG.md"
-      run: npx markdownlint-cli2 {staged_files}
+      run: npm run lint:md --silent
     # Also when code moves: a renamed file can leave a doc pointing at the old path.
     - name: doc paths
       run: npm run lint:paths --silent
