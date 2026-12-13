@@ -69,13 +69,15 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run typecheck` | Type-check with TypeScript |
 | `npm run lint:architecture` | Check layering rules (dependency-cruiser) |
 | `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
+| `npm run lint:md` | Lint Markdown (markdownlint; `-- --fix` fixes what it can) |
+| `npm run lint:paths` | Check that file paths named in the docs exist |
 | `npm test` | Run Vitest tests |
 | `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
 | `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
 | `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
 | `npm run generate-og-image` | Regenerate the link preview images |
 
-Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
+Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
 
 ### Tour data for local development
 
@@ -110,10 +112,12 @@ To write to production Redis from your machine on purpose (maintainers only), se
 1. **Open or find an issue** for the change you want to make.
 2. **Create a branch from the issue** using the "Create a branch" button on the issue page. GitHub will name it `<issue-number>-short-title` and automatically link the branch to the issue.
 3. Fork the repo if you don't have write access, then check out the branch locally:
+
    ```bash
    git fetch origin
    git checkout <issue-number>-short-title
    ```
+
 4. Keep PRs focused. **One logical change per PR** — avoid mixing unrelated fixes.
 5. **Update tests** for any logic changes in `src/lib/`.
 6. Open a PR from your branch. Because the branch was created from the issue, GitHub links them automatically via the Development sidebar. This repo has auto-close enabled, so the issue will close automatically when the PR merges.
@@ -125,7 +129,7 @@ All commits must be **signed** with a GPG or SSH key. See [GitHub's guide on sig
 
 This project uses [release-please](https://github.com/googleapis/release-please) to automate versioning, releases, and changelog generation. It reads commit types to determine the next semantic version, so consistent prefixes are essential. Follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification:
 
-```
+```text
 <type>(optional scope): <short summary>
 
 [optional body]

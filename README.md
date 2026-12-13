@@ -14,6 +14,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 ## Features
 
 ### Filtering & Browsing
+
 - Faceted, chip-based filters for year, tour type, event type, group, status, weekday, duration, difficulty, tour leader name, tour title
 - Multi-select support: search and select multiple filters to match any combination
 - Collapsible filter panel with active-filter count badge
@@ -22,26 +23,31 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 - A landing page per tour type (e.g. `/tours/ski-tours`, in English `/en/tours/ski-tours`) listing its upcoming tours
 
 ### Languages & Accessibility
+
 - German at the site root, English under `/en`. Visitors whose browser prefers the other language get a suggestion to switch
 - Tour titles, names and difficulty grades stay as SAC publishes them; SAC's fixed vocabulary (tour types, groups, statuses) is translated
 - Built to WCAG 2.2 AA: every page is checked with axe in the browser tests, on desktop and phone
 
 ### Tour Details & Export
+
 - Status indicators: open, full/cancelled, not yet open
 - Tooltips with tour details and links to the original listing
 - Export to calendar: `.ics` download or direct Google Calendar links
 - Calendar entries include route, equipment, accommodation, and cost info
 
 ### Sharing, Caching & Automation
+
 - All filters and view state are persisted in the URL for easy sharing
 - Results cached in Redis (7 days for the current and next year, permanently for past years) and in server memory (1 hour for the current and next year, 7 days for past years), for instant repeat filtering
 - Automated backend job (cron) fetches and updates tours with resumable backfill strategy
 
 ### MCP Server for AI Assistants
+
 - Public [MCP](https://modelcontextprotocol.io) endpoint so AI assistants can search the cached tour data
 - See [MCP Server](#mcp-server) below
 
 ### Analytics & Monitoring
+
 - Vercel Analytics and Speed Insights for performance monitoring
 - A daily health check that fails when the cached tours stop being refreshed (see [Monitoring](#monitoring))
 
@@ -61,9 +67,11 @@ Releases and the changelog are made by [release-please](https://github.com/googl
 ## Caching & Scraping Strategy
 
 ### Initial Backfill
+
 On first deployment, the cron job scrapes historical tours from 2013 to current+1 year. This is chunked across multiple cron invocations to prevent timeout. Per-year completion is tracked in Redis, enabling resumable backfill.
 
 **Track progress** via status endpoint:
+
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" \
   "https://uto-touren.vercel.app/api/cron/warm-cache?status=check"
@@ -72,9 +80,11 @@ curl -H "Authorization: Bearer $CRON_SECRET" \
 Response includes `pendingHistoricalYears` and `fullScrapeComplete` flag.
 
 ### Regular Updates
+
 Once backfill completes (global flag set), cron switches to **regular-update mode**: scrapes the current and next calendar year on each invocation to capture newly-added or modified tours.
 
 ### Cache TTL
+
 Cached tour data uses a year-dependent TTL in Redis:
 
 - **Current and next year**: 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
@@ -85,9 +95,11 @@ When the calendar year rolls over, the nightly job also scrapes the previous yea
 `GET /api/scrape` responses are also cached on Vercel's CDN: 1 hour for the current and next year (`s-maxage=3600`), 7 days for past years. Errors are never cached.
 
 ### Cron Schedule
+
 Configured in `vercel.json`. See that file for the exact schedule.
 
 ### Monitoring
+
 `GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes). `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health.
 
 ### Where sac-uto.ch Is Contacted
@@ -157,6 +169,7 @@ npx @modelcontextprotocol/inspector   # connect to http://localhost:3000/api/mcp
 | `get_reference_data` | Valid tour types, event types, groups, statuses, difficulty scales and the year range. |
 
 Design notes:
+
 - **Cache-only lists.** `search_tours` reads only from the memory/Redis cache (`getCachedToursOnly`) and never scrapes sac-uto.ch. Uncached years are reported in `unavailable_years`.
 - **Details** use the same cached fetch as `/api/tour-detail`, so a cache miss makes one request to sac-uto.ch. Failed fetches are not cached, so a temporary SAC outage is retried.
 - **`/api/tour-detail`** (used by the website's calendar export) has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN for an hour (`s-maxage=3600`). The server reuses a fetched detail page for a day, so edits on sac-uto.ch show up within about a day, like the tour lists.
