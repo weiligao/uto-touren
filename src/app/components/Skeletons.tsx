@@ -5,7 +5,7 @@
  * The pulse stops for people who prefer reduced motion (see globals.css).
  */
 
-/** A placeholder block; size and shape come from className, colour from tone. */
+/** A placeholder block; size and shape come from className, color from tone. */
 function Bone({ className = "", tone = "bg-rock-200" }: { className?: string; tone?: string }) {
   return <span className={`block animate-pulse rounded ${tone} ${className}`} />;
 }

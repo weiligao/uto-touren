@@ -189,7 +189,7 @@ describe("cachedFetchDetail", () => {
     await expect(cachedFetchDetail(DETAIL_URL)).resolves.toMatchObject({ registration_start: expected });
   });
 
-  it("parses labelled cells from the detail page", async () => {
+  it("parses labeled cells from the detail page", async () => {
     const html = `<table id="droptours-detail">
       <tr><td class="touren_bold">Kosten</td><td>CHF 50.-<br>inkl. Hütte</td></tr>
       <tr><td class="touren_bold">Anmeldung</td><td>Online von Do 1. Jan. 2026 bis Fr 2. Jan. 2026</td></tr>

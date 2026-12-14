@@ -34,7 +34,7 @@ const WEEKDAY_VALUES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as cons
 
 const STATUS_DESCRIPTIONS: Record<TourStatus, string> = {
   open: "Registration is open",
-  full_or_cancelled: "Fully booked or cancelled",
+  full_or_cancelled: "Fully booked or canceled",
   not_yet_open: "Registration has not opened yet",
   unknown: "Status could not be determined",
 };

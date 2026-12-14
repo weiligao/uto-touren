@@ -46,14 +46,14 @@ const EVENT_TYPES: Record<string, string> = { Tour: "Tour", Kurs: "Course" };
 
 const STATUS: Record<TourStatus, string> = {
   open: "Open",
-  full_or_cancelled: "Full/Cancelled",
+  full_or_cancelled: "Full/Canceled",
   not_yet_open: "Not yet open",
   unknown: "Unknown",
 };
 
 const STATUS_SPOKEN: Record<TourStatus, string> = {
   open: "Open",
-  full_or_cancelled: "Full or cancelled",
+  full_or_cancelled: "Full or canceled",
   not_yet_open: "Not yet open",
   unknown: "Unknown",
 };

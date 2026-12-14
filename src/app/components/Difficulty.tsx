@@ -2,7 +2,7 @@ import { orUnknown } from "@/lib/i18n";
 import { trailMarking, type TrailMarking } from "@/lib/trail-marking";
 import { useMessages } from "./LocaleProvider";
 
-/** Colours of the Swiss trail signs. */
+/** Colors of the Swiss trail signs. */
 const SIGN_YELLOW = "#f5c400";
 const SIGN_RED = "#d0261c"; // the "blaze" red of the logo: the same marking
 const SIGN_BLUE = "#1d64b0";
@@ -18,7 +18,7 @@ function Marker({ marking }: { marking: TrailMarking }) {
       </svg>
     );
   }
-  // A painted blaze: white, colour, white.
+  // A painted blaze: white, color, white.
   const middle = marking === "mountain_hiking_trail" ? SIGN_RED : SIGN_BLUE;
   return (
     <svg aria-hidden="true" viewBox="0 0 16 12" className="h-3 w-4 shrink-0">
@@ -30,7 +30,7 @@ function Marker({ marking }: { marking: TrailMarking }) {
 
 /**
  * A tour's difficulty. Hiking grades (T1–T6) also show their Swiss trail marking; the
- * marking's name is spoken to screen readers, so its meaning doesn't rest on colour.
+ * marking's name is spoken to screen readers, so its meaning doesn't rest on color.
  */
 export function Difficulty({ value }: { value: string }) {
   const m = useMessages();

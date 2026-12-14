@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
 
 const PREVIEW_SIZE = { width: 1200, height: 630 };
 
-/** Brand colours, as in src/app/globals.css. */
+/** Brand colors, as in src/app/globals.css. */
 const INK = "#18211f";
 const PAPER_MUTED = "#c5cdc9";
 const BLAZE = "#d0261c";

@@ -89,7 +89,7 @@ const TourRow = memo(function TourRow({
     <>
       <tr className="hover:bg-rock-50 transition-colors border-b border-rock-100">
         <td className="hidden sm:table-cell px-4 py-3 text-center">
-          <StatusMark status={tour.status} labelled className="h-3 w-3" />
+          <StatusMark status={tour.status} labeled className="h-3 w-3" />
         </td>
         {showType && (
           <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">

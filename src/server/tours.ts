@@ -273,7 +273,7 @@ const MIN_TOURS_FOR_SHRINK_CHECK = 20;
 /**
  * True if replacing `previousCount` cached tours with `nextCount` looks like a broken
  * scrape rather than real data: more than half the tours disappearing at once. Tours
- * are rarely removed from SAC's listing (cancelled ones stay with a status), so this
+ * are rarely removed from SAC's listing (canceled ones stay with a status), so this
  * catches truncated scrapes and markup changes that make the parser find nothing.
  */
 export function isImplausibleShrink(previousCount: number, nextCount: number): boolean {
@@ -350,7 +350,7 @@ const SCRAPE_LOCK_PREFIX = "scrape-lock:";
 /**
  * Try to take the on-demand scrape lock for a year. Returns true without Redis (no
  * shared state to coordinate through) or if Redis fails, which keeps the previous
- * behaviour rather than making cached-data outages worse.
+ * behavior rather than making cached-data outages worse.
  */
 async function acquireScrapeLock(year: string): Promise<boolean> {
   if (!redis) {

@@ -23,7 +23,7 @@ export function selectRedisToken(env: NodeJS.ProcessEnv = process.env): {
 }
 
 /**
- * Lazily-initialised Upstash Redis client.
+ * Lazily-initialized Upstash Redis client.
  * Returns null when the required env vars are absent (local dev without Redis).
  * Set KV_REST_API_URL and KV_REST_API_TOKEN in your Vercel project
  * (or .env.local) to enable the persistent cache.

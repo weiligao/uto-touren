@@ -82,7 +82,7 @@ export function getRegularUpdateScrapeTasks(): Array<{ year: string }> {
 /** Number of rows to display per page in the tours table */
 export const TABLE_ROWS_PER_PAGE = 20;
 
-/** Text colour classes for the status marks; each passes 3:1 against the surface and rock-50 in both colour schemes. */
+/** Text color classes for the status marks; each passes 3:1 against the surface and rock-50 in both color schemes. */
 export const STATUS_COLORS: Record<TourStatus, string> = {
   open: "text-status-open",
   full_or_cancelled: "text-status-full",

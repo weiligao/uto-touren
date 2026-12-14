@@ -5,7 +5,7 @@ description: Check a UtoTouren change for privacy impact and keep the privacy pa
 
 # Privacy check
 
-UtoTouren's privacy page (`src/app/(de)/privacy/page.tsx`, Swiss nDSG) promises data minimisation. Every change that affects what data is handled must keep that page true, in the same PR.
+UtoTouren's privacy page (`src/app/(de)/privacy/page.tsx`, Swiss nDSG) promises data minimization. Every change that affects what data is handled must keep that page true, in the same PR.
 
 ## 1. What does the change handle?
 
@@ -24,7 +24,7 @@ If every answer is "no", say so and stop.
 - Never store raw IPs. Rate limiting uses a truncated HMAC of the IP (`src/server/rate-limit.ts`); reuse it.
 - Give stored per-visitor data the shortest TTL that works.
 - Don't log request bodies, search terms, or tour leader names.
-- Fixtures from sac-uto.ch must be anonymised (`scripts/update-sac-fixtures.mjs`: leader names replaced, contact data removed, only the parts the parser reads). Review the diff for names, e-mail addresses and phone numbers before committing.
+- Fixtures from sac-uto.ch must be anonymized (`scripts/update-sac-fixtures.mjs`: leader names replaced, contact data removed, only the parts the parser reads). Review the diff for names, e-mail addresses and phone numbers before committing.
 
 ## 3. Update the privacy page
 
@@ -41,4 +41,4 @@ Update `Stand: <Monat Jahr>` at the top when the content changes. Check claims a
 
 ## 4. Report
 
-State what data the change handles, what was minimised, and which privacy page sections were updated (or why none needed to be).
+State what data the change handles, what was minimized, and which privacy page sections were updated (or why none needed to be).

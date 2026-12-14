@@ -11,7 +11,7 @@ export interface UrlFilterState {
 }
 
 /**
- * Filter and view state, initialised from the URL and written back to it on every
+ * Filter and view state, initialized from the URL and written back to it on every
  * change (without navigation), so the address bar is always a shareable link.
  * See src/lib/filter-url.ts for the URL format.
  */

@@ -85,7 +85,7 @@ describe("German messages", () => {
     expect(m.tourTypePage.count(1)).toBe("1 ausgeschriebene Tour");
     expect(m.tourTypePage.count(5)).toBe("5 ausgeschriebene Touren");
     expect(m.tourTypePage.emptyBefore("Hochtouren")).toBe(
-      "Zurzeit sind keine Hochtouren ausgeschrieben. Vergangene Touren finden Sie im ",
+      "Zurzeit sind keine Hochtouren ausgeschrieben. Vergangene Touren findest du im ",
     );
   });
 });

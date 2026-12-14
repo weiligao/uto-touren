@@ -69,7 +69,7 @@ export default function LegalPage() {
             </p>
             <p className="mt-2">
               UtoTouren übernimmt keine Gewähr für die Richtigkeit, Vollständigkeit, Aktualität oder Verfügbarkeit der
-              Daten. Überprüfen Sie Tourdetails stets direkt auf der{" "}
+              Daten. Überprüfe Tourdetails stets direkt auf der{" "}
               <a
                 href="https://www.sac-uto.ch"
                 target="_blank"
@@ -79,7 +79,7 @@ export default function LegalPage() {
                 offiziellen SAC-Uto-Website
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>{" "}
-              bevor Sie Planungen vornehmen.
+              bevor du Planungen vornimmst.
             </p>
           </section>
 
@@ -94,7 +94,7 @@ export default function LegalPage() {
 
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Zulässige Nutzung</h2>
-            <p>Mit der Nutzung von UtoTouren erklären Sie sich damit einverstanden, Folgendes zu unterlassen:</p>
+            <p>Mit der Nutzung von UtoTouren erklärst du dich damit einverstanden, Folgendes zu unterlassen:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>
                 Diese Anwendung zum Massen-Scraping, Harvesting oder systematischen Extrahieren von Daten von sac-uto.ch
@@ -118,7 +118,7 @@ export default function LegalPage() {
               UtoTouren wird &quot;wie besehen&quot; ohne jegliche Gewährleistung bereitgestellt. Der Autor übernimmt
               keine Haftung für Verluste, Schäden oder Unannehmlichkeiten, die aus der Nutzung dieser Anwendung oder dem
               Vertrauen auf die darin angezeigten Informationen entstehen. Die Nutzung von Bergtoureninformationen ist
-              mit inhärenten Risiken verbunden — konsultieren Sie stets offizielle Quellen und qualifizierte Bergführer.
+              mit inhärenten Risiken verbunden — konsultiere stets offizielle Quellen und qualifizierte Bergführer.
             </p>
           </section>
 
@@ -151,7 +151,7 @@ export default function LegalPage() {
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Kontakt</h2>
             <p>
-              Für rechtliche Anfragen oder zur Meldung von Problemen eröffnen Sie bitte ein Issue im{" "}
+              Für rechtliche Anfragen oder zur Meldung von Problemen eröffne bitte ein Issue im{" "}
               <a
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"

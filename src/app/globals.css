@@ -7,16 +7,16 @@
 /*
  * Palette taken from the Swiss national map: cool paper, green-black ink ("rock"),
  * glacier blue for everything interactive. "blaze" is the red of the white-red-white
- * trail marker and is used only in the logo and trail markings, never as a UI colour,
- * so it can't be confused with the red "full/cancelled" status. "contour" is
+ * trail marker and is used only in the logo and trail markings, never as a UI color,
+ * so it can't be confused with the red "full/canceled" status. "contour" is
  * decorative only.
  *
- * Dark mode: every colour is light-dark(light, dark), resolved by the active
+ * Dark mode: every color is light-dark(light, dark), resolved by the active
  * color-scheme (see :root below), so components need no dark: classes. The rock and
  * glacier scales flip in dark mode (50 is the page background, 900 the strongest text,
- * in both), so their roles stay the same. Colours that must not flip have their own
+ * in both), so their roles stay the same. Colors that must not flip have their own
  * tokens: surface (panels; white in light mode), accent (fills under white text), ink
- * (the always-dark header band), status and alert colours.
+ * (the always-dark header band), status and alert colors.
  *
  * Text pairs are checked for WCAG AA in both modes: rock-500 and stronger pass on
  * rock-100 and surface, glacier-600 and stronger pass on surface and glacier-100.

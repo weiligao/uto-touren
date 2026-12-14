@@ -30,7 +30,7 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 
 ### Tour details and export
 
-- Status indicators: open, full/cancelled, not yet open
+- Status indicators: open, full/canceled, not yet open
 - Tooltips with tour details and links to the original listing
 - Export to calendar: `.ics` download or direct Google Calendar links
 - Calendar entries include route, equipment, accommodation, and cost info
