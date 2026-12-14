@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 # Cancel superseded runs when a PR branch gets new commits. Runs on main are never
-# cancelled: a production deploy waits for them.
+# canceled: a production deploy waits for them.
 concurrency:
   group: ci-${{ github.head_ref || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -46,6 +46,9 @@ jobs:
 
       - name: File paths in docs
         run: npm run lint:paths
+
+      - name: Wording
+        run: npm run lint:wording
 
       - name: Mermaid diagrams
         run: npm run lint:mermaid

@@ -9,11 +9,11 @@ const STATUSES: TourStatus[] = ["open", "full_or_cancelled", "not_yet_open", "un
 afterEach(cleanup);
 
 describe("StatusMark", () => {
-  // Statuses that share a colour (not yet open, unknown) are told apart by shape alone,
+  // Statuses that share a color (not yet open, unknown) are told apart by shape alone,
   // and the marks render as small as 8 px. So compare what kind of shape each one is
   // (filled dot, outlined ring, number of strokes), not just its markup: a dashed ring
   // and a solid ring differ in markup but look the same at that size.
-  it("gives every status a different kind of shape, so colour isn't the only cue", () => {
+  it("gives every status a different kind of shape, so color isn't the only cue", () => {
     const kinds = STATUSES.map((status) => {
       const { container } = render(<StatusMark status={status} />);
       const kind = [...(container.querySelector("svg")?.children ?? [])]
@@ -39,19 +39,19 @@ describe("StatusMark", () => {
     }
   });
 
-  it("is hidden from assistive technology unless labelled", () => {
+  it("is hidden from assistive technology unless labeled", () => {
     const { container } = render(<StatusMark status="open" />);
     expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     expect(screen.queryByRole("img")).toBeNull();
   });
 
-  it("names the status when labelled", () => {
-    render(<StatusMark status="full_or_cancelled" labelled />);
+  it("names the status when labeled", () => {
+    render(<StatusMark status="full_or_cancelled" labeled />);
     expect(screen.getByRole("img", { name: "Voll oder Abgesagt" })).toBeTruthy();
   });
 
-  it("shows the status as a hover tooltip when labelled, named from the same title only once", () => {
-    const { container } = render(<StatusMark status="not_yet_open" labelled />);
+  it("shows the status as a hover tooltip when labeled, named from the same title only once", () => {
+    const { container } = render(<StatusMark status="not_yet_open" labeled />);
     const svg = container.querySelector("svg");
     expect(svg?.querySelector("title")?.textContent).toBe("Nicht offen");
     expect(screen.getByRole("img", { name: "Nicht offen" })).toBe(svg);

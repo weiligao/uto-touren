@@ -44,7 +44,7 @@ jobs:
             directory. Read AGENTS.md first: it holds the project's rules.
 
             Look for real problems only: bugs, missed edge cases, security issues,
-            broken project rules, missing tests for changed behaviour. Skip style
+            broken project rules, missing tests for changed behavior. Skip style
             nitpicks that lint and format already enforce, and don't praise.
 
             Report only problems that can happen in production. AGENTS.md, "Deployment,

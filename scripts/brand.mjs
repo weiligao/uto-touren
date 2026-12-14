@@ -1,5 +1,5 @@
-// Shared brand shapes and colours for the icon and OG image generators.
-// The app itself uses the same values: src/app/globals.css (colours),
+// Shared brand shapes and colors for the icon and OG image generators.
+// The app itself uses the same values: src/app/globals.css (colors),
 // src/app/components/LogoMark.tsx (mark) and src/app/components/topo-contours.json.
 
 import { readFileSync } from "fs";

@@ -22,6 +22,7 @@
     "lint:unused": "knip --no-progress",
     "lint:md": "markdownlint-cli2",
     "lint:paths": "node scripts/check-doc-paths.mjs",
+    "lint:wording": "node scripts/check-wording.mjs",
     "lint:mermaid": "node scripts/check-mermaid.mjs"
   },
   "dependencies": {

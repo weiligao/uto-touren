@@ -30,8 +30,8 @@ export default function PrivacyPage() {
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
               Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
-              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) und ob Sie den
-              Hinweis auf die andere Sprachversion ausgeblendet haben, bleiben nur in Ihrem Browser gespeichert. Diese
+              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) und ob du den
+              Hinweis auf die andere Sprachversion ausgeblendet hast, bleiben nur in deinem Browser gespeichert. Diese
               Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über den Datenschutz (nDSG / revDSG),
               in Kraft seit 1. September 2023.
             </p>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
                 github.com/weiligao
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>{" "}
-              betreibt. Für alle datenschutzrelevanten Anfragen verwenden Sie bitte den{" "}
+              betreibt. Für alle datenschutzrelevanten Anfragen verwende bitte den{" "}
               <a
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
@@ -74,20 +74,20 @@ export default function PrivacyPage() {
               <li>Von uns gesetzte Cookies zur Verfolgung oder Identifizierung</li>
             </ul>
             <p className="mt-2">
-              Wählen Sie in der Fusszeile unter «Darstellung» die Einstellung «Hell» oder «Dunkel», speichert Ihr
+              Wählst du in der Fusszeile unter «Darstellung» die Einstellung «Hell» oder «Dunkel», speichert dein
               Browser diese Wahl lokal (localStorage, Eintrag «theme»), damit sie beim nächsten Besuch gilt. Der Eintrag
-              enthält nur «light» oder «dark», wird nie an uns oder Dritte übertragen und wird gelöscht, sobald Sie
-              «Automatisch» wählen oder die Website-Daten in Ihrem Browser löschen. Ohne Ihre Wahl wird nichts
+              enthält nur «light» oder «dark», wird nie an uns oder Dritte übertragen und wird gelöscht, sobald du
+              «Automatisch» wählst oder die Website-Daten in deinem Browser löschst. Ohne deine Wahl wird nichts
               gespeichert.
             </p>
             <p className="mt-2">
-              Bevorzugt Ihr Browser die andere Sprache als die angezeigte Seite (Englisch auf einer deutschen Seite oder
-              Deutsch auf einer englischen), weist ein kleiner Hinweis am unteren Rand auf die andere Sprachversion hin.
-              Dafür prüft die Seite in Ihrem Browser die bevorzugten Sprachen, die Ihr Browser ohnehin mitteilt; diese
-              Angabe wird weder gespeichert noch übertragen. Blenden Sie den Hinweis aus oder wechseln Sie die Sprache,
-              speichert Ihr Browser das lokal (localStorage, Eintrag «language-suggestion», Wert «dismissed»), damit der
-              Hinweis nicht wieder erscheint. Auch dieser Eintrag wird nie an uns oder Dritte übertragen und
-              verschwindet, wenn Sie die Website-Daten in Ihrem Browser löschen.
+              Bevorzugt dein Browser die andere Sprache als die angezeigte Seite (Englisch auf einer deutschen Seite
+              oder Deutsch auf einer englischen), weist ein kleiner Hinweis am unteren Rand auf die andere Sprachversion
+              hin. Dafür prüft die Seite in deinem Browser die bevorzugten Sprachen, die dein Browser ohnehin mitteilt;
+              diese Angabe wird weder gespeichert noch übertragen. Blendest du den Hinweis aus oder wechselst du die
+              Sprache, speichert dein Browser das lokal (localStorage, Eintrag «language-suggestion», Wert «dismissed»),
+              damit der Hinweis nicht wieder erscheint. Auch dieser Eintrag wird nie an uns oder Dritte übertragen und
+              verschwindet, wenn du die Website-Daten in deinem Browser löschst.
             </p>
           </section>
 
@@ -161,7 +161,7 @@ export default function PrivacyPage() {
               Da UtoTouren auf Vercel gehostet wird, werden Server-Logdaten in den USA verarbeitet. Vercel ist nach dem
               Swiss-U.S. Data Privacy Framework zertifiziert; die Schweiz anerkennt für Unternehmen mit dieser
               Zertifizierung seit dem 15. September 2024 einen angemessenen Datenschutz. Ergänzend setzt Vercel
-              Standardvertragsklauseln (SCC) ein. Einzelheiten finden Sie in der{" "}
+              Standardvertragsklauseln (SCC) ein. Einzelheiten findest du in der{" "}
               <a
                 href="https://vercel.com/legal/privacy-policy"
                 target="_blank"
@@ -176,7 +176,7 @@ export default function PrivacyPage() {
             <p className="mt-2">
               Die Datenbank für den Zwischenspeicher und die Anfragebegrenzung wird von Upstash in einem Rechenzentrum
               in Frankfurt am Main (Deutschland) betrieben. Deutschland verfügt gemäss Schweizer Datenschutzrecht über
-              einen angemessenen Datenschutz (Anhang 1 der Datenschutzverordnung, DSV). Einzelheiten finden Sie in der{" "}
+              einen angemessenen Datenschutz (Anhang 1 der Datenschutzverordnung, DSV). Einzelheiten findest du in der{" "}
               <a
                 href="https://upstash.com/trust/privacy"
                 target="_blank"
@@ -206,41 +206,41 @@ export default function PrivacyPage() {
               , der Website der SAC-Sektion Uto, abgerufen werden. Es werden ausschliesslich öffentlich zugängliche
               Tourenlisten abgerufen, zwischengespeichert und auf dieser Website sowie über die MCP-Schnittstelle
               angezeigt. Diese enthalten die Namen der Tourenleiterinnen und Tourenleiter, wie sie auf sac-uto.ch
-              veröffentlicht sind. Wünschen Sie als Tourenleitung eine Korrektur oder Entfernung, wenden Sie sich bitte
-              über den GitHub Issue Tracker an uns.
+              veröffentlicht sind. Wünschst du als Tourenleitung eine Korrektur oder Entfernung, wende dich bitte über
+              den GitHub Issue Tracker an uns.
             </p>
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-rock-900 mb-2">Ihre Rechte nach nDSG</h2>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Deine Rechte nach nDSG</h2>
             <p>
-              Das Schweizer Bundesgesetz über den Datenschutz gewährt Ihnen folgende Rechte in Bezug auf Ihre
+              Das Schweizer Bundesgesetz über den Datenschutz gewährt dir folgende Rechte in Bezug auf deine
               personenbezogenen Daten:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               <li>
-                <strong>Auskunftsrecht</strong> — Sie können eine Bestätigung verlangen, ob wir Daten über Sie
+                <strong>Auskunftsrecht:</strong> Du kannst eine Bestätigung verlangen, ob wir Daten über dich
                 verarbeiten, und eine Kopie davon erhalten.
               </li>
               <li>
-                <strong>Recht auf Berichtigung</strong> — Sie können die Korrektur unrichtiger Daten verlangen.
+                <strong>Recht auf Berichtigung:</strong> Du kannst die Korrektur unrichtiger Daten verlangen.
               </li>
               <li>
-                <strong>Recht auf Löschung</strong> — Sie können die Löschung Ihrer Daten verlangen, sofern kein
+                <strong>Recht auf Löschung:</strong> Du kannst die Löschung deiner Daten verlangen, sofern kein
                 überwiegender legitimer Grund für deren Aufbewahrung besteht.
               </li>
               <li>
-                <strong>Recht auf Einschränkung</strong> — Sie können in bestimmten Fällen eine Einschränkung der
-                Verarbeitung Ihrer Daten verlangen.
+                <strong>Recht auf Einschränkung:</strong> Du kannst in bestimmten Fällen eine Einschränkung der
+                Verarbeitung deiner Daten verlangen.
               </li>
               <li>
-                <strong>Widerspruchsrecht</strong> — Sie können der Verarbeitung auf Grundlage berechtigter Interessen
+                <strong>Widerspruchsrecht:</strong> Du kannst der Verarbeitung auf Grundlage berechtigter Interessen
                 widersprechen.
               </li>
             </ul>
             <p className="mt-2">
               Da UtoTouren selbst keine personenbezogenen Daten speichert, müssen die meisten dieser Rechte für
-              Server-Logdaten direkt bei Vercel geltend gemacht werden. Um uns zu kontaktieren, nutzen Sie den{" "}
+              Server-Logdaten direkt bei Vercel geltend gemacht werden. Um uns zu kontaktieren, nutze den{" "}
               <a
                 href="https://github.com/weiligao/uto-touren/issues"
                 target="_blank"
@@ -250,7 +250,7 @@ export default function PrivacyPage() {
                 GitHub Issue Tracker
                 <span className="sr-only"> (öffnet neuen Tab)</span>
               </a>
-              . Sie haben ausserdem das Recht, beim{" "}
+              . Du hast ausserdem das Recht, beim{" "}
               <a
                 href="https://www.edoeb.admin.ch"
                 target="_blank"

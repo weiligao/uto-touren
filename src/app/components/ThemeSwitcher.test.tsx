@@ -12,7 +12,7 @@ afterEach(() => {
 });
 
 describe("ThemeSwitcher", () => {
-  it("is a labelled group of three radio buttons, starting at Automatisch", () => {
+  it("is a labeled group of three radio buttons, starting at Automatisch", () => {
     render(<ThemeSwitcher />);
 
     expect(screen.getByRole("group", { name: "Darstellung" })).toBeTruthy();

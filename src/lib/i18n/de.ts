@@ -269,7 +269,7 @@ export const de = {
     count: (n: number): string => (n === 1 ? "1 ausgeschriebene Tour" : `${n} ausgeschriebene Touren`),
     openInFinder: "Im Tourenfinder weiter filtern",
     emptyBefore: (name: string): string =>
-      `Zurzeit sind keine ${name} ausgeschrieben. Vergangene Touren finden Sie im `,
+      `Zurzeit sind keine ${name} ausgeschrieben. Vergangene Touren findest du im `,
     emptyLink: "Tourenfinder",
     emptyAfter: ".",
     source: "Daten von sac-uto.ch, täglich aktualisiert. Anmeldung über den Link zur Tour auf sac-uto.ch.",

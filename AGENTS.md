@@ -13,6 +13,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Unused code | `npm run lint:unused` (knip: unused files, exports, dependencies) |
 | Markdown | `npm run lint:md` (markdownlint; `-- --fix` fixes what it can) |
 | File paths in docs | `npm run lint:paths` (every path named in inline code must exist) |
+| Wording | `npm run lint:wording` (American English spellings; "du" and "ss" in German UI text) |
 | Mermaid diagrams | `npm run lint:mermaid` (every diagram in the docs must parse) |
 | Type check | `npm run typecheck` |
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
@@ -51,7 +52,14 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 - **Don't read, print or commit `.env*` files.** Locally, `npm run dev` uses the read-only Redis token when `KV_REST_API_READ_ONLY_TOKEN` is set, so the dev server, like PR previews, can't write to production Redis. Never ask for or use the read-write token locally, and never call `/api/cron/warm-cache` (a real scrape), unless the user asks. Which endpoint does what: docs/ARCHITECTURE.md, "API endpoints".
 - **Swallowed errors during rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
 - **Privacy:** when a change affects what data is collected, stored, logged or sent to a third party, update `src/app/(de)/privacy/page.tsx` in the same PR.
-- **UI text** exists in Swiss Standard German (`src/lib/i18n/de.ts`, write "ss", never "ß") and US English (`src/lib/i18n/en.ts`), never as a literal in a component. `en.ts` must match the German dictionary's shape, so a missing string fails the type check: add every new string to both. SAC's fixed vocabulary (tour types, groups, statuses) is translated by code; free text from SAC (titles, names, details) and difficulty grades are never translated. The German source lists in `constants.ts` and `tour-type-pages.ts` stay German: the MCP endpoint reads them. Internal links go through `localePath(locale, path)`. Code, comments, commit messages and API/MCP descriptions are English, and so are identifiers, dictionary keys and URL slugs, even for Swiss concepts (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data stay German (tour type codes, group names such as `Jugend`).
+- **UI text** exists in Swiss Standard German (`src/lib/i18n/de.ts`) and American English (`src/lib/i18n/en.ts`; see "Writing"), never as a literal in a component. `en.ts` must match the German dictionary's shape, so a missing string fails the type check: add every new string to both. SAC's fixed vocabulary (tour types, groups, statuses) is translated by code; free text from SAC (titles, names, details) and difficulty grades are never translated. The German source lists in `constants.ts` and `tour-type-pages.ts` stay German: the MCP endpoint reads them. Internal links go through `localePath(locale, path)`. Code, comments, commit messages and API/MCP descriptions are English, and so are identifiers, dictionary keys and URL slugs, even for Swiss concepts (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data stay German (tour type codes, group names such as `Jugend`).
+
+## Writing
+
+- **German** (UI text): Swiss Standard German spelling and grammar: "ss", never "ß"; Swiss usage where it differs from Germany's (Velo, parkieren, Billett); quotation marks «…». Address the visitor with "du", never "Sie", including the privacy and legal pages. Free text from SAC is quoted as it is.
+- **English** (code, identifiers, comments, docs, commit messages, API/MCP descriptions, `en.ts`): American English ("color", "license", "meter", "-ize"). Identifiers are ASCII only (ESLint `id-match`). Docs name UI elements in English, not in their German wording. Values that must match SAC's data or a published API stay as they are (`full_or_cancelled`).
+- **Bullet lists:** when an item starts with a heading or label, put it in bold followed by a colon (`- **Label:** text`), in docs and on the content pages alike.
+- `npm run lint:wording` checks what a pattern can catch: British spellings, "ß", and "Sie"/"Ihr" in German UI text.
 
 ## Code style
 
@@ -60,7 +68,7 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 - Functional React components with named exports (Next's `page`/`layout`/route files are the exceptions); `"use client"` only where hooks or browser APIs are needed.
 - Tailwind for styling. Accessibility target is WCAG 2.2 AA: keyboard support, visible focus, ARIA only where native semantics aren't enough, layouts that work at phone width.
 - Unit tests live next to the code as `*.test.ts` (Vitest). Keep them deterministic: fake timers for dates and delays, mocks for Redis and `fetch`. When fixing a bug, add a test that fails without the fix.
-- Parser tests run against saved, anonymised SAC pages in `src/server/scrape/__fixtures__/`. If SAC changes its markup, refresh them by hand with `node scripts/update-sac-fixtures.mjs` (2 requests to sac-uto.ch; never run it from tests or CI), check the diff for personal data, and fix the parser.
+- Parser tests run against saved, anonymized SAC pages in `src/server/scrape/__fixtures__/`. If SAC changes its markup, refresh them by hand with `node scripts/update-sac-fixtures.mjs` (2 requests to sac-uto.ch; never run it from tests or CI), check the diff for personal data, and fix the parser.
 - Browser tests live in `e2e/` (Playwright, desktop and phone). The app server runs without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures in `e2e/fixtures.ts`. For pages that render tours on the server, `e2e/seeded.spec.ts` runs against a second app server that reads seeded tours from a fake, read-only Redis (both started by `e2e/start-servers.mjs`). Every page also gets an axe WCAG 2.2 AA scan and a no-horizontal-scroll check, so new pages belong in `e2e/accessibility.spec.ts`.
 
 ## Git and releases

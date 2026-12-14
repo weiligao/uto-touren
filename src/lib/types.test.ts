@@ -3,7 +3,7 @@ import { STATUS_LABELS } from "./constants";
 import { TOUR_STATUSES, isTourStatus } from "./types";
 
 describe("tour statuses", () => {
-  it("recognises exactly the listed statuses", () => {
+  it("recognizes exactly the listed statuses", () => {
     for (const status of TOUR_STATUSES) {
       expect(isTourStatus(status)).toBe(true);
     }

@@ -2,7 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, resultCount, test } from "./fixtures";
 
 /**
- * Every entry of the open export menu must be on screen and on top at its centre.
+ * Every entry of the open export menu must be on screen and on top at its center.
  * toBeVisible() isn't enough: an entry clipped by a scrolling ancestor still has a box,
  * but a click there hits whatever is drawn instead.
  */

@@ -39,7 +39,7 @@ export default defineConfig({
       testMatch: SEEDED_SPEC,
       use: { ...devices["Pixel 7"], baseURL: `http://localhost:${SEEDED_PORT}` },
     },
-    // Dark mode: the axe scans again, so contrast is checked in both colour schemes.
+    // Dark mode: the axe scans again, so contrast is checked in both color schemes.
     {
       name: "dark-desktop",
       testMatch: /accessibility\.spec\.ts/,

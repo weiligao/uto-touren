@@ -16,7 +16,7 @@ Thank you for taking the time to contribute! Whether you're fixing a bug, improv
 
 ## Code of conduct
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By participating, you agree to uphold a respectful and inclusive environment. Unacceptable behaviour can be reported to the maintainer directly via GitHub.
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By participating, you agree to uphold a respectful and inclusive environment. Unacceptable behavior can be reported to the maintainer directly via GitHub.
 
 ## Reporting bugs
 
@@ -28,7 +28,7 @@ Before opening an issue, please:
 When filing a bug report, include:
 
 - A clear, descriptive title.
-- What happened (the actual behaviour).
+- What happened (the actual behavior).
 - What you expected to happen instead.
 - Steps to reproduce (numbered list).
 - Browser, OS, and version.
@@ -71,6 +71,7 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run lint:unused` | Find unused files, exports and dependencies (knip) |
 | `npm run lint:md` | Lint Markdown (markdownlint; `-- --fix` fixes what it can) |
 | `npm run lint:paths` | Check that file paths named in the docs exist |
+| `npm run lint:wording` | Check American English spellings, and "du" and "ss" in German UI text |
 | `npm run lint:mermaid` | Check that Mermaid diagrams in the docs parse |
 | `npm test` | Run Vitest tests |
 | `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
@@ -78,7 +79,7 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
 | `npm run generate-og-image` | Regenerate the link preview images |
 
-Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
+Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, wording, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
 
 ### Tour data for local development
 
@@ -161,7 +162,7 @@ Every PR runs the checks in `.github/workflows/ci.yml` and gets a Vercel preview
 - **No `any`** — TypeScript strict mode is enabled; give everything a proper type.
 - **`import type`** for type-only imports — e.g. `import type { Tour } from '@/lib/types'`.
 - **Tailwind CSS** for all styling — avoid inline `style` props unless positioning requires dynamic values.
-- **Accessibility first** — all interactive elements need keyboard support, ARIA labels where semantics are insufficient, and sufficient colour contrast (WCAG 2.2 AA).
+- **Accessibility first** — all interactive elements need keyboard support, ARIA labels where semantics are insufficient, and sufficient color contrast (WCAG 2.2 AA).
 
 ## Testing
 
@@ -170,7 +171,7 @@ Unit tests use [Vitest](https://vitest.dev). Test files live alongside the code 
 - Add a test for every new utility function or non-trivial logic change.
 - Tests must be deterministic — avoid `Date.now()` or `Math.random()` without mocking.
 - All existing tests must continue to pass: `npm test`.
-- Tests must never send requests to sac-uto.ch: mock `fetch` instead. Parser tests use saved, anonymised SAC pages in `src/server/scrape/__fixtures__/`; refresh them by hand with `node scripts/update-sac-fixtures.mjs` when SAC changes its markup.
+- Tests must never send requests to sac-uto.ch: mock `fetch` instead. Parser tests use saved, anonymized SAC pages in `src/server/scrape/__fixtures__/`; refresh them by hand with `node scripts/update-sac-fixtures.mjs` when SAC changes its markup.
 - Browser tests (Playwright) live in `e2e/` and run with `npm run test:e2e` (first run `npx playwright install chromium`). They build the app and start it without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures. They cover desktop and phone widths, check every page with axe (WCAG 2.2 AA), and check that no page scrolls sideways.
 
 ## Security vulnerabilities
