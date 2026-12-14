@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.26.2](https://github.com/weiligao/uto-touren/compare/v1.26.1...v1.26.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* say "du" everywhere, American English, and a check for both ([1ee777b](https://github.com/weiligao/uto-touren/commit/1ee777bba79586d2201a9c7da0fe35e2749b396c))
+* say "du" everywhere, use American English, and check both ([#295](https://github.com/weiligao/uto-touren/issues/295)) ([1ee777b](https://github.com/weiligao/uto-touren/commit/1ee777bba79586d2201a9c7da0fe35e2749b396c))
+
 ## [1.26.1](https://github.com/weiligao/uto-touren/compare/v1.26.0...v1.26.1) (2026-12-13)
 
 
