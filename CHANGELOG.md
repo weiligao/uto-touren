@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.0](https://github.com/weiligao/uto-touren/compare/v1.26.2...v1.27.0) (2026-12-15)
+
+
+### Features
+
+* mark every link that opens a new tab with the external-link icon ([#297](https://github.com/weiligao/uto-touren/issues/297)) ([65b70e5](https://github.com/weiligao/uto-touren/commit/65b70e54561ad66b27570e9e4d13f70bdea2fcb2))
+
 ## [1.26.2](https://github.com/weiligao/uto-touren/compare/v1.26.1...v1.26.2) (2026-12-14)
 
 
