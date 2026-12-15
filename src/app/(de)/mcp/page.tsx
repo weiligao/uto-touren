@@ -1,14 +1,8 @@
+import { ExternalLink } from "@/app/components/ExternalLink";
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { BrandHeader } from "@/app/components/BrandHeader";
 import { languageAlternates, pageMetadata } from "@/app/seo";
-import {
-  ASSISTANT_HELP,
-  CodeBlock,
-  inlineCodeClass,
-  linkClass,
-  MCP_REMOTE_CONFIG,
-  MCP_URL,
-} from "@/app/views/McpParts";
+import { ASSISTANT_HELP, CodeBlock, inlineCodeClass, MCP_REMOTE_CONFIG, MCP_URL } from "@/app/views/McpParts";
 import { RATE_LIMITS } from "@/lib/constants";
 import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
 import Link from "next/link";
@@ -37,15 +31,9 @@ export default function McpPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Was ist das?</h2>
             <p>
               Das{" "}
-              <a
-                href="https://modelcontextprotocol.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://modelcontextprotocol.io" locale="de">
                 Model Context Protocol (MCP)
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               ist ein offener Standard, über den KI-Assistenten auf externe Daten zugreifen. Über die MCP-Schnittstelle
               von UtoTouren kann ein Assistent dieselben Tourendaten abfragen, die du auf dieser Website siehst, zum
               Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?» oder «Wie oft wurde der Piz Palü
@@ -69,10 +57,9 @@ export default function McpPage() {
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.de.map(({ name, href }) => (
                 <li key={name}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  <ExternalLink href={href} locale="de">
                     {name}
-                    <span className="sr-only"> (öffnet neuen Tab)</span>
-                  </a>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>
@@ -111,15 +98,9 @@ export default function McpPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>
                 Die Daten stammen von{" "}
-                <a
-                  href="https://www.sac-uto.ch"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-                >
+                <ExternalLink href="https://www.sac-uto.ch" locale="de">
                   sac-uto.ch
-                  <span className="sr-only"> (öffnet neuen Tab)</span>
-                </a>{" "}
+                </ExternalLink>{" "}
                 und werden täglich aktualisiert. Massgebend sind immer die Angaben auf sac-uto.ch; die Anmeldung erfolgt
                 ausschliesslich dort.
               </li>

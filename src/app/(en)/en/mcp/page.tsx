@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/app/components/ExternalLink";
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { BrandHeader } from "@/app/components/BrandHeader";
 import { languageAlternates, pageMetadata } from "@/app/seo";
@@ -10,7 +11,7 @@ import {
   MCP_URL,
 } from "@/app/views/McpParts";
 import { RATE_LIMITS } from "@/lib/constants";
-import { getMessages, localePath } from "@/lib/i18n";
+import { localePath } from "@/lib/i18n";
 import Link from "next/link";
 
 // The English MCP page. Same content as the German one (app/(de)/mcp/page.tsx); keep the
@@ -25,7 +26,6 @@ export const metadata = pageMetadata({
 });
 
 export default function EnglishMcpPage() {
-  const { common } = getMessages("en");
   return (
     <div className="flex-1">
       <BrandHeader locale="en" languageHref={localePath("de", "/mcp")} />
@@ -41,10 +41,9 @@ export default function EnglishMcpPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">What is this?</h2>
             <p>
               The{" "}
-              <a href="https://modelcontextprotocol.io" target="_blank" rel="noopener noreferrer" className={linkClass}>
+              <ExternalLink href="https://modelcontextprotocol.io" locale="en">
                 Model Context Protocol (MCP)
-                <span className="sr-only">{common.opensInNewTab}</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               is an open standard that lets AI assistants use outside data. Through UtoTouren&apos;s MCP interface, an
               assistant can query the same tour data you see on this website, for example: “Which high-alpine tours up
               to ZS with free places are there in July?” or “How often has Piz Palü been offered since 2015?”
@@ -66,10 +65,9 @@ export default function EnglishMcpPage() {
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.en.map(({ name, href }) => (
                 <li key={name}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  <ExternalLink href={href} locale="en">
                     {name}
-                    <span className="sr-only">{common.opensInNewTab}</span>
-                  </a>
+                  </ExternalLink>
                 </li>
               ))}
             </ul>
@@ -112,10 +110,9 @@ export default function EnglishMcpPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>
                 The data comes from{" "}
-                <a href="https://www.sac-uto.ch" target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <ExternalLink href="https://www.sac-uto.ch" locale="en">
                   sac-uto.ch
-                  <span className="sr-only">{common.opensInNewTab}</span>
-                </a>{" "}
+                </ExternalLink>{" "}
                 and is updated daily. The information on sac-uto.ch always applies, and registration happens only there.
               </li>
               <li>

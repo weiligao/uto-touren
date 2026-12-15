@@ -4,7 +4,8 @@ import type { Tour, TourDetail } from "@/lib/types";
 import { buildGoogleCalendarRegistrationUrl, buildGoogleCalendarUrl, generateIcs, icsFileName } from "@/lib/ics";
 import type { Messages } from "@/lib/i18n";
 import { placeMenu } from "@/lib/menu-position";
-import { useMessages } from "./LocaleProvider";
+import { ExternalLink } from "./ExternalLink";
+import { useLocale, useMessages } from "./LocaleProvider";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { MenuSkeleton } from "./Skeletons";
 
@@ -52,6 +53,7 @@ export function CalendarExportButtons({
   fullWidth?: boolean;
 }) {
   const m = useMessages();
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [icsLoading, setIcsLoading] = useState(false);
   const [detail, setDetail] = useState<TourDetail | null>(null);
@@ -314,12 +316,11 @@ export function CalendarExportButtons({
             </>
           ) : (
             <>
-              <a
+              <ExternalLink
                 role="menuitem"
                 tabIndex={-1}
                 href={googleTourUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                locale={locale}
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-2 px-3 py-2 text-rock-700 hover:bg-rock-50"
               >
@@ -338,15 +339,13 @@ export function CalendarExportButtons({
                   />
                 </svg>
                 {m.exportMenu.googleTour}
-                <span className="sr-only">{m.common.opensInNewTab}</span>
-              </a>
+              </ExternalLink>
               {googleRegUrl && (
-                <a
+                <ExternalLink
                   role="menuitem"
                   tabIndex={-1}
                   href={googleRegUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  locale={locale}
                   onClick={() => setOpen(false)}
                   className="flex items-center gap-2 px-3 py-2 text-rock-700 hover:bg-rock-50"
                 >
@@ -365,8 +364,7 @@ export function CalendarExportButtons({
                     />
                   </svg>
                   {m.exportMenu.googleRegistration}
-                  <span className="sr-only">{m.common.opensInNewTab}</span>
-                </a>
+                </ExternalLink>
               )}
               <div role="separator" className="border-t border-rock-100 my-1" />
               <button
