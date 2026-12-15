@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.27.1](https://github.com/weiligao/uto-touren/compare/v1.27.0...v1.27.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* remove the trail-marking icons from hiking grades ([#299](https://github.com/weiligao/uto-touren/issues/299)) ([92da31c](https://github.com/weiligao/uto-touren/commit/92da31c4d344aa886ef16fc872f4934e9208f513))
+
 ## [1.27.0](https://github.com/weiligao/uto-touren/compare/v1.26.2...v1.27.0) (2026-12-15)
 
 
