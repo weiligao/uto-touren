@@ -8,7 +8,6 @@ import type { Tour } from "@/lib/types";
 import { isKurs } from "@/lib/utils";
 import type { RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { Difficulty } from "./Difficulty";
 import { CalendarExportButtons } from "./IcsButton";
 import { TourTitle } from "./TourTitle";
 
@@ -236,9 +235,7 @@ export function TourTooltip({
         </div>
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.difficulty}</dt>
-          <dd className="text-rock-800">
-            <Difficulty value={tour.difficulty} />
-          </dd>
+          <dd className="text-rock-800">{orUnknown(m, tour.difficulty)}</dd>
         </div>
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.group}</dt>

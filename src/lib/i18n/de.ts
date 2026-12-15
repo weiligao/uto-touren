@@ -1,6 +1,5 @@
 import { STATUS_ARIA_LABELS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
 import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
-import type { TrailMarking } from "@/lib/trail-marking";
 import type { TourStatus } from "@/lib/types";
 
 /**
@@ -22,12 +21,6 @@ const TOUR_TYPE_SHORT: ReadonlyMap<string, string> = new Map(
 const TOUR_TYPE_PAGE_TEXT: ReadonlyMap<string, { name: string; intro: string }> = new Map(
   TOUR_TYPE_PAGES.map((page) => [page.slug, { name: page.name, intro: page.intro }]),
 );
-
-const TRAIL_MARKINGS: Record<TrailMarking, string> = {
-  hiking_trail: "Wanderweg",
-  mountain_hiking_trail: "Bergwanderweg",
-  alpine_hiking_trail: "Alpinwanderweg",
-};
 
 const STATUS: Record<TourStatus, string> = STATUS_LABELS;
 const STATUS_SPOKEN: Record<TourStatus, string> = STATUS_ARIA_LABELS;
@@ -92,7 +85,6 @@ export const de = {
     eventType: (value: string): string => value,
     status: STATUS,
     statusSpoken: STATUS_SPOKEN,
-    trailMarking: TRAIL_MARKINGS,
     duration: (days: number): string => (days === 1 ? "1 Tag" : `${days} Tage`),
     /** Monday first; key is the JS day of the week (0 = Sunday). */
     weekdays: [

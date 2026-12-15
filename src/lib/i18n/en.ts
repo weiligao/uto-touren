@@ -140,11 +140,6 @@ export const en: Messages = {
     eventType: (value) => EVENT_TYPES[value] ?? value,
     status: STATUS,
     statusSpoken: STATUS_SPOKEN,
-    trailMarking: {
-      hiking_trail: "Hiking trail",
-      mountain_hiking_trail: "Mountain hiking trail",
-      alpine_hiking_trail: "Alpine hiking trail",
-    },
     duration: (days) => (days === 1 ? "1 day" : `${days} days`),
     weekdays: [
       { key: 1, short: "Mon", long: "Monday" },
