@@ -7,7 +7,6 @@ import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import { isKurs } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { Difficulty } from "./Difficulty";
 import { CalendarExportButtons } from "./IcsButton";
 import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
@@ -103,7 +102,7 @@ const TourRow = memo(function TourRow({
           {m.data.duration(tour.duration_days)}
         </td>
         <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-rock-700">
-          <Difficulty value={tour.difficulty} />
+          {orUnknown(m, tour.difficulty)}
         </td>
         <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(m, tour.group)}</td>
         <td className="px-4 py-3 text-rock-900">
@@ -167,9 +166,7 @@ const TourRow = memo(function TourRow({
             </div>
             <div>
               <dt className="font-medium text-rock-500">{m.table.columns.difficulty}</dt>
-              <dd className="text-rock-800">
-                <Difficulty value={tour.difficulty} />
-              </dd>
+              <dd className="text-rock-800">{orUnknown(m, tour.difficulty)}</dd>
             </div>
             <div>
               <dt className="font-medium text-rock-500">{m.table.columns.group}</dt>

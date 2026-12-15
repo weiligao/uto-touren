@@ -7,7 +7,7 @@
 /*
  * Palette taken from the Swiss national map: cool paper, green-black ink ("rock"),
  * glacier blue for everything interactive. "blaze" is the red of the white-red-white
- * trail marker and is used only in the logo and trail markings, never as a UI color,
+ * trail marker and is used only in the logo, never as a UI color,
  * so it can't be confused with the red "full/canceled" status. "contour" is
  * decorative only.
  *
