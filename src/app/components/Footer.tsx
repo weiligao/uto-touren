@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/app/components/ExternalLink";
 import { getMessages, localePath, type Locale } from "@/lib/i18n";
 import { TOUR_TYPE_PAGES, tourTypePath } from "@/lib/tour-type-pages";
 import Link from "next/link";
@@ -40,28 +41,24 @@ export function Footer({ locale }: { locale: Locale }) {
             <Link href={localePath(locale, "/mcp")} className="hover:text-rock-700 hover:underline">
               {m.footer.mcp}
             </Link>
-            <a
+            <ExternalLink
               href="https://github.com/weiligao/uto-touren"
-              target="_blank"
-              rel="noopener noreferrer"
+              locale={locale}
               className="hover:text-rock-700 hover:underline"
             >
               {m.footer.github}
-              <span className="sr-only">{m.common.opensInNewTab}</span>
-            </a>
+            </ExternalLink>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-rock-500">
             <ThemeSwitcher />
             <span className="tabular-nums">{process.env.NEXT_PUBLIC_APP_VERSION}</span>
-            <a
+            <ExternalLink
               href="https://github.com/weiligao/uto-touren/releases"
-              target="_blank"
-              rel="noopener noreferrer"
+              locale={locale}
               className="hover:text-rock-700 hover:underline"
             >
               {m.footer.releaseNotes}
-              <span className="sr-only">{m.common.opensInNewTab}</span>
-            </a>
+            </ExternalLink>
           </div>
         </div>
       </div>

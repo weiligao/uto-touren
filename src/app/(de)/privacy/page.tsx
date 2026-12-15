@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/app/components/ExternalLink";
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { GermanOnlyNote } from "@/app/components/GermanOnlyNote";
 import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
@@ -42,25 +43,13 @@ export default function PrivacyPage() {
             <p>
               Verantwortlich für die Datenverarbeitung im Zusammenhang mit UtoTouren ist die Person, die diese Anwendung
               unter dem GitHub-Konto{" "}
-              <a
-                href="https://github.com/weiligao"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao" locale="de">
                 github.com/weiligao
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               betreibt. Für alle datenschutzrelevanten Anfragen verwende bitte den{" "}
-              <a
-                href="https://github.com/weiligao/uto-touren/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao/uto-touren/issues" locale="de">
                 GitHub Issue Tracker
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
           </section>
@@ -95,29 +84,17 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Hosting und Server-Logs (Vercel)</h2>
             <p>
               Diese Anwendung wird von{" "}
-              <a
-                href="https://vercel.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://vercel.com" locale="de">
                 Vercel Inc.
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               (650 California Street, San Francisco, CA 94108, USA) gehostet. Wie jeder Webhoster erfasst Vercel beim
               Abruf einer Seite automatisch Standard-Server-Logdaten. Dazu gehören IP-Adresse, Browsertyp, verweisende
               URL sowie Datum und Uhrzeit des Zugriffs. Diese Verarbeitung stützt sich auf unser berechtigtes Interesse
               am Betrieb eines funktionalen und sicheren Dienstes (Art. 31 nDSG). Logdaten werden von Vercel gemäss
               deren eigenen Richtlinien aufbewahrt und unterliegen der{" "}
-              <a
-                href="https://vercel.com/legal/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://vercel.com/legal/privacy-policy" locale="de">
                 Datenschutzerklärung von Vercel
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
             <p className="mt-2">
@@ -140,15 +117,9 @@ export default function PrivacyPage() {
               Tourendetails (z. B. beim Kalenderexport) begrenzt. Dazu speichern wir einen mit einem geheimen Schlüssel
               gebildeten Hashwert (HMAC-SHA-256) der IP-Adresse – nie die IP-Adresse selbst – zusammen mit einem
               Anfragezähler für höchstens etwa zwei Minuten in unserer Datenbank bei{" "}
-              <a
-                href="https://upstash.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://upstash.com" locale="de">
                 Upstash
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               . Diese Verarbeitung stützt sich auf unser berechtigtes Interesse am Schutz des Dienstes (Art. 31 nDSG).
               Welche Daten der verwendete KI-Assistent selbst verarbeitet, richtet sich nach den Bestimmungen seines
               Anbieters.
@@ -162,30 +133,18 @@ export default function PrivacyPage() {
               Swiss-U.S. Data Privacy Framework zertifiziert; die Schweiz anerkennt für Unternehmen mit dieser
               Zertifizierung seit dem 15. September 2024 einen angemessenen Datenschutz. Ergänzend setzt Vercel
               Standardvertragsklauseln (SCC) ein. Einzelheiten findest du in der{" "}
-              <a
-                href="https://vercel.com/legal/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://vercel.com/legal/privacy-policy" locale="de">
                 Datenschutzerklärung von Vercel
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
             <p className="mt-2">
               Die Datenbank für den Zwischenspeicher und die Anfragebegrenzung wird von Upstash in einem Rechenzentrum
               in Frankfurt am Main (Deutschland) betrieben. Deutschland verfügt gemäss Schweizer Datenschutzrecht über
               einen angemessenen Datenschutz (Anhang 1 der Datenschutzverordnung, DSV). Einzelheiten findest du in der{" "}
-              <a
-                href="https://upstash.com/trust/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://upstash.com/trust/privacy" locale="de">
                 Datenschutzerklärung von Upstash
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
           </section>
@@ -194,15 +153,9 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Drittanbieter-Datenquelle</h2>
             <p>
               UtoTouren zeigt Tourdaten an, die von{" "}
-              <a
-                href="https://www.sac-uto.ch"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://www.sac-uto.ch" locale="de">
                 sac-uto.ch
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               , der Website der SAC-Sektion Uto, abgerufen werden. Es werden ausschliesslich öffentlich zugängliche
               Tourenlisten abgerufen, zwischengespeichert und auf dieser Website sowie über die MCP-Schnittstelle
               angezeigt. Diese enthalten die Namen der Tourenleiterinnen und Tourenleiter, wie sie auf sac-uto.ch
@@ -241,25 +194,13 @@ export default function PrivacyPage() {
             <p className="mt-2">
               Da UtoTouren selbst keine personenbezogenen Daten speichert, müssen die meisten dieser Rechte für
               Server-Logdaten direkt bei Vercel geltend gemacht werden. Um uns zu kontaktieren, nutze den{" "}
-              <a
-                href="https://github.com/weiligao/uto-touren/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao/uto-touren/issues" locale="de">
                 GitHub Issue Tracker
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               . Du hast ausserdem das Recht, beim{" "}
-              <a
-                href="https://www.edoeb.admin.ch"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://www.edoeb.admin.ch" locale="de">
                 Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB)
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               Beschwerde einzureichen.
             </p>
           </section>

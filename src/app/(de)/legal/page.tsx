@@ -1,3 +1,4 @@
+import { ExternalLink } from "@/app/components/ExternalLink";
 import { BackToHomeLink } from "@/app/components/BackToHomeLink";
 import { GermanOnlyNote } from "@/app/components/GermanOnlyNote";
 import { DEFAULT_LOCALE, localePath } from "@/lib/i18n";
@@ -29,15 +30,9 @@ export default function LegalPage() {
               UtoTouren ist eine kostenlose, quelloffene, nicht-kommerzielle Webanwendung, mit der Nutzer Tourenlisten
               der SAC-Sektion Uto suchen, filtern und als Kalenderdateien exportieren können. Der Quellcode ist
               öffentlich verfügbar unter{" "}
-              <a
-                href="https://github.com/weiligao/uto-touren"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao/uto-touren" locale="de">
                 github.com/weiligao/uto-touren
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
           </section>
@@ -55,30 +50,18 @@ export default function LegalPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Datenquelle und Genauigkeit</h2>
             <p>
               Die von UtoTouren angezeigten Tourdaten werden von{" "}
-              <a
-                href="https://www.sac-uto.ch"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://www.sac-uto.ch" locale="de">
                 sac-uto.ch
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               , der offiziellen Website der SAC-Sektion Uto, abgerufen. Die angezeigten Daten sind Eigentum der
               SAC-Sektion Uto.
             </p>
             <p className="mt-2">
               UtoTouren übernimmt keine Gewähr für die Richtigkeit, Vollständigkeit, Aktualität oder Verfügbarkeit der
               Daten. Überprüfe Tourdetails stets direkt auf der{" "}
-              <a
-                href="https://www.sac-uto.ch"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://www.sac-uto.ch" locale="de">
                 offiziellen SAC-Uto-Website
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>{" "}
+              </ExternalLink>{" "}
               bevor du Planungen vornimmst.
             </p>
           </section>
@@ -126,15 +109,9 @@ export default function LegalPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Open-Source-Lizenz</h2>
             <p>
               UtoTouren steht unter der{" "}
-              <a
-                href="https://github.com/weiligao/uto-touren/blob/main/LICENSE"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao/uto-touren/blob/main/LICENSE" locale="de">
                 MIT-Lizenz
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
           </section>
@@ -152,15 +129,9 @@ export default function LegalPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Kontakt</h2>
             <p>
               Für rechtliche Anfragen oder zur Meldung von Problemen eröffne bitte ein Issue im{" "}
-              <a
-                href="https://github.com/weiligao/uto-touren/issues"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
-              >
+              <ExternalLink href="https://github.com/weiligao/uto-touren/issues" locale="de">
                 GitHub-Repository
-                <span className="sr-only"> (öffnet neuen Tab)</span>
-              </a>
+              </ExternalLink>
               .
             </p>
           </section>
