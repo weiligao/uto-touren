@@ -21,7 +21,7 @@ export default function LegalPage() {
         <BackToHomeLink locale={DEFAULT_LOCALE} />
         <GermanOnlyNote />
         <h1 className="text-2xl font-bold text-rock-900 mb-2">Impressum</h1>
-        <p className="text-sm text-rock-500 mb-8">Stand: März 2026</p>
+        <p className="text-sm text-rock-500 mb-8">Stand: Dezember 2026</p>
 
         <div className="prose prose-sm prose-gray max-w-none space-y-6 text-rock-700">
           <section>
@@ -98,10 +98,10 @@ export default function LegalPage() {
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Haftungsausschluss</h2>
             <p>
-              UtoTouren wird &quot;wie besehen&quot; ohne jegliche Gewährleistung bereitgestellt. Der Autor übernimmt
-              keine Haftung für Verluste, Schäden oder Unannehmlichkeiten, die aus der Nutzung dieser Anwendung oder dem
+              UtoTouren wird «wie besehen» ohne jegliche Gewährleistung bereitgestellt. Der Autor übernimmt keine
+              Haftung für Verluste, Schäden oder Unannehmlichkeiten, die aus der Nutzung dieser Anwendung oder dem
               Vertrauen auf die darin angezeigten Informationen entstehen. Die Nutzung von Bergtoureninformationen ist
-              mit inhärenten Risiken verbunden — konsultiere stets offizielle Quellen und qualifizierte Bergführer.
+              mit inhärenten Risiken verbunden. Konsultiere stets offizielle Quellen und qualifizierte Bergführer.
             </p>
           </section>
 

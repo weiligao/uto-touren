@@ -104,7 +104,7 @@ export default function PrivacyPage() {
             </p>
             <p className="mt-2">
               UtoTouren verwendet ausserdem <strong>Vercel Analytics</strong> und <strong>Vercel Speed Insights</strong>
-              , um aggregierte, anonymisierte Nutzungsdaten zu erheben — darunter Seitenaufrufe, allgemeine geografische
+              , um aggregierte, anonymisierte Nutzungsdaten zu erheben, darunter Seitenaufrufe, allgemeine geografische
               Regionen sowie Core-Web-Vitals-Metriken zur Leistungsüberwachung. Diese Dienste verwenden keine Cookies,
               erheben keine personenbezogenen Daten und ermöglichen keine Identifizierung einzelner Nutzer.
             </p>
