@@ -50,6 +50,10 @@ test.describe("favorites", () => {
       ),
     ).toBeVisible();
     await expect(page.getByText(EMPTY_HINT)).toBeHidden();
+    // The calendar shows the same hint, as it has no empty state of its own.
+    await page.getByRole("tab", { name: "Kalender" }).click();
+    await expect(page.getByText(/^Du hast keine kommenden Favoriten\./)).toBeVisible();
+    await page.getByRole("tab", { name: "Tabelle" }).click();
 
     await page.getByRole("button", { name: "Erweiterte Filter" }).click();
     await page.getByRole("switch", { name: "Vergangene Touren anzeigen" }).click();
@@ -81,17 +85,19 @@ test.describe("favorites", () => {
     await page.goto("/");
     await expect(resultCount(page)).toBeVisible();
     const info = page.getByRole("button", { name: "Wo werden Favoriten gespeichert?" });
-    // Found through aria-controls: the stars' hover titles carry the same text.
+    // Found through aria-controls: the stars' hover titles carry the same text. A live
+    // region, so screen readers read the note when it opens.
     const note = page.locator(`[id="${await info.getAttribute("aria-controls")}"]`);
-    await expect(note).toBeHidden();
-    await expect(note).toHaveText(/^Favoriten werden nur in diesem Browser gespeichert/);
+    await expect(note).toHaveAttribute("role", "status");
+    await expect(note).toHaveText("");
 
     await info.click();
     await expect(info).toHaveAttribute("aria-expanded", "true");
+    await expect(note).toHaveText(/^Favoriten werden nur in diesem Browser gespeichert/);
     await expect(note).toBeVisible();
 
     await info.press("Escape");
-    await expect(note).toBeHidden();
+    await expect(note).toHaveText("");
     await expect(info).toHaveAttribute("aria-expanded", "false");
   });
 });

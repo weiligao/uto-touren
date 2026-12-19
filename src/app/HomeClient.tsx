@@ -223,7 +223,13 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
                     emptyHint={favoritesEmptyHint}
                   />
                 ) : (
-                  <CalendarView tours={visibleTours} year={calendarYear} />
+                  <>
+                    {/* The calendar has no empty state of its own; say why it shows nothing. */}
+                    {favoritesEmptyHint && (
+                      <p className="px-6 py-4 border-b border-rock-200 text-sm text-rock-600">{favoritesEmptyHint}</p>
+                    )}
+                    <CalendarView tours={visibleTours} year={calendarYear} />
+                  </>
                 )}
               </div>
             </div>

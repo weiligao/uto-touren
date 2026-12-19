@@ -241,13 +241,15 @@ export const ResultsHeader = memo(function ResultsHeader({
               </svg>
             </button>
           </FilterRow>
-          <p
-            id={favoritesInfoId}
-            hidden={!favoritesInfoOpen}
-            className="mt-1.5 ml-1 sm:ml-[150px] max-w-md rounded-md border border-rock-200 bg-surface px-3 py-2 text-xs text-rock-700"
-          >
-            {m.favorites.storageNote}
-          </p>
+          {/* A live region that is always in the page and gets the note only while open,
+              so screen readers read the note out when the button opens it. */}
+          <div id={favoritesInfoId} role="status">
+            {favoritesInfoOpen && (
+              <p className="mt-1.5 ml-1 sm:ml-[150px] max-w-md rounded-md border border-rock-200 bg-surface px-3 py-2 text-xs text-rock-700">
+                {m.favorites.storageNote}
+              </p>
+            )}
+          </div>
         </div>
 
         <ChipFilterRow
