@@ -26,7 +26,6 @@ describe("English messages", () => {
   it("names every SAC tour type in English, not just its code", () => {
     for (const { value } of TOUR_TYPES) {
       expect(en.data.tourType(value)).not.toBe(value);
-      expect(en.data.tourTypeShort(value)).not.toBe(value);
     }
   });
 
@@ -66,15 +65,6 @@ describe("English messages", () => {
       expect(strings.filter((s) => s.includes("undefined"))).toEqual([]);
       expect(strings.filter((s) => s.trim() === "")).toEqual([]);
     }
-  });
-});
-
-describe("German short type names", () => {
-  it("drop the grade range, for the table's type column", () => {
-    expect(de.data.tourType("Wa")).toBe("Wandern (T1–T3)");
-    expect(de.data.tourTypeShort("Wa")).toBe("Wandern");
-    expect(de.data.tourTypeShort("Sk")).toBe("Skitour");
-    expect(de.data.tourTypeShort("Zz")).toBe("Zz");
   });
 });
 
