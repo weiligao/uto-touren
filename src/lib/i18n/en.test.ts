@@ -76,6 +76,15 @@ describe("German short type names", () => {
     expect(de.data.tourTypeShort("Sk")).toBe("Skitour");
     expect(de.data.tourTypeShort("Zz")).toBe("Zz");
   });
+
+  it("are the same in English: only the grade range is dropped", () => {
+    expect(en.data.tourTypeShort("Wa")).toBe("Hike");
+    expect(en.data.tourTypeShort("Ks")).toBe("Via ferrata tour");
+    expect(en.data.tourTypeShort("Mb")).toBe("Mountain bike tour");
+    for (const { value } of TOUR_TYPES) {
+      expect(en.data.tourTypeShort(value)).toBe(en.data.tourType(value).replace(/ \(T\d–T\d\)$/, ""));
+    }
+  });
 });
 
 describe("locale paths", () => {
