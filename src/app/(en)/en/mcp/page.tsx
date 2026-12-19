@@ -45,7 +45,7 @@ export default function EnglishMcpPage() {
                 Model Context Protocol (MCP)
               </ExternalLink>{" "}
               is an open standard that lets AI assistants use outside data. Through UtoTouren&apos;s MCP interface, an
-              assistant can query the same tour data you see on this website, for example: “Which high-alpine tours up
+              assistant can query the same tour data you see on this website, for example: “Which high alpine tours up
               to ZS with free places are there in July?” or “How often has Piz Palü been offered since 2015?”
             </p>
             <p className="mt-2">The interface is public and needs no sign-in.</p>
