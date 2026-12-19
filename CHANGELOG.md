@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.1](https://github.com/weiligao/uto-touren/compare/v1.29.0...v1.29.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* use the filter's tour type names in the table, minus the grade range ([#310](https://github.com/weiligao/uto-touren/issues/310)) ([e79aacb](https://github.com/weiligao/uto-touren/commit/e79aacbe5cb4fb5e8ca33b24e404f1d539be5554))
+
 ## [1.29.0](https://github.com/weiligao/uto-touren/compare/v1.28.0...v1.29.0) (2026-12-19)
 
 
