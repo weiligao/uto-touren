@@ -116,6 +116,8 @@ export const ResultsHeader = memo(function ResultsHeader({
   const leaderLabelId = useId();
   const titleLabelId = useId();
   const favoritesLabelId = useId();
+  const favoritesInfoId = useId();
+  const [favoritesInfoOpen, setFavoritesInfoOpen] = useState(false);
   const m = useMessages();
   const unknownIfEmpty = (value: string) => (value ? undefined : m.common.unknown);
   const weekdayByKey = new Map(m.data.weekdays.map((d) => [d.key, d]));
@@ -195,23 +197,58 @@ export const ResultsHeader = memo(function ResultsHeader({
         className="border-t border-rock-100 bg-rock-50/60 px-6 py-4 flex flex-col gap-4"
       >
         {/* Always shown, even without favorites, so the feature can be found. */}
-        <FilterRow
-          labelId={favoritesLabelId}
-          label={m.favorites.filterLabel}
-          hasActive={filters.favoritesOnly}
-          onReset={() => filters.setFavoritesOnly(false)}
-          resetLabel={m.favorites.filterReset}
-        >
-          <button
-            type="button"
-            aria-pressed={filters.favoritesOnly}
-            onClick={() => filters.setFavoritesOnly(!filters.favoritesOnly)}
-            className={`${chipBase} ${filters.favoritesOnly ? chipActive : chipInactive}`}
+        <div>
+          <FilterRow
+            labelId={favoritesLabelId}
+            label={m.favorites.filterLabel}
+            hasActive={filters.favoritesOnly}
+            onReset={() => filters.setFavoritesOnly(false)}
+            resetLabel={m.favorites.filterReset}
           >
-            <StarIcon className="h-3 w-3" />
-            {m.favorites.onlyFavorites(favoriteCount)}
-          </button>
-        </FilterRow>
+            <button
+              type="button"
+              aria-pressed={filters.favoritesOnly}
+              onClick={() => filters.setFavoritesOnly(!filters.favoritesOnly)}
+              className={`${chipBase} ${filters.favoritesOnly ? chipActive : chipInactive}`}
+            >
+              <StarIcon className="h-3 w-3" />
+              {m.favorites.onlyFavorites(favoriteCount)}
+            </button>
+            {/* A toggletip: opened by click, tap or keyboard, so it works without hover. */}
+            <button
+              type="button"
+              aria-label={m.favorites.storageInfo}
+              aria-expanded={favoritesInfoOpen}
+              aria-controls={favoritesInfoId}
+              onClick={() => setFavoritesInfoOpen((open) => !open)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  setFavoritesInfoOpen(false);
+                }
+              }}
+              className="inline-flex shrink-0 items-center justify-center h-6 w-6 rounded-full text-rock-500 hover:text-rock-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path strokeLinecap="round" d="M12 11v5M12 8h.01" />
+              </svg>
+            </button>
+          </FilterRow>
+          <p
+            id={favoritesInfoId}
+            hidden={!favoritesInfoOpen}
+            className="mt-1.5 ml-1 sm:ml-[150px] max-w-md rounded-md border border-rock-200 bg-surface px-3 py-2 text-xs text-rock-700"
+          >
+            {m.favorites.storageNote}
+          </p>
+        </div>
 
         <ChipFilterRow
           label={m.filters.status.label}

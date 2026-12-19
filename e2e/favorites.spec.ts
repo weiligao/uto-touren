@@ -47,4 +47,25 @@ test.describe("favorites", () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: /^Tour öffnen: .+ \(Offen, Favorit\)$/ }).first()).toBeVisible();
   });
+
+  test("the info button says favorites stay in this browser, and Escape closes it", async ({
+    page,
+    tourApi: _tourApi,
+  }) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    const info = page.getByRole("button", { name: "Wo werden Favoriten gespeichert?" });
+    // Found through aria-controls: the stars' hover titles carry the same text.
+    const note = page.locator(`[id="${await info.getAttribute("aria-controls")}"]`);
+    await expect(note).toBeHidden();
+    await expect(note).toHaveText(/^Favoriten werden nur in diesem Browser gespeichert/);
+
+    await info.click();
+    await expect(info).toHaveAttribute("aria-expanded", "true");
+    await expect(note).toBeVisible();
+
+    await info.press("Escape");
+    await expect(note).toBeHidden();
+    await expect(info).toHaveAttribute("aria-expanded", "false");
+  });
 });

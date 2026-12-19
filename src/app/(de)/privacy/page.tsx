@@ -31,10 +31,10 @@ export default function PrivacyPage() {
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
               Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
-              «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) und ob du den
-              Hinweis auf die andere Sprachversion ausgeblendet hast, bleiben nur in deinem Browser gespeichert, ebenso
-              deine als Favoriten markierten Touren. Diese Erklärung entspricht den Anforderungen des Schweizer
-              Bundesgesetzes über den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
+              «Anfragebegrenzung und MCP-Schnittstelle»). Einstellungen wie die Darstellung und deine Favoriten bleiben
+              nur in deinem Browser gespeichert (siehe «Von uns selbst erhobene Daten»). Diese Erklärung entspricht den
+              Anforderungen des Schweizer Bundesgesetzes über den Datenschutz (nDSG / revDSG), in Kraft seit 1.
+              September 2023.
             </p>
           </section>
 
@@ -63,28 +63,26 @@ export default function PrivacyPage() {
               <li>Von uns gesetzte Cookies zur Verfolgung oder Identifizierung</li>
             </ul>
             <p className="mt-2">
-              Wählst du in der Fusszeile unter «Darstellung» die Einstellung «Hell» oder «Dunkel», speichert dein
-              Browser diese Wahl lokal (localStorage, Eintrag «theme»), damit sie beim nächsten Besuch gilt. Der Eintrag
-              enthält nur «light» oder «dark», wird nie an uns oder Dritte übertragen und wird gelöscht, sobald du
-              «Automatisch» wählst oder die Website-Daten in deinem Browser löschst. Ohne deine Wahl wird nichts
-              gespeichert.
+              Einige Angaben speichert dein Browser lokal (localStorage), damit sie beim nächsten Besuch noch gelten.
+              Sie bleiben auf deinem Gerät, werden nie an uns oder Dritte übertragen und verschwinden, wenn du die
+              Website-Daten in deinem Browser löschst. Gespeichert wird nur, was du selbst wählst:
             </p>
-            <p className="mt-2">
-              Bevorzugt dein Browser die andere Sprache als die angezeigte Seite (Englisch auf einer deutschen Seite
-              oder Deutsch auf einer englischen), weist ein kleiner Hinweis am unteren Rand auf die andere Sprachversion
-              hin. Dafür prüft die Seite in deinem Browser die bevorzugten Sprachen, die dein Browser ohnehin mitteilt;
-              diese Angabe wird weder gespeichert noch übertragen. Blendest du den Hinweis aus oder wechselst du die
-              Sprache, speichert dein Browser das lokal (localStorage, Eintrag «language-suggestion», Wert «dismissed»),
-              damit der Hinweis nicht wieder erscheint. Auch dieser Eintrag wird nie an uns oder Dritte übertragen und
-              verschwindet, wenn du die Website-Daten in deinem Browser löschst.
-            </p>
-            <p className="mt-2">
-              Markierst du Touren mit dem Stern als Favoriten, speichert dein Browser die SAC-Tournummern dieser Touren
-              lokal (localStorage, Eintrag «favorite-tours»), damit du sie beim nächsten Besuch wiederfindest. Der
-              Filter «Nur Favoriten» wird ebenfalls in deinem Browser angewendet. Die Liste wird nie an uns oder Dritte
-              übertragen, ist nur auf diesem Gerät und in diesem Browser verfügbar, ist leer, sobald du alle Sterne
-              entfernst, und verschwindet, wenn du die Website-Daten in deinem Browser löschst.
-            </p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>
+                <strong>Darstellung:</strong> Eintrag «theme» mit «light» oder «dark», wenn du in der Fusszeile «Hell»
+                oder «Dunkel» wählst. Mit «Automatisch» wird der Eintrag gelöscht.
+              </li>
+              <li>
+                <strong>Sprachhinweis:</strong> Eintrag «language-suggestion» mit «dismissed», wenn du den Hinweis auf
+                die andere Sprachversion ausblendest oder die Sprache wechselst. Ob der Hinweis erscheint, entscheidet
+                die Seite anhand der bevorzugten Sprachen, die dein Browser ohnehin mitteilt; diese Angabe wird weder
+                gespeichert noch übertragen.
+              </li>
+              <li>
+                <strong>Favoriten:</strong> Eintrag «favorite-tours» mit den SAC-Tournummern der Touren, die du mit dem
+                Stern markierst. Sie sind nur in diesem Browser verfügbar, nicht auf anderen Geräten.
+              </li>
+            </ul>
           </section>
 
           <section>

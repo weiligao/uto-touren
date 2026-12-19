@@ -248,6 +248,8 @@ export const en: Messages = {
   favorites: {
     toggle: (title) => `Favorite: ${title}`,
     marked: "favorite",
+    storageNote: "Favorites are saved in this browser only and don't sync across your devices.",
+    storageInfo: "Where are favorites saved?",
     filterLabel: "Favorites",
     filterReset: "Reset favorites filter",
     onlyFavorites: (n) => `Favorites only (${n})`,

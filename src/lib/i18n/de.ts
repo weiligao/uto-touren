@@ -205,6 +205,10 @@ export const de = {
     toggle: (title: string): string => `Favorit: ${title}`,
     /** Added to a calendar entry's name when the tour is a favorite. */
     marked: "Favorit",
+    /** Where favorites are kept: hover tooltip of the star, and the filter's info note. */
+    storageNote:
+      "Favoriten werden nur in diesem Browser gespeichert und nicht mit deinen anderen Geräten synchronisiert.",
+    storageInfo: "Wo werden Favoriten gespeichert?",
     filterLabel: "Favoriten",
     filterReset: "Favoritenfilter zurücksetzen",
     onlyFavorites: (n: number): string => `Nur Favoriten (${n})`,

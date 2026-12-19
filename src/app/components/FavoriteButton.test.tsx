@@ -39,6 +39,16 @@ describe("FavoriteButton", () => {
     expect(screen.getByRole("button", { name: "Favorit: Piz Palü" }).getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("tells on hover that favorites stay in this browser, without adding to the spoken name", async () => {
+    const FavoriteButton = await loadButton();
+    render(<FavoriteButton tour={tour("1", "Piz Palü")} />);
+
+    const button = screen.getByRole("button", { name: "Favorit: Piz Palü" });
+    expect(button.querySelector("svg[aria-hidden='true'] > title")?.textContent).toBe(
+      "Favoriten werden nur in diesem Browser gespeichert und nicht mit deinen anderen Geräten synchronisiert.",
+    );
+  });
+
   it("stores the tour number and updates every star of that tour", async () => {
     const FavoriteButton = await loadButton();
     const user = userEvent.setup();
