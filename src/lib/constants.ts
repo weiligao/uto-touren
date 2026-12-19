@@ -165,10 +165,13 @@ export const DIFFICULTY_ORDER: readonly string[] = DIFFICULTY_SCALES.flatMap((sc
  *   export menus; only meant to stop scripts.
  * - auth: every request that signs in, creates or changes an account. One sign-in
  *   takes two requests.
+ * - favorites: adding or removing a favorite. Generous for someone starring many
+ *   tours in a row; only meant to stop scripts.
  */
 export const RATE_LIMITS = {
   mcp: 60,
   mcpDetails: 10,
   tourDetailApi: 30,
   auth: 10,
+  favorites: 60,
 } as const;

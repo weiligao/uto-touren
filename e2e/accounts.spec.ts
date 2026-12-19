@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { CDPSession, Page } from "@playwright/test";
-import { expect, test, WCAG_TAGS } from "./fixtures";
+import { expect, resultCount, test, WCAG_TAGS } from "./fixtures";
 
 // Runs against the app server with a writable fake Redis (e2e/start-servers.mjs), so
 // accounts, sessions and passkeys are really stored. Passkeys come from Chromium's
@@ -148,4 +148,85 @@ test("the account page has no WCAG 2.2 AA violations detected by axe", async ({ 
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(violations.map((v) => `${v.id} (${v.impact}): ${v.help}`)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test.describe("favorites in the account", () => {
+  const EMPTY_HINT = "Du hast noch keine Favoriten. Markiere Touren mit dem Stern.";
+
+  test("are saved in the account: they survive a reload, signing out hides them, signing in brings them back", async ({
+    page,
+    tourApi: _tourApi,
+  }) => {
+    await addAuthenticator(page);
+    await createAccount(page, "/");
+    await expect(resultCount(page)).toBeVisible();
+    const stars = page.getByRole("button", { name: /^Favorit: / });
+    const name = (await stars.first().getAttribute("aria-label")) ?? "";
+    const star = page.getByRole("button", { name, exact: true });
+    await star.click();
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+
+    await page.reload();
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+    const onlyFavorites = page.getByRole("button", { name: "Nur Favoriten (1)" });
+    await onlyFavorites.click();
+    await expect(page).toHaveURL(/[?&]favorites=1\b/);
+    await expect(stars).toHaveCount(1);
+
+    // Signed out, the list asks to sign in; signed in again, the favorite is back.
+    await page.goto("/account");
+    await page.getByRole("button", { name: "Abmelden" }).click();
+    await expect(header(page).getByRole("link", { name: "Anmelden" })).toBeVisible();
+    await page.goto("/?favorites=1");
+    await expect(page.getByText("Melde dich an, um deine Favoriten zu sehen.")).toBeVisible();
+    await page.getByRole("link", { name: "Melde dich an" }).click();
+    await page.getByRole("button", { name: "Mit Passkey anmelden" }).click();
+    await expect(page).toHaveURL(/\/\?favorites=1$/);
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+
+    // Removing the last favorite leaves the hint, not "no matches".
+    await star.click();
+    await expect(page.getByText(EMPTY_HINT)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Nur Favoriten (0)" })).toBeVisible();
+  });
+
+  test("with only past favorites, the hint says how to show them", async ({ page, tourApi: _tourApi }) => {
+    await addAuthenticator(page);
+    await createAccount(page);
+    // January of last year: past, and not loaded until past tours are shown. Tour
+    // numbers in the fixtures are the year followed by the month index.
+    const lastYear = new Date().getFullYear() - 1;
+    const res = await page.request.put(`/api/favorites/${lastYear}0`, { headers: { origin: "http://localhost:3102" } });
+    expect(res.status()).toBe(200);
+
+    await page.goto("/?favorites=1");
+    await expect(page.getByText(/^Du hast keine kommenden Favoriten\. Vergangene siehst du mit/)).toBeVisible();
+    await page.getByRole("tab", { name: "Kalender" }).click();
+    await expect(page.getByText(/^Du hast keine kommenden Favoriten\./)).toBeVisible();
+    await page.getByRole("tab", { name: "Tabelle" }).click();
+
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+    await page.getByRole("switch", { name: "Vergangene Touren anzeigen" }).click();
+    await expect(page.getByRole("button", { name: `Favorit: Testtour ${lastYear}-01` })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  test("a tour starred in the calendar dialog is marked in its calendar entry", async ({ page, tourApi: _tourApi }) => {
+    await addAuthenticator(page);
+    await createAccount(page, "/?view=calendar");
+    await page
+      .getByRole("button", { name: /^Tour öffnen: / })
+      .first()
+      .click();
+    const dialog = page.getByRole("dialog");
+    const star = dialog.getByRole("button", { name: "Favorit", exact: true });
+    await star.click();
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("button", { name: /^Tour öffnen: .+ \(Offen, Favorit\)$/ }).first()).toBeVisible();
+  });
 });

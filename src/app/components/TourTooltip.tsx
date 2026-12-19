@@ -9,6 +9,7 @@ import { isKurs } from "@/lib/utils";
 import type { RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
+import { FavoritesNotice } from "./FavoritesNotice";
 import { CalendarExportButtons } from "./IcsButton";
 import { TourTitle } from "./TourTitle";
 
@@ -193,7 +194,6 @@ export function TourTooltip({
         <p id={titleId} className="font-semibold text-sm text-rock-900">
           <TourTitle title={tour.title} url={tour.detail_url} />
         </p>
-        <FavoriteButton tour={tour} className="ml-auto" />
         <button
           ref={closeButtonRef}
           type="button"
@@ -248,7 +248,12 @@ export function TourTooltip({
           <dd className="text-rock-800">{orUnknown(m, tour.leader)}</dd>
         </div>
       </dl>
-      <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />
+      <FavoritesNotice scope="dialog" />
+      {/* Equal columns; the calendar button takes the whole row when a tour can't be a favorite. */}
+      <div className="mt-3 grid grid-flow-col auto-cols-fr gap-2">
+        <FavoriteButton tour={tour} scope="dialog" labeled />
+        <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />
+      </div>
     </div>
   );
 }

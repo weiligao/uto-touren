@@ -98,7 +98,7 @@ Cached tour data uses a year-dependent TTL in Redis:
 
 When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
-Accounts live in the same Redis database (`src/server/auth/`). An account has no name or email: a random ID (`user:<id>`), its passkeys (`user:<id>:passkeys`, with an index `passkey:<credential ID>`), optionally an HMAC of a Google account ID (`google:<hash>`), and its sessions (`session:<SHA-256 of the token>`, listed in `user:<id>:sessions`). Every account key expires 2 years after the account was last used, and each day of use pushes that back, so abandoned accounts disappear without a cleanup job. Sessions expire 180 days after their last use. WebAuthn challenges (`webauthn:challenge:<id>`) live 5 minutes and are read once.
+Accounts live in the same Redis database (`src/server/auth/`). An account has no name or email: a random ID (`user:<id>`), its passkeys (`user:<id>:passkeys`, with an index `passkey:<credential ID>`), optionally an HMAC of a Google account ID (`google:<hash>`), its sessions (`session:<SHA-256 of the token>`, listed in `user:<id>:sessions`), and its favorites (`user:<id>:favorites`, a set of SAC tour numbers, `src/server/favorites.ts`). Every account key expires 2 years after the account was last used, and each day of use pushes that back, so abandoned accounts disappear without a cleanup job. Sessions expire 180 days after their last use. WebAuthn challenges (`webauthn:challenge:<id>`) live 5 minutes and are read once.
 
 `GET /api/scrape` responses are also cached on Vercel's CDN: 1 hour for the current and next year (`s-maxage=3600`), 7 days for past years. Errors are never cached.
 
@@ -139,6 +139,9 @@ Tour detail pages are fetched only for tours already in the cache, and each is c
 | Sign out on this browser | `POST /api/auth/logout` | Same origin, rate limited | Deletes the session. |
 | Read the account | `GET /api/account` | Public | `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis. |
 | Delete the account, or one sign-in method | `DELETE /api/account`, `DELETE /api/account/passkeys/:id`, `DELETE /api/account/google` | Signed in, same origin, rate limited | Deleting the account removes every key and signs out everywhere. The last sign-in method can't be removed (409). |
+
+| Read the account's favorites | `GET /api/favorites` | Signed in | SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
+| Add or remove a favorite | `PUT /api/favorites/:tourNumber`, `DELETE /api/favorites/:tourNumber` | Signed in, same origin, rate limited | At most 1,000 favorites per account (409 beyond). |
 
 "Same origin" means the request's `Origin` header must be the site's own; with the SameSite=Lax session cookie, this stops other sites from changing an account.
 

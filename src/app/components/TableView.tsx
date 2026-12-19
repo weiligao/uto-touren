@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { EVENT_TYPE_KURS, EVENT_TYPE_TOUR, TABLE_ROWS_PER_PAGE } from "@/lib/constants";
 import { formatGroups, formatLongDate, orUnknown, type Messages } from "@/lib/i18n";
 import { useMessages } from "./LocaleProvider";
@@ -212,7 +214,7 @@ export function TableView({
   /** Show the tour type; off where every tour has the same type, e.g. a single-type page. */
   showType?: boolean;
   /** Replaces "no matches" when nothing is shown, e.g. while only favorites are shown and there are none. */
-  emptyHint?: string;
+  emptyHint?: ReactNode;
 }) {
   const m = useMessages();
   const columns = visibleColumns(showType);

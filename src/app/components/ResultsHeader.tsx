@@ -116,8 +116,6 @@ export const ResultsHeader = memo(function ResultsHeader({
   const leaderLabelId = useId();
   const titleLabelId = useId();
   const favoritesLabelId = useId();
-  const favoritesInfoId = useId();
-  const [favoritesInfoOpen, setFavoritesInfoOpen] = useState(false);
   const m = useMessages();
   const unknownIfEmpty = (value: string) => (value ? undefined : m.common.unknown);
   const weekdayByKey = new Map(m.data.weekdays.map((d) => [d.key, d]));
@@ -214,42 +212,7 @@ export const ResultsHeader = memo(function ResultsHeader({
               <StarIcon className="h-3 w-3" />
               {m.favorites.onlyFavorites(favoriteCount)}
             </button>
-            {/* A toggletip: opened by click, tap or keyboard, so it works without hover. */}
-            <button
-              type="button"
-              aria-label={m.favorites.storageInfo}
-              aria-expanded={favoritesInfoOpen}
-              aria-controls={favoritesInfoId}
-              onClick={() => setFavoritesInfoOpen((open) => !open)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  setFavoritesInfoOpen(false);
-                }
-              }}
-              className="inline-flex shrink-0 items-center justify-center h-6 w-6 rounded-full text-rock-500 hover:text-rock-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <circle cx="12" cy="12" r="9" />
-                <path strokeLinecap="round" d="M12 11v5M12 8h.01" />
-              </svg>
-            </button>
           </FilterRow>
-          {/* A live region that is always in the page and gets the note only while open,
-              so screen readers read the note out when the button opens it. */}
-          <div id={favoritesInfoId} role="status">
-            {favoritesInfoOpen && (
-              <p className="mt-1.5 ml-1 sm:ml-[150px] max-w-md rounded-md border border-rock-200 bg-surface px-3 py-2 text-xs text-rock-700">
-                {m.favorites.storageNote}
-              </p>
-            )}
-          </div>
         </div>
 
         <ChipFilterRow

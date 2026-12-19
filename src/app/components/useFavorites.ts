@@ -1,95 +1,118 @@
 "use client";
 
-import { FAVORITES_STORAGE_KEY, favoriteId, parseFavorites, serializeFavorites } from "@/lib/favorites";
+import { reloadAccount, useAccount } from "@/app/useAccount";
+import { favoriteId } from "@/lib/favorites";
 import type { Tour } from "@/lib/types";
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { showNotice, type NoticeScope } from "./noticeStore";
 
-// One store for the page: every star button and the filter read the same set.
-// Loaded from localStorage on first use; null until then.
-let favorites: ReadonlySet<string> | null = null;
-const listeners = new Set<() => void>();
+// One store for the page: every star, the filter and the calendar read the same set.
+// Loaded from /api/favorites once the account is known to be signed in.
 const EMPTY: ReadonlySet<string> = new Set();
+let favorites: ReadonlySet<string> | null = null;
+let loading: Promise<void> | null = null;
+const listeners = new Set<() => void>();
 
-function readStorage(): ReadonlySet<string> {
-  try {
-    return parseFavorites(localStorage.getItem(FAVORITES_STORAGE_KEY));
-  } catch {
-    return EMPTY; // storage blocked
-  }
-}
-
-function notify() {
+function set(next: ReadonlySet<string>) {
+  favorites = next;
   listeners.forEach((listener) => listener());
 }
 
-/** Another tab changed the favorites. */
-function onStorage(event: StorageEvent) {
-  if (event.key === FAVORITES_STORAGE_KEY || event.key === null) {
-    favorites = readStorage();
-    notify();
+function load(): Promise<void> {
+  loading ??= fetch("/api/favorites", { cache: "no-store" })
+    .then(async (res) => {
+      if (res.ok) {
+        set(new Set(((await res.json()) as { favorites: string[] }).favorites));
+      }
+    })
+    .catch(() => {
+      loading = null; // Try again on the next render that needs them.
+    });
+  return loading;
+}
+
+async function save(id: string, add: boolean, scope: NoticeScope) {
+  const before = favorites ?? EMPTY;
+  const next = new Set(before);
+  if (add) {
+    next.add(id);
+  } else {
+    next.delete(id);
+  }
+  set(next);
+  const res = await fetch(`/api/favorites/${id}`, { method: add ? "PUT" : "DELETE" }).catch(() => null);
+  if (res?.ok) {
+    return;
+  }
+  set(before);
+  if (res?.status === 401) {
+    // The session ended (signed out elsewhere, or the account was deleted).
+    await reloadAccount();
+    showNotice({ scope, kind: "signIn" });
+  } else {
+    showNotice({ scope, kind: "saveFailed" });
   }
 }
 
 function subscribe(listener: () => void) {
-  if (listeners.size === 0) {
-    window.addEventListener("storage", onStorage);
-  }
   listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      window.removeEventListener("storage", onStorage);
-    }
-  };
-}
-
-function getSnapshot(): ReadonlySet<string> {
-  favorites ??= readStorage();
-  return favorites;
-}
-
-// The server can't know the stored favorites: hydration starts with none, then the
-// stars fill in without a mismatch.
-const getServerSnapshot = () => EMPTY;
-
-function toggleId(id: string) {
-  const next = new Set(getSnapshot());
-  if (next.has(id)) {
-    next.delete(id);
-  } else {
-    next.add(id);
-  }
-  favorites = next;
-  try {
-    localStorage.setItem(FAVORITES_STORAGE_KEY, serializeFavorites(next));
-  } catch {
-    // Storage blocked: the favorite still applies to this page view.
-  }
-  notify();
+  return () => listeners.delete(listener);
 }
 
 export interface Favorites {
   favorites: ReadonlySet<string>;
+  /** "loading" until the account and its favorites are known. */
+  status: "loading" | "signedOut" | "ready";
   isFavorite: (tour: Tour) => boolean;
-  /** Add or remove the tour; a tour without an ID (see favoriteId) is ignored. */
-  toggle: (tour: Tour) => void;
+  /**
+   * Add or remove the tour, saved in the account. Signed out, it shows the sign-in
+   * notice in `scope` instead. A tour without an ID (see favoriteId) is ignored.
+   */
+  toggle: (tour: Tour, scope?: NoticeScope) => void;
 }
 
-/** The visitor's favorite tours, kept in this browser (see src/lib/favorites.ts). */
+/** The signed-in visitor's favorite tours (see src/server/favorites.ts). */
 export function useFavorites(): Favorites {
-  const current = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const account = useAccount();
+  const current = useSyncExternalStore(
+    subscribe,
+    () => favorites,
+    () => null,
+  );
+  const signedIn = account.status === "signedIn";
+  useEffect(() => {
+    if (signedIn) {
+      void load();
+    }
+  }, [signedIn]);
+
+  let status: Favorites["status"] = "loading";
+  if (account.status === "signedOut") {
+    status = "signedOut";
+  } else if (signedIn && current) {
+    status = "ready";
+  }
+  const shown = status === "ready" && current ? current : EMPTY;
   const isFavorite = useCallback(
     (tour: Tour) => {
       const id = favoriteId(tour);
-      return id !== null && current.has(id);
+      return id !== null && shown.has(id);
     },
-    [current],
+    [shown],
   );
-  const toggle = useCallback((tour: Tour) => {
-    const id = favoriteId(tour);
-    if (id !== null) {
-      toggleId(id);
-    }
-  }, []);
-  return { favorites: current, isFavorite, toggle };
+  const toggle = useCallback(
+    (tour: Tour, scope: NoticeScope = "page") => {
+      const id = favoriteId(tour);
+      if (id === null || status === "loading") {
+        return;
+      }
+      if (status === "signedOut") {
+        showNotice({ scope, kind: "signIn" });
+        return;
+      }
+      void save(id, !shown.has(id), scope);
+    },
+    [shown, status],
+  );
+  return { favorites: shown, status, isFavorite, toggle };
 }

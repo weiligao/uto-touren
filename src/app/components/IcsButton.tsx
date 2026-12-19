@@ -205,7 +205,7 @@ export function CalendarExportButtons({
   const buttonText = compact ? m.exportMenu.buttonShort : m.exportMenu.buttonLong;
 
   return (
-    <div ref={containerRef} className={["relative", fullWidth ? "w-full mt-3" : ""].filter(Boolean).join(" ")}>
+    <div ref={containerRef} className={["relative", fullWidth ? "w-full" : ""].filter(Boolean).join(" ")}>
       <button
         ref={triggerRef}
         id={buttonId}

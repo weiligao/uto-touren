@@ -312,8 +312,13 @@ export const en: Messages = {
   favorites: {
     toggle: (title) => `Favorite: ${title}`,
     marked: "favorite",
-    storageNote: "Favorites are saved in this browser only and don't sync across your devices.",
-    storageInfo: "Where are favorites saved?",
+    label: "Favorite",
+    // The link starts the sentence: link + after.
+    signInToSave: { link: "Sign in", after: " to save favorites." },
+    signInToSee: { link: "Sign in", after: " to see your favorites." },
+    closeNotice: "Close notice",
+    loading: "Loading favorites…",
+    saveFailed: "The favorite couldn't be saved. Please try again.",
     filterLabel: "Favorites",
     filterReset: "Reset favorites filter",
     onlyFavorites: (n) => `Favorites only (${n})`,

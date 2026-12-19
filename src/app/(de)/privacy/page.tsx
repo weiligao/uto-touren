@@ -78,10 +78,6 @@ export default function PrivacyPage() {
                 die Seite anhand der bevorzugten Sprachen, die dein Browser ohnehin mitteilt; diese Angabe wird weder
                 gespeichert noch übertragen.
               </li>
-              <li>
-                <strong>Favoriten:</strong> Eintrag «favorite-tours» mit den SAC-Tournummern der Touren, die du mit dem
-                Stern markierst. Sie sind nur in diesem Browser verfügbar, nicht auf anderen Geräten.
-              </li>
             </ul>
           </section>
 
@@ -106,6 +102,9 @@ export default function PrivacyPage() {
                 <strong>Google:</strong> wenn du Google nutzt, einen mit einem geheimen Schlüssel gebildeten Hashwert
                 (HMAC-SHA-256) der Kennnummer, die Google für dein Google-Konto übermittelt, nie die Kennnummer selbst.
                 Name, E-Mail-Adresse und Profilbild fragen wir bei Google nicht an.
+              </li>
+              <li>
+                <strong>Favoriten:</strong> die SAC-Tournummern der Touren, die du mit dem Stern markierst.
               </li>
               <li>
                 <strong>Sitzungen:</strong> für jeden Browser, in dem du angemeldet bist, einen Hashwert (SHA-256) des
