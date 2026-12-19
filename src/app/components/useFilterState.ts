@@ -58,6 +58,9 @@ export interface SelectedFilters {
   setSelectedTitles: (v: Set<string>) => void;
   showPastTours: boolean;
   setShowPastTours: (v: boolean) => void;
+  /** Applied in HomeClient, not in matchesTour: favorites live in the browser, not in the tour. */
+  favoritesOnly: boolean;
+  setFavoritesOnly: (v: boolean) => void;
 }
 
 export interface FilterState extends SelectedFilters {
@@ -95,6 +98,7 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     setSelectedGroups,
     setSelectedLeaders,
     setSelectedTitles,
+    setFavoritesOnly,
   } = selected;
 
   const enrichedTourMap = useMemo(() => {
@@ -234,6 +238,7 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     setSelectedGroups(new Set());
     setSelectedLeaders(new Set());
     setSelectedTitles(new Set());
+    setFavoritesOnly(false);
   }, [
     setSelectedYears,
     setSelectedTourTypes,
@@ -245,6 +250,7 @@ export function useFilterState(tours: Tour[], selected: SelectedFilters): Filter
     setSelectedGroups,
     setSelectedLeaders,
     setSelectedTitles,
+    setFavoritesOnly,
   ]);
 
   // Setters are not used; only the selected* state values are checked.

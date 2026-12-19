@@ -245,6 +245,15 @@ export const en: Messages = {
     showMore: (shown, total) => `Show more (${shown} of ${total})`,
   },
 
+  favorites: {
+    toggle: (title) => `Favorite: ${title}`,
+    marked: "favorite",
+    filterLabel: "Favorites",
+    filterReset: "Reset favorites filter",
+    onlyFavorites: (n) => `Favorites only (${n})`,
+    empty: "You have no favorites yet. Mark tours with the star.",
+  },
+
   calendar: {
     regionLabel: "Tour calendar, navigable with arrow keys or by swiping",
     openTour: (title, status) => `Open tour: ${title} (${status})`,

@@ -4,6 +4,7 @@ import { useMessages } from "@/app/components/LocaleProvider";
 import { ResultsHeader } from "@/app/components/ResultsHeader";
 import { CalendarSkeleton, ToursSkeleton } from "@/app/components/Skeletons";
 import { TableView } from "@/app/components/TableView";
+import { useFavorites } from "@/app/components/useFavorites";
 import { useFilterState } from "@/app/components/useFilterState";
 import { useTourData } from "@/app/useTourData";
 import { useUrlFilterState } from "@/app/useUrlFilterState";
@@ -33,7 +34,8 @@ interface HomeClientProps {
 export default function HomeClient({ initialTours, totalTourCount }: HomeClientProps) {
   const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
   const m = useMessages();
-  const { selectedYears, showPastTours } = selectedFilters;
+  const { selectedYears, showPastTours, favoritesOnly } = selectedFilters;
+  const { isFavorite } = useFavorites();
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
   // upcoming tours are shown until their years have loaded.
@@ -45,7 +47,15 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
   // its state when switching between table and calendar.
   const filters = useFilterState(allTours, selectedFilters);
   const { matchesTour } = filters;
-  const visibleTours = useMemo(() => allTours.filter((tour) => matchesTour(tour)), [allTours, matchesTour]);
+  const visibleTours = useMemo(
+    () => allTours.filter((tour) => matchesTour(tour) && (!favoritesOnly || isFavorite(tour))),
+    [allTours, matchesTour, favoritesOnly, isFavorite],
+  );
+  // Favorites among the tours that can be shown (past ones only with "show past tours").
+  const favoriteCount = useMemo(
+    () => allTours.filter((tour) => isFavorite(tour) && (showPastTours || !tour.isPast)).length,
+    [allTours, isFavorite, showPastTours],
+  );
   // Only some years are loaded, so count all tours from the server's total. Never show
   // less than what is loaded (the total is from the last nightly run, or unknown).
   const totalCount = Math.max(totalTourCount ?? 0, allTours.length);
@@ -189,11 +199,17 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
                   filters={filters}
                   totalCount={totalCount}
                   visibleCount={visibleTours.length}
+                  favoriteCount={favoriteCount}
                   loadingMore={loadingMore}
                 />
                 <hr className="border-t border-rock-200 m-0" />
                 {viewMode === "table" ? (
-                  <TableView tours={visibleTours} totalCount={allTours.length} onResetFilters={filters.resetFilters} />
+                  <TableView
+                    tours={visibleTours}
+                    totalCount={allTours.length}
+                    onResetFilters={filters.resetFilters}
+                    emptyHint={favoritesOnly && favoriteCount === 0 ? m.favorites.empty : undefined}
+                  />
                 ) : (
                   <CalendarView tours={visibleTours} year={calendarYear} />
                 )}

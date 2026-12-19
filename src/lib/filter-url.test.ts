@@ -20,6 +20,7 @@ const DEFAULTS: FilterValues = {
   leaders: new Set(),
   titles: new Set(),
   showPastTours: false,
+  favoritesOnly: false,
   view: "table",
 };
 
@@ -44,6 +45,7 @@ describe("filter URL format", () => {
       leaders: new Set(["Muster Max"]),
       titles: new Set(["Aiguille du Chardonnet 3824 m, Arête Forbes"]),
       showPastTours: true,
+      favoritesOnly: true,
       view: "calendar",
     };
     expect(parse(serializeFilters(values).toString())).toEqual(values);
@@ -57,13 +59,19 @@ describe("filter URL format", () => {
       view: "calendar",
       weekdays: new Set([6]),
       showPastTours: true,
+      favoritesOnly: true,
     }).toString();
-    expect(query).toBe("years=2025&types=Ht&view=calendar&weekdays=6&showPast=true");
+    expect(query).toBe("years=2025&types=Ht&view=calendar&weekdays=6&showPast=true&favorites=1");
   });
 
   it("reads links written by earlier versions", () => {
     expect(parse("types=Ht,Sk&weekdays=6,0&titles=Piz%20Pal%C3%BC").tourTypes).toEqual(new Set(["Ht", "Sk"]));
     expect(parse("titles=Piz%20Pal%C3%BC").titles).toEqual(new Set(["Piz Palü"]));
+  });
+
+  it("shows only favorites for favorites=1 and nothing else", () => {
+    expect(parse("favorites=1").favoritesOnly).toBe(true);
+    expect(parse("favorites=true").favoritesOnly).toBe(false);
   });
 
   it("ignores unknown years, unknown statuses and non-numeric numbers", () => {

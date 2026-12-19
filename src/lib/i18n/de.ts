@@ -200,6 +200,17 @@ export const de = {
     showMore: (shown: number, total: number): string => `Mehr anzeigen (${shown} von ${total})`,
   },
 
+  favorites: {
+    /** Name of the star button; whether it's on is told by aria-pressed. */
+    toggle: (title: string): string => `Favorit: ${title}`,
+    /** Added to a calendar entry's name when the tour is a favorite. */
+    marked: "Favorit",
+    filterLabel: "Favoriten",
+    filterReset: "Favoritenfilter zurücksetzen",
+    onlyFavorites: (n: number): string => `Nur Favoriten (${n})`,
+    empty: "Du hast noch keine Favoriten. Markiere Touren mit dem Stern.",
+  },
+
   calendar: {
     regionLabel: "Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste",
     openTour: (title: string, status: string): string => `Tour öffnen: ${title} (${status})`,

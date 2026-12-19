@@ -32,9 +32,9 @@ export default function PrivacyPage() {
               Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
               Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
               «Anfragebegrenzung und MCP-Schnittstelle»). Eine gewählte Darstellung (hell oder dunkel) und ob du den
-              Hinweis auf die andere Sprachversion ausgeblendet hast, bleiben nur in deinem Browser gespeichert. Diese
-              Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes über den Datenschutz (nDSG / revDSG),
-              in Kraft seit 1. September 2023.
+              Hinweis auf die andere Sprachversion ausgeblendet hast, bleiben nur in deinem Browser gespeichert, ebenso
+              deine als Favoriten markierten Touren. Diese Erklärung entspricht den Anforderungen des Schweizer
+              Bundesgesetzes über den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
             </p>
           </section>
 
@@ -77,6 +77,13 @@ export default function PrivacyPage() {
               Sprache, speichert dein Browser das lokal (localStorage, Eintrag «language-suggestion», Wert «dismissed»),
               damit der Hinweis nicht wieder erscheint. Auch dieser Eintrag wird nie an uns oder Dritte übertragen und
               verschwindet, wenn du die Website-Daten in deinem Browser löschst.
+            </p>
+            <p className="mt-2">
+              Markierst du Touren mit dem Stern als Favoriten, speichert dein Browser die SAC-Tournummern dieser Touren
+              lokal (localStorage, Eintrag «favorite-tours»), damit du sie beim nächsten Besuch wiederfindest. Der
+              Filter «Nur Favoriten» wird ebenfalls in deinem Browser angewendet. Die Liste wird nie an uns oder Dritte
+              übertragen, ist nur auf diesem Gerät und in diesem Browser verfügbar, ist leer, sobald du alle Sterne
+              entfernst, und verschwindet, wenn du die Website-Daten in deinem Browser löschst.
             </p>
           </section>
 

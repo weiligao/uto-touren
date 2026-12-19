@@ -4,6 +4,7 @@ import { useMessages } from "@/app/components/LocaleProvider";
 import { StatusMark } from "@/app/components/StatusMark";
 import type { ReactNode } from "react";
 import { memo, useId, useState } from "react";
+import { StarIcon } from "./FavoriteButton";
 import { chipActive, chipBase, chipInactive, toggleSet } from "./filters/chips";
 import { FilterRow } from "./filters/FilterRow";
 import { SearchableFilterRow } from "./filters/SearchableFilterRow";
@@ -77,11 +78,14 @@ export const ResultsHeader = memo(function ResultsHeader({
   filters,
   totalCount,
   visibleCount,
+  favoriteCount,
   loadingMore = false,
 }: {
   filters: FilterState;
   totalCount: number;
   visibleCount: number;
+  /** Favorites among the tours that can be shown, for the "favorites only" chip. */
+  favoriteCount: number;
   /** More years are loading while some tours are already shown (e.g. after "Vergangene Touren anzeigen"). */
   loadingMore?: boolean;
 }) {
@@ -95,7 +99,8 @@ export const ResultsHeader = memo(function ResultsHeader({
     filters.selectedEventTypes.size +
     filters.selectedGroups.size +
     filters.selectedLeaders.size +
-    filters.selectedTitles.size;
+    filters.selectedTitles.size +
+    (filters.favoritesOnly ? 1 : 0);
   const advancedActiveCount =
     (filters.showPastTours ? 1 : 0) +
     filters.selectedYears.size +
@@ -110,6 +115,7 @@ export const ResultsHeader = memo(function ResultsHeader({
   const filterPanelId = useId();
   const leaderLabelId = useId();
   const titleLabelId = useId();
+  const favoritesLabelId = useId();
   const m = useMessages();
   const unknownIfEmpty = (value: string) => (value ? undefined : m.common.unknown);
   const weekdayByKey = new Map(m.data.weekdays.map((d) => [d.key, d]));
@@ -188,6 +194,25 @@ export const ResultsHeader = memo(function ResultsHeader({
         aria-hidden={!filtersOpen}
         className="border-t border-rock-100 bg-rock-50/60 px-6 py-4 flex flex-col gap-4"
       >
+        {/* Always shown, even without favorites, so the feature can be found. */}
+        <FilterRow
+          labelId={favoritesLabelId}
+          label={m.favorites.filterLabel}
+          hasActive={filters.favoritesOnly}
+          onReset={() => filters.setFavoritesOnly(false)}
+          resetLabel={m.favorites.filterReset}
+        >
+          <button
+            type="button"
+            aria-pressed={filters.favoritesOnly}
+            onClick={() => filters.setFavoritesOnly(!filters.favoritesOnly)}
+            className={`${chipBase} ${filters.favoritesOnly ? chipActive : chipInactive}`}
+          >
+            <StarIcon className="h-3 w-3" />
+            {m.favorites.onlyFavorites(favoriteCount)}
+          </button>
+        </FilterRow>
+
         <ChipFilterRow
           label={m.filters.status.label}
           resetLabel={m.filters.status.reset}
