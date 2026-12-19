@@ -82,6 +82,18 @@ describe("the callback", () => {
     await expect(signInWithGoogle("123", "u1")).resolves.toEqual({ userId: "u1" });
   });
 
+  it("replaces the linked Google account when another is linked, so the old one can't sign in", async () => {
+    await createUser("u1");
+    await signInWithGoogle("old", "u1");
+    // E.g. from an account page left open in another tab, where "Google verknüpfen" still shows.
+    await expect(signInWithGoogle("new", "u1")).resolves.toEqual({ userId: "u1" });
+
+    await expect(findUserByGoogle(googleHash("old"))).resolves.toBeNull();
+    await expect(findUserByGoogle(googleHash("new"))).resolves.toBe("u1");
+    const fresh = await signInWithGoogle("old", null);
+    expect(fresh).not.toEqual({ userId: "u1" });
+  });
+
   it("refuses a Google account that belongs to another account", async () => {
     await createUser("u1");
     await createUser("u2");

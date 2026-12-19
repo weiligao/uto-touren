@@ -96,8 +96,16 @@ export async function findUserByGoogle(hash: string): Promise<string | null> {
   return db().get<string>(googleIndexKey(hash));
 }
 
+/**
+ * Link a Google account. An account has at most one: linking another replaces it, and
+ * the replaced one can no longer sign in.
+ */
 export async function linkGoogle(userId: string, hash: string): Promise<void> {
+  const previous = await db().hget<string>(userKey(userId), "google");
   const p = db().pipeline();
+  if (previous && previous !== hash) {
+    p.del(googleIndexKey(previous));
+  }
   p.hset(userKey(userId), { google: hash });
   p.set(googleIndexKey(hash), userId);
   await p.exec();
