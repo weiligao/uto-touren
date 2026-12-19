@@ -4,6 +4,11 @@ import { expect, resultCount, test, WCAG_TAGS } from "./fixtures";
 
 const PAGES = [
   { path: "/", ready: (page: Page) => expect(resultCount(page)).toBeVisible() },
+  // Only favorites, with none stored: the empty hint.
+  {
+    path: "/?favorites=1",
+    ready: (page: Page) => expect(page.getByText(/^Du hast noch keine Favoriten/)).toBeVisible(),
+  },
   { path: "/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/privacy", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
   { path: "/legal", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },

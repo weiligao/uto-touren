@@ -245,6 +245,19 @@ export const en: Messages = {
     showMore: (shown, total) => `Show more (${shown} of ${total})`,
   },
 
+  favorites: {
+    toggle: (title) => `Favorite: ${title}`,
+    marked: "favorite",
+    storageNote: "Favorites are saved in this browser only and don't sync across your devices.",
+    storageInfo: "Where are favorites saved?",
+    filterLabel: "Favorites",
+    filterReset: "Reset favorites filter",
+    onlyFavorites: (n) => `Favorites only (${n})`,
+    empty: "You have no favorites yet. Mark tours with the star.",
+    noUpcoming: (advanced, showPast) =>
+      `You have no upcoming favorites. To see past ones, turn on “${showPast}” under “${advanced}”.`,
+  },
+
   calendar: {
     regionLabel: "Tour calendar, navigable with arrow keys or by swiping",
     openTour: (title, status) => `Open tour: ${title} (${status})`,

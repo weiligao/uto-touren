@@ -45,6 +45,8 @@ const nextConfig: NextConfig = {
   // brings its own document (app/global-not-found.tsx).
   experimental: {
     globalNotFound: true,
+    // Don't add upgrade instructions to AGENTS.md on `next dev`: Dependabot proposes upgrades.
+    agentUpgrade: false,
   },
   env: {
     NEXT_PUBLIC_APP_VERSION: `v${version}`,

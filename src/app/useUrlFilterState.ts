@@ -37,6 +37,7 @@ export function useUrlFilterState(): UrlFilterState {
       setSelectedLeaders: setter("leaders"),
       setSelectedTitles: setter("titles"),
       setShowPastTours: setter("showPastTours"),
+      setFavoritesOnly: setter("favoritesOnly"),
     };
   }, []);
   const setViewMode = useMemo(() => (view: ViewMode) => setValues((prev) => ({ ...prev, view })), []);
@@ -57,6 +58,7 @@ export function useUrlFilterState(): UrlFilterState {
       selectedLeaders: values.leaders,
       selectedTitles: values.titles,
       showPastTours: values.showPastTours,
+      favoritesOnly: values.favoritesOnly,
       ...setters,
     }),
     [
@@ -71,6 +73,7 @@ export function useUrlFilterState(): UrlFilterState {
       values.leaders,
       values.titles,
       values.showPastTours,
+      values.favoritesOnly,
       setters,
     ],
   );

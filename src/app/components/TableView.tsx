@@ -7,6 +7,7 @@ import type { Tour } from "@/lib/types";
 import { parseDateString } from "@/lib/dates";
 import { isKurs } from "@/lib/utils";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { FavoriteButton } from "./FavoriteButton";
 import { CalendarExportButtons } from "./IcsButton";
 import { StatusMark } from "./StatusMark";
 import { TourTitle } from "./TourTitle";
@@ -107,6 +108,7 @@ const TourRow = memo(function TourRow({
         <td className="hidden sm:table-cell px-4 py-3 text-rock-700">{formatGroups(m, tour.group)}</td>
         <td className="px-4 py-3 text-rock-900">
           <span className="inline-flex items-center gap-1.5">
+            <FavoriteButton tour={tour} className="-ml-3" />
             <StatusMark status={tour.status} className="sm:hidden h-2.5 w-2.5" />
             <span className="sr-only sm:hidden">{m.data.status[tour.status]}</span>
             <TourTitle title={tour.title} url={tour.detail_url} />
@@ -197,6 +199,7 @@ export function TableView({
   onResetFilters,
   pageSize = TABLE_ROWS_PER_PAGE,
   showType = true,
+  emptyHint,
 }: {
   /** Tours to show, already filtered. */
   tours: Tour[];
@@ -208,6 +211,8 @@ export function TableView({
   pageSize?: number;
   /** Show the tour type; off where every tour has the same type, e.g. a single-type page. */
   showType?: boolean;
+  /** Replaces "no matches" when nothing is shown, e.g. while only favorites are shown and there are none. */
+  emptyHint?: string;
 }) {
   const m = useMessages();
   const columns = visibleColumns(showType);
@@ -307,7 +312,7 @@ export function TableView({
                       m.table.noTours
                     ) : (
                       <>
-                        <p className="mb-3">{m.table.noMatches}</p>
+                        <p className="mb-3">{emptyHint ?? m.table.noMatches}</p>
                         {onResetFilters && (
                           <button
                             type="button"

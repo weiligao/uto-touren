@@ -22,6 +22,8 @@ export interface FilterValues {
   leaders: Set<string>;
   titles: Set<string>;
   showPastTours: boolean;
+  /** Only the visitor's favorites (stored in their browser, see src/lib/favorites.ts). */
+  favoritesOnly: boolean;
   view: ViewMode;
 }
 
@@ -61,6 +63,7 @@ export function parseFilters(params: ParamReader): FilterValues {
     leaders: stringSet(params, "leaders"),
     titles: stringSet(params, "titles"),
     showPastTours: params.get("showPast") === "true",
+    favoritesOnly: params.get("favorites") === "1",
     view: params.get("view") === "calendar" ? "calendar" : "table",
   };
 }
@@ -93,6 +96,9 @@ export function serializeFilters(values: FilterValues): URLSearchParams {
   setList("titles", values.titles);
   if (values.showPastTours) {
     params.set("showPast", "true");
+  }
+  if (values.favoritesOnly) {
+    params.set("favorites", "1");
   }
   return params;
 }

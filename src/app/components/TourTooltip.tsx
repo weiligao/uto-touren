@@ -8,6 +8,7 @@ import type { Tour } from "@/lib/types";
 import { isKurs } from "@/lib/utils";
 import type { RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
+import { FavoriteButton } from "./FavoriteButton";
 import { CalendarExportButtons } from "./IcsButton";
 import { TourTitle } from "./TourTitle";
 
@@ -192,6 +193,7 @@ export function TourTooltip({
         <p id={titleId} className="font-semibold text-sm text-rock-900">
           <TourTitle title={tour.title} url={tour.detail_url} />
         </p>
+        <FavoriteButton tour={tour} className="ml-auto" />
         <button
           ref={closeButtonRef}
           type="button"

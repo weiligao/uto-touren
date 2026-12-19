@@ -51,7 +51,14 @@ export function ExternalLink({
     >
       {children}
       <span className="sr-only">{getMessages(locale).common.opensInNewTab}</span>
-      <ExternalIcon />
+      {/* Word joiners on both sides, in a span that doesn't wrap: browsers may break a
+          line after an inline SVG, which left the icon or the punctuation after the link
+          ("GitHub-Repository." with the period alone) on a line of its own. */}
+      <span className="whitespace-nowrap leading-none">
+        {"\u2060"}
+        <ExternalIcon />
+        {"\u2060"}
+      </span>
     </a>
   );
 }

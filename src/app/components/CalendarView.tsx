@@ -15,7 +15,9 @@ import "@fullcalendar/react/themes/classic/palette.css";
 import "@fullcalendar/react/themes/classic/theme.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./calendar-theme.css";
+import { StarIcon } from "./FavoriteButton";
 import { TourTooltip } from "./TourTooltip";
+import { useFavorites } from "./useFavorites";
 
 // Swipe gesture constants
 const SWIPE_THRESHOLD_PX = 50;
@@ -50,6 +52,7 @@ export function CalendarView({
   year: string;
 }) {
   const m = useMessages();
+  const { isFavorite } = useFavorites();
   const locale = useLocale();
   const yearNum = parseInt(year, 10);
   const calendarRef = useRef<CalendarRef>(null);
@@ -195,6 +198,7 @@ export function CalendarView({
       if (!tour) {
         return null;
       }
+      const favorite = isFavorite(tour);
 
       return (
         <button
@@ -207,14 +211,18 @@ export function CalendarView({
           }}
           // The status mark is decorative here, so the name carries the status, as the
           // table does; the visible title stays at the start (WCAG 2.5.3).
-          aria-label={m.calendar.openTour(tour.title, m.data.statusSpoken[tour.status])}
+          aria-label={m.calendar.openTour(
+            tour.title,
+            favorite ? `${m.data.statusSpoken[tour.status]}, ${m.favorites.marked}` : m.data.statusSpoken[tour.status],
+          )}
         >
           <StatusMark status={tour.status} tooltip className="h-2 w-2" />
           <span className="truncate font-medium">{tour.title}</span>
+          {favorite && <StarIcon className="ml-auto h-2.5 w-2.5 shrink-0 text-glacier-600" />}
         </button>
       );
     },
-    [setSelectedEventId, m],
+    [setSelectedEventId, m, isFavorite],
   );
 
   // Create event map for O(1) lookup instead of O(n) search
