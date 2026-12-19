@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.28.0](https://github.com/weiligao/uto-touren/compare/v1.27.1...v1.28.0) (2026-12-19)
+
+
+### Features
+
+* mark tours as favorites ([#304](https://github.com/weiligao/uto-touren/issues/304)) ([e5facc1](https://github.com/weiligao/uto-touren/commit/e5facc17153baf15ac2bdaba6363c013ee0a6ca5))
+
 ## [1.27.1](https://github.com/weiligao/uto-touren/compare/v1.27.0...v1.27.1) (2026-12-15)
 
 
