@@ -269,6 +269,8 @@ export const de = {
     toggle: (title: string): string => `Favorit: ${title}`,
     /** Added to a calendar entry's name when the tour is a favorite. */
     marked: "Favorit",
+    /** Visible text of the labeled star in the tour dialog. */
+    label: "Favorit",
     /** Signed out: shown when the star is clicked, and in place of the list with only favorites on. */
     signInToSave: "Melde dich an, um Favoriten zu speichern.",
     signInToSee: "Melde dich an, um deine Favoriten zu sehen.",

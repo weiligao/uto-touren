@@ -194,7 +194,6 @@ export function TourTooltip({
         <p id={titleId} className="font-semibold text-sm text-rock-900">
           <TourTitle title={tour.title} url={tour.detail_url} />
         </p>
-        <FavoriteButton tour={tour} scope="dialog" className="ml-auto" />
         <button
           ref={closeButtonRef}
           type="button"
@@ -214,6 +213,7 @@ export function TourTooltip({
           </svg>
         </button>
       </div>
+      <FavoriteButton tour={tour} scope="dialog" labeled className="mb-3" />
       <FavoritesNotice scope="dialog" />
       <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>

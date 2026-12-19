@@ -221,7 +221,7 @@ test.describe("favorites in the account", () => {
       .first()
       .click();
     const dialog = page.getByRole("dialog");
-    const star = dialog.getByRole("button", { name: /^Favorit: / });
+    const star = dialog.getByRole("button", { name: "Favorit", exact: true });
     await star.click();
     await expect(star).toHaveAttribute("aria-pressed", "true");
 

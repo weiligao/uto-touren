@@ -39,7 +39,7 @@ test.describe("favorites, signed out", () => {
       .first()
       .click();
     const dialog = page.getByRole("dialog");
-    await dialog.getByRole("button", { name: /^Favorit: / }).click();
+    await dialog.getByRole("button", { name: "Favorit", exact: true }).click();
 
     // Inside the dialog, where focus is kept, so its link can be reached.
     await expect(dialog.getByRole("link", { name: "Anmelden" })).toBeVisible();

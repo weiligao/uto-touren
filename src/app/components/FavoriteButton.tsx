@@ -28,14 +28,19 @@ export function StarIcon({ filled = true, className }: { filled?: boolean; class
  * button: the name stays the same, aria-pressed tells whether the tour is a favorite.
  * Signed out, a click shows the sign-in notice in `scope` (see noticeStore.ts).
  * Nothing is shown for a tour that can't be a favorite (no detail page).
+ *
+ * `labeled` shows the word next to the star, as a small outlined button: in the tour
+ * dialog, which is already named after the tour, so the visible word is its name.
  */
 export function FavoriteButton({
   tour,
   scope = "page",
+  labeled = false,
   className = "",
 }: {
   tour: Tour;
   scope?: NoticeScope;
+  labeled?: boolean;
   className?: string;
 }) {
   const m = useMessages();
@@ -44,6 +49,23 @@ export function FavoriteButton({
     return null;
   }
   const active = isFavorite(tour);
+  if (labeled) {
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={() => toggle(tour, scope)}
+        className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 ${
+          active
+            ? "border-glacier-300 bg-glacier-50 text-glacier-700"
+            : "border-rock-300 bg-surface text-rock-700 hover:bg-rock-50"
+        } ${className}`}
+      >
+        <StarIcon filled={active} className="h-4 w-4" />
+        {m.favorites.label}
+      </button>
+    );
+  }
   return (
     <button
       type="button"

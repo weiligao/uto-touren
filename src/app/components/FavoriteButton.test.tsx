@@ -146,6 +146,15 @@ describe("FavoriteButton", () => {
     expect(star("A").getAttribute("aria-pressed")).toBe("false");
   });
 
+  it("shows the word next to the star when labeled, as its name", async () => {
+    server({ signedIn: true, favorites: ["1"] });
+    const { FavoriteButton } = await load();
+    render(<FavoriteButton tour={tour("1", "A")} labeled />);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Favorit" }).getAttribute("aria-pressed")).toBe("true"),
+    );
+  });
+
   it("renders nothing for a tour without a detail page", async () => {
     server({ signedIn: false });
     const { FavoriteButton } = await load();

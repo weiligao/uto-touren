@@ -312,6 +312,7 @@ export const en: Messages = {
   favorites: {
     toggle: (title) => `Favorite: ${title}`,
     marked: "favorite",
+    label: "Favorite",
     signInToSave: "Sign in to save favorites.",
     signInToSee: "Sign in to see your favorites.",
     signIn: "Sign in",
