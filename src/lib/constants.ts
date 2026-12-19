@@ -163,9 +163,12 @@ export const DIFFICULTY_ORDER: readonly string[] = DIFFICULTY_SCALES.flatMap((sc
  * - mcpDetails: get_tour_details, stricter because a cache miss fetches from sac-uto.ch.
  * - tourDetailApi: the website's /api/tour-detail route. Generous for people opening
  *   export menus; only meant to stop scripts.
+ * - auth: every request that signs in, creates or changes an account. One sign-in
+ *   takes two requests.
  */
 export const RATE_LIMITS = {
   mcp: 60,
   mcpDetails: 10,
   tourDetailApi: 30,
+  auth: 10,
 } as const;

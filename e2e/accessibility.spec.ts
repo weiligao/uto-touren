@@ -19,6 +19,14 @@ const PAGES = [
     ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible(),
   },
   { path: "/en/mcp", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
+  {
+    path: "/login",
+    ready: (page: Page) => expect(page.getByRole("button", { name: "Mit Passkey anmelden" })).toBeVisible(),
+  },
+  {
+    path: "/en/login",
+    ready: (page: Page) => expect(page.getByRole("button", { name: "Sign in with a passkey" })).toBeVisible(),
+  },
   { path: "/en/nirgends", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
 ];
 

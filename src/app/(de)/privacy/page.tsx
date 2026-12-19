@@ -10,7 +10,7 @@ export const metadata = pageMetadata({
   path: "/privacy",
   title: "Datenschutz",
   description:
-    "Datenschutzerklärung für UtoTouren. Keine Nutzerkonten, minimale Datenerhebung. Gehostet auf Vercel mit anonymisierten Analysen.",
+    "Datenschutzerklärung für UtoTouren. Minimale Datenerhebung, freiwilliges Konto ohne Namen und E-Mail-Adresse. Gehostet auf Vercel mit anonymisierten Analysen.",
   noindex: true,
 });
 
@@ -29,12 +29,12 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Überblick</h2>
             <p>
               UtoTouren ist eine kostenlose, nicht-kommerzielle Webanwendung. Wir verpflichten uns zur Datensparsamkeit:
-              Wir erheben so wenig Daten wie möglich und speichern keine personenbezogenen Informationen über unsere
-              Nutzer – abgesehen von kurzlebigen, pseudonymisierten Zählern zur Begrenzung von Anfragen (siehe
-              «Anfragebegrenzung und MCP-Schnittstelle»). Einstellungen wie die Darstellung und deine Favoriten bleiben
-              nur in deinem Browser gespeichert (siehe «Von uns selbst erhobene Daten»). Diese Erklärung entspricht den
-              Anforderungen des Schweizer Bundesgesetzes über den Datenschutz (nDSG / revDSG), in Kraft seit 1.
-              September 2023.
+              Wir erheben so wenig Daten wie möglich. Über dich speichern wir nur kurzlebige, pseudonymisierte Zähler
+              zur Begrenzung von Anfragen (siehe «Anfragebegrenzung und MCP-Schnittstelle») und, wenn du ein Konto
+              anlegst, dieses Konto. Ein Konto ist freiwillig und kommt ohne Namen und E-Mail-Adresse aus (siehe «Konto
+              und Anmeldung»). Einstellungen wie die Darstellung bleiben nur in deinem Browser gespeichert (siehe «Von
+              uns selbst erhobene Daten»). Diese Erklärung entspricht den Anforderungen des Schweizer Bundesgesetzes
+              über den Datenschutz (nDSG / revDSG), in Kraft seit 1. September 2023.
             </p>
           </section>
 
@@ -58,9 +58,9 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-rock-900 mb-2">Von uns selbst erhobene Daten</h2>
             <p>UtoTouren selbst erhebt, speichert oder verarbeitet keine der folgenden Daten:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
-              <li>Namen, E-Mail-Adressen oder sonstige Kontoinformationen</li>
+              <li>Namen oder E-Mail-Adressen</li>
               <li>Suchanfragen oder Nutzungsverlauf auf unseren Servern</li>
-              <li>Von uns gesetzte Cookies zur Verfolgung oder Identifizierung</li>
+              <li>Cookies, die dich über Websites hinweg verfolgen oder der Werbung dienen</li>
             </ul>
             <p className="mt-2">
               Einige Angaben speichert dein Browser lokal (localStorage), damit sie beim nächsten Besuch noch gelten.
@@ -83,6 +83,57 @@ export default function PrivacyPage() {
                 Stern markierst. Sie sind nur in diesem Browser verfügbar, nicht auf anderen Geräten.
               </li>
             </ul>
+          </section>
+
+          <section>
+            <h2 className="text-base font-semibold text-rock-900 mb-2">Konto und Anmeldung</h2>
+            <p>
+              Ein Konto ist freiwillig. Damit siehst du deine Favoriten auf allen deinen Geräten. Es hat keinen Namen
+              und keine E-Mail-Adresse. Du meldest dich mit einem Passkey oder mit Google an. Für ein Konto speichern
+              wir in unserer Datenbank bei Upstash:
+            </p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>
+                <strong>Konto:</strong> eine zufällige Kennung und den Zeitpunkt, zu dem du das Konto angelegt hast.
+              </li>
+              <li>
+                <strong>Passkeys:</strong> für jeden Passkey den öffentlichen Schlüssel, einen Zähler, die vom Gerät
+                gemeldeten Verbindungsarten (z. B. «internal») und den Zeitpunkt, zu dem du ihn hinzugefügt hast. Den
+                privaten Schlüssel und deine Gesichts- oder Fingerabdruckdaten erhalten wir nie; sie bleiben auf deinem
+                Gerät oder in deinem Passwortmanager.
+              </li>
+              <li>
+                <strong>Google:</strong> wenn du Google nutzt, einen mit einem geheimen Schlüssel gebildeten Hashwert
+                (HMAC-SHA-256) der Kennnummer, die Google für dein Google-Konto übermittelt, nie die Kennnummer selbst.
+                Name, E-Mail-Adresse und Profilbild fragen wir bei Google nicht an.
+              </li>
+              <li>
+                <strong>Sitzungen:</strong> für jeden Browser, in dem du angemeldet bist, einen Hashwert (SHA-256) des
+                Sitzungsschlüssels.
+              </li>
+            </ul>
+            <p className="mt-2">
+              Den Sitzungsschlüssel erhält dein Browser als Cookie «__Host-session». Während der Anmeldung kommen kurz
+              die Cookies «__Host-webauthn» (höchstens 5 Minuten) und «__Host-google» (höchstens 10 Minuten) dazu. Diese
+              Cookies braucht die Anmeldung; sie dienen weder der Verfolgung noch der Werbung.
+            </p>
+            <p className="mt-2">
+              Eine Sitzung endet, wenn du dich abmeldest, spätestens aber 180 Tage nach ihrer letzten Nutzung. Das Konto
+              mit allen Angaben löschen wir automatisch 2 Jahre nach seiner letzten Nutzung. Auf der Seite{" "}
+              <Link href="/account" className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800">
+                Konto
+              </Link>{" "}
+              kannst du es jederzeit selbst löschen: Dann sind alle Angaben sofort gelöscht, und du bist auf allen
+              Geräten abgemeldet. Diese Bearbeitung ist nötig, um dir das Konto bereitzustellen, das du angelegt hast.
+            </p>
+            <p className="mt-2">
+              Wählst du «Mit Google anmelden», leitet dich dein Browser zu Google weiter. Google erfährt dabei, dass du
+              dich bei UtoTouren anmeldest, und bearbeitet diese Angabe gemäss der{" "}
+              <ExternalLink href="https://policies.google.com/privacy" locale="de">
+                Datenschutzerklärung von Google
+              </ExternalLink>
+              . Passkeys funktionieren ohne Dritte: Die Anmeldung läuft zwischen deinem Gerät und unserem Server.
+            </p>
           </section>
 
           <section>
@@ -118,10 +169,10 @@ export default function PrivacyPage() {
                 MCP-Schnittstelle
               </Link>{" "}
               können KI-Assistenten die Tourendaten abfragen. Dabei werden keine Suchanfragen gespeichert. Um Missbrauch
-              zu verhindern, ist die Anzahl Anfragen pro Client an die MCP-Schnittstelle und an die Abfrage von
-              Tourendetails (z. B. beim Kalenderexport) begrenzt. Dazu speichern wir einen mit einem geheimen Schlüssel
-              gebildeten Hashwert (HMAC-SHA-256) der IP-Adresse – nie die IP-Adresse selbst – zusammen mit einem
-              Anfragezähler für höchstens etwa zwei Minuten in unserer Datenbank bei{" "}
+              zu verhindern, ist die Anzahl Anfragen pro Client an die MCP-Schnittstelle, an die Abfrage von
+              Tourendetails (z. B. beim Kalenderexport) und an die Anmeldung begrenzt. Dazu speichern wir einen mit
+              einem geheimen Schlüssel gebildeten Hashwert (HMAC-SHA-256) der IP-Adresse – nie die IP-Adresse selbst –
+              zusammen mit einem Anfragezähler für höchstens etwa zwei Minuten in unserer Datenbank bei{" "}
               <ExternalLink href="https://upstash.com" locale="de">
                 Upstash
               </ExternalLink>
@@ -144,13 +195,18 @@ export default function PrivacyPage() {
               .
             </p>
             <p className="mt-2">
-              Die Datenbank für den Zwischenspeicher und die Anfragebegrenzung wird von Upstash in einem Rechenzentrum
-              in Frankfurt am Main (Deutschland) betrieben. Deutschland verfügt gemäss Schweizer Datenschutzrecht über
-              einen angemessenen Datenschutz (Anhang 1 der Datenschutzverordnung, DSV). Einzelheiten findest du in der{" "}
+              Die Datenbank für den Zwischenspeicher, die Anfragebegrenzung und die Konten wird von Upstash in einem
+              Rechenzentrum in Frankfurt am Main (Deutschland) betrieben. Deutschland verfügt gemäss Schweizer
+              Datenschutzrecht über einen angemessenen Datenschutz (Anhang 1 der Datenschutzverordnung, DSV).
+              Einzelheiten findest du in der{" "}
               <ExternalLink href="https://upstash.com/trust/privacy" locale="de">
                 Datenschutzerklärung von Upstash
               </ExternalLink>
               .
+            </p>
+            <p className="mt-2">
+              Meldest du dich mit Google an, übermittelt Google LLC (USA) die Kennnummer deines Google-Kontos an unseren
+              Server bei Vercel. Google LLC ist ebenfalls nach dem Swiss-U.S. Data Privacy Framework zertifiziert.
             </p>
           </section>
 
@@ -197,8 +253,9 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="mt-2">
-              Da UtoTouren selbst keine personenbezogenen Daten speichert, müssen die meisten dieser Rechte für
-              Server-Logdaten direkt bei Vercel geltend gemacht werden. Um uns zu kontaktieren, nutze den{" "}
+              Dein Konto kannst du auf der Seite «Konto» jederzeit selbst löschen. Weitere Angaben über dich speichern
+              wir nicht; die meisten dieser Rechte für Server-Logdaten musst du deshalb direkt bei Vercel geltend
+              machen. Um uns zu kontaktieren, nutze den{" "}
               <ExternalLink href="https://github.com/weiligao/uto-touren/issues" locale="de">
                 GitHub Issue Tracker
               </ExternalLink>

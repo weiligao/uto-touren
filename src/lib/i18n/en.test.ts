@@ -2,7 +2,7 @@ import { GROUPS, SPECIAL_GROUP_ALLE, TOUR_TYPES } from "@/lib/constants";
 import { TOUR_STATUSES } from "@/lib/types";
 import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
 import { describe, expect, it } from "vitest";
-import { getMessages, localePath, otherLocale } from "./index";
+import { getMessages, localeOfPath, localePath, otherLocale } from "./index";
 
 const de = getMessages("de");
 const en = getMessages("en");
@@ -89,5 +89,16 @@ describe("locale paths", () => {
   it("switches to the other language", () => {
     expect(otherLocale("de")).toBe("en");
     expect(otherLocale("en")).toBe("de");
+  });
+});
+
+describe("localeOfPath", () => {
+  it("is English under /en and German everywhere else", () => {
+    for (const path of ["/en", "/en/account", "/en?types=Sk", "/en#top"]) {
+      expect(localeOfPath(path)).toBe("en");
+    }
+    for (const path of ["/", "/account", "/english", "/entdecken"]) {
+      expect(localeOfPath(path)).toBe("de");
+    }
   });
 });
