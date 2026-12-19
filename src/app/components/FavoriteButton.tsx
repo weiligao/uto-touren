@@ -29,8 +29,9 @@ export function StarIcon({ filled = true, className }: { filled?: boolean; class
  * Signed out, a click shows the sign-in notice in `scope` (see noticeStore.ts).
  * Nothing is shown for a tour that can't be a favorite (no detail page).
  *
- * `labeled` shows the word next to the star, as a small outlined button: in the tour
- * dialog, which is already named after the tour, so the visible word is its name.
+ * `labeled` shows the word next to the star, styled like the calendar button next to it:
+ * in the tour dialog, which is already named after the tour, so the word is its name.
+ * Pressed, it is filled, so the state doesn't rest on the star alone.
  */
 export function FavoriteButton({
   tour,
@@ -55,13 +56,13 @@ export function FavoriteButton({
         type="button"
         aria-pressed={active}
         onClick={() => toggle(tour, scope)}
-        className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500 ${
+        className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
           active
-            ? "border-glacier-300 bg-glacier-50 text-glacier-700"
-            : "border-rock-300 bg-surface text-rock-700 hover:bg-rock-50"
+            ? "bg-glacier-600 text-surface hover:bg-glacier-700"
+            : "bg-glacier-50 text-glacier-600 hover:bg-glacier-100"
         } ${className}`}
       >
-        <StarIcon filled={active} className="h-4 w-4" />
+        <StarIcon filled={active} className="h-3.5 w-3.5 shrink-0" />
         {m.favorites.label}
       </button>
     );

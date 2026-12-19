@@ -272,9 +272,9 @@ export const de = {
     /** Visible text of the labeled star in the tour dialog. */
     label: "Favorit",
     /** Signed out: shown when the star is clicked, and in place of the list with only favorites on. */
-    signInToSave: "Melde dich an, um Favoriten zu speichern.",
-    signInToSee: "Melde dich an, um deine Favoriten zu sehen.",
-    signIn: "Anmelden",
+    // The link starts the sentence: link + after.
+    signInToSave: { link: "Melde dich an", after: ", um Favoriten zu speichern." },
+    signInToSee: { link: "Melde dich an", after: ", um deine Favoriten zu sehen." },
     closeNotice: "Hinweis schliessen",
     loading: "Favoriten werden geladen…",
     saveFailed: "Der Favorit konnte nicht gespeichert werden. Versuche es noch einmal.",

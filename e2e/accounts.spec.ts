@@ -179,7 +179,7 @@ test.describe("favorites in the account", () => {
     await expect(header(page).getByRole("link", { name: "Anmelden" })).toBeVisible();
     await page.goto("/?favorites=1");
     await expect(page.getByText("Melde dich an, um deine Favoriten zu sehen.")).toBeVisible();
-    await page.getByRole("link", { name: "Anmelden" }).last().click();
+    await page.getByRole("link", { name: "Melde dich an" }).click();
     await page.getByRole("button", { name: "Mit Passkey anmelden" }).click();
     await expect(page).toHaveURL(/\/\?favorites=1$/);
     await expect(star).toHaveAttribute("aria-pressed", "true");

@@ -96,7 +96,7 @@ describe("FavoriteButton", () => {
 
     const notice = await screen.findByRole("status");
     expect(notice.textContent).toContain("Melde dich an, um Favoriten zu speichern.");
-    expect(screen.getByRole("link", { name: "Anmelden" }).getAttribute("href")).toBe("/login?next=%2F");
+    expect(screen.getByRole("link", { name: "Melde dich an" }).getAttribute("href")).toBe("/login?next=%2F");
     expect(star("A").getAttribute("aria-pressed")).toBe("false");
     expect(calls.filter((call) => call.includes("/api/favorites"))).toEqual([]);
 

@@ -15,7 +15,7 @@ test.describe("favorites, signed out", () => {
 
     const notice = page.getByRole("status").filter({ hasText: "Melde dich an, um Favoriten zu speichern." });
     await expect(notice).toBeVisible();
-    await expect(notice.getByRole("link", { name: "Anmelden" })).toHaveAttribute(
+    await expect(notice.getByRole("link", { name: "Melde dich an" })).toHaveAttribute(
       "href",
       "/login?next=%2F%3Ftypes%3DSk",
     );
@@ -42,7 +42,7 @@ test.describe("favorites, signed out", () => {
     await dialog.getByRole("button", { name: "Favorit", exact: true }).click();
 
     // Inside the dialog, where focus is kept, so its link can be reached.
-    await expect(dialog.getByRole("link", { name: "Anmelden" })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: "Melde dich an" })).toBeVisible();
     // The notice goes with the dialog.
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();

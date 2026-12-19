@@ -213,8 +213,6 @@ export function TourTooltip({
           </svg>
         </button>
       </div>
-      <FavoriteButton tour={tour} scope="dialog" labeled className="mb-3" />
-      <FavoritesNotice scope="dialog" />
       <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.status}</dt>
@@ -250,7 +248,12 @@ export function TourTooltip({
           <dd className="text-rock-800">{orUnknown(m, tour.leader)}</dd>
         </div>
       </dl>
-      <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />
+      <FavoritesNotice scope="dialog" />
+      {/* Equal columns; the calendar button takes the whole row when a tour can't be a favorite. */}
+      <div className="mt-3 grid grid-flow-col auto-cols-fr gap-2">
+        <FavoriteButton tour={tour} scope="dialog" labeled />
+        <CalendarExportButtons tour={tour} onAfterDownload={onClose} fullWidth />
+      </div>
     </div>
   );
 }

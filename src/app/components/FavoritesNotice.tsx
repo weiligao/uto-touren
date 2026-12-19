@@ -1,26 +1,28 @@
 "use client";
 
-import { localePath } from "@/lib/i18n";
+import { localePath, type Messages } from "@/lib/i18n";
 import Link from "next/link";
 import { useEffect } from "react";
 import { closeNotice, useNotice, type NoticeScope } from "./noticeStore";
 import { useLocale, useMessages } from "./LocaleProvider";
 
-/** "Sign in to …" with a link to the sign-in page that returns to the current page. */
-export function SignInPrompt({ text }: { text: string }) {
-  const m = useMessages();
+/**
+ * "Sign in to …": the words "Sign in" link to the sign-in page, which returns to the
+ * current page. The sentence starts with the link in both languages.
+ */
+export function SignInPrompt({ text }: { text: Messages["favorites"]["signInToSee"] }) {
   const locale = useLocale();
   // Built on click, not on the server: the current URL with its filters.
   const next = typeof window === "undefined" ? "" : `${window.location.pathname}${window.location.search}`;
   return (
     <>
-      {text}{" "}
       <Link
         href={`${localePath(locale, "/login")}${next ? `?next=${encodeURIComponent(next)}` : ""}`}
         className="font-medium text-glacier-600 underline underline-offset-2 hover:text-glacier-800"
       >
-        {m.favorites.signIn}
+        {text.link}
       </Link>
+      {text.after}
     </>
   );
 }
@@ -38,7 +40,7 @@ export function FavoritesNotice({ scope }: { scope: NoticeScope }) {
   // A notice in the dialog goes with it.
   useEffect(() => (scope === "dialog" ? () => closeNotice("dialog") : undefined), [scope]);
 
-  const placement = scope === "page" ? "fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md shadow-lg" : "mb-3";
+  const placement = scope === "page" ? "fixed inset-x-4 bottom-4 z-40 mx-auto max-w-md shadow-lg" : "mt-3";
   return (
     <div role="status" className={shown ? placement : undefined}>
       {shown && (

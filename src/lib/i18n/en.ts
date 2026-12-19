@@ -313,9 +313,9 @@ export const en: Messages = {
     toggle: (title) => `Favorite: ${title}`,
     marked: "favorite",
     label: "Favorite",
-    signInToSave: "Sign in to save favorites.",
-    signInToSee: "Sign in to see your favorites.",
-    signIn: "Sign in",
+    // The link starts the sentence: link + after.
+    signInToSave: { link: "Sign in", after: " to save favorites." },
+    signInToSee: { link: "Sign in", after: " to see your favorites." },
     closeNotice: "Close notice",
     loading: "Loading favorites…",
     saveFailed: "The favorite couldn't be saved. Please try again.",
