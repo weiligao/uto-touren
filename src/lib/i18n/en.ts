@@ -254,6 +254,8 @@ export const en: Messages = {
     filterReset: "Reset favorites filter",
     onlyFavorites: (n) => `Favorites only (${n})`,
     empty: "You have no favorites yet. Mark tours with the star.",
+    noUpcoming: (advanced, showPast) =>
+      `You have no upcoming favorites. To see past ones, turn on “${showPast}” under “${advanced}”.`,
   },
 
   calendar: {

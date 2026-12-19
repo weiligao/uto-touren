@@ -35,7 +35,7 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
   const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
   const m = useMessages();
   const { selectedYears, showPastTours, favoritesOnly } = selectedFilters;
-  const { isFavorite } = useFavorites();
+  const { favorites, isFavorite } = useFavorites();
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
   // upcoming tours are shown until their years have loaded.
@@ -59,6 +59,18 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
   // Only some years are loaded, so count all tours from the server's total. Never show
   // less than what is loaded (the total is from the last nightly run, or unknown).
   const totalCount = Math.max(totalTourCount ?? 0, allTours.length);
+
+  // Shown instead of "no matches" while only favorites are shown and none can be. "None
+  // yet" only when nothing is stored: favorites that have passed are hidden with the
+  // other past tours, so say how to show them.
+  let favoritesEmptyHint: string | undefined;
+  if (favoritesOnly && favoriteCount === 0) {
+    if (favorites.size === 0) {
+      favoritesEmptyHint = m.favorites.empty;
+    } else if (!showPastTours) {
+      favoritesEmptyHint = m.favorites.noUpcoming(m.results.advanced, m.results.showPast);
+    }
+  }
 
   const [showScrollTop, setShowScrollTop] = useState(false);
   const tableTabRef = useRef<HTMLButtonElement>(null);
@@ -208,7 +220,7 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
                     tours={visibleTours}
                     totalCount={allTours.length}
                     onResetFilters={filters.resetFilters}
-                    emptyHint={favoritesOnly && favoriteCount === 0 ? m.favorites.empty : undefined}
+                    emptyHint={favoritesEmptyHint}
                   />
                 ) : (
                   <CalendarView tours={visibleTours} year={calendarYear} />

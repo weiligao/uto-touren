@@ -34,6 +34,32 @@ test.describe("favorites", () => {
     await expect(page.getByRole("button", { name: "Nur Favoriten (0)" })).toBeVisible();
   });
 
+  test("with only past favorites, the hint says how to show them instead of claiming there are none", async ({
+    page,
+    tourApi: _tourApi,
+  }) => {
+    // January of last year: past, and not loaded until past tours are shown. Tour
+    // numbers in the fixtures are the year followed by the month index.
+    const lastYear = new Date().getFullYear() - 1;
+    await page.addInitScript((id) => localStorage.setItem("favorite-tours", JSON.stringify([id])), `${lastYear}0`);
+
+    await page.goto("/?favorites=1");
+    await expect(
+      page.getByText(
+        "Du hast keine kommenden Favoriten. Vergangene siehst du mit «Vergangene Touren anzeigen» unter «Erweiterte Filter».",
+      ),
+    ).toBeVisible();
+    await expect(page.getByText(EMPTY_HINT)).toBeHidden();
+
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+    await page.getByRole("switch", { name: "Vergangene Touren anzeigen" }).click();
+    await expect(page.getByRole("button", { name: `Favorit: Testtour ${lastYear}-01` })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByRole("button", { name: /^Favorit: / })).toHaveCount(1);
+  });
+
   test("a tour starred in the calendar dialog is marked in its calendar entry", async ({ page, tourApi: _tourApi }) => {
     await page.goto("/?view=calendar");
     const entry = page.getByRole("button", { name: /^Tour öffnen: / }).first();

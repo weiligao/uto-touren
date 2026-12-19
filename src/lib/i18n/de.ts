@@ -213,6 +213,9 @@ export const de = {
     filterReset: "Favoritenfilter zurücksetzen",
     onlyFavorites: (n: number): string => `Nur Favoriten (${n})`,
     empty: "Du hast noch keine Favoriten. Markiere Touren mit dem Stern.",
+    /** Favorites exist, but all are past and past tours are hidden. Takes the labels of the advanced filters and the past-tours switch. */
+    noUpcoming: (advanced: string, showPast: string): string =>
+      `Du hast keine kommenden Favoriten. Vergangene siehst du mit «${showPast}» unter «${advanced}».`,
   },
 
   calendar: {
