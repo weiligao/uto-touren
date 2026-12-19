@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.29.0](https://github.com/weiligao/uto-touren/compare/v1.28.0...v1.29.0) (2026-12-19)
+
+
+### Features
+
+* save favorites in your account ([#308](https://github.com/weiligao/uto-touren/issues/308)) ([f8fc01b](https://github.com/weiligao/uto-touren/commit/f8fc01ba165892f2b09566a1b74e5300063ba8c3))
+* sign in with a passkey or Google ([#306](https://github.com/weiligao/uto-touren/issues/306)) ([386c7d8](https://github.com/weiligao/uto-touren/commit/386c7d87e76eae350018177e37fe9c42ca0a716b))
+
+
+### Bug Fixes
+
+* write "high alpine tour" without a hyphen in English ([#309](https://github.com/weiligao/uto-touren/issues/309)) ([88c9f5f](https://github.com/weiligao/uto-touren/commit/88c9f5fcd5a768eedd42dc3a475968909ba7023b))
+
 ## [1.28.0](https://github.com/weiligao/uto-touren/compare/v1.27.1...v1.28.0) (2026-12-19)
 
 
