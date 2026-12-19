@@ -1,6 +1,7 @@
 import { STATUS_ARIA_LABELS, STATUS_LABELS, TOUR_TYPES } from "@/lib/constants";
 import { TOUR_TYPE_PAGES } from "@/lib/tour-type-pages";
 import type { TourStatus } from "@/lib/types";
+import { shortTourType } from "./short-type";
 
 /**
  * German UI text (Swiss Standard German: "ss", never "ß"). The source dictionary: other
@@ -14,10 +15,6 @@ import type { TourStatus } from "@/lib/types";
  */
 
 const TOUR_TYPE_LABELS: ReadonlyMap<string, string> = new Map(TOUR_TYPES.map((t) => [t.value, t.label]));
-/** For the table's type column: the label without its range ("Wandern (T1–T3)" → "Wandern"). */
-const TOUR_TYPE_SHORT: ReadonlyMap<string, string> = new Map(
-  TOUR_TYPES.map((t) => [t.value, t.label.replace(/\s*\(.*\)$/, "")]),
-);
 const TOUR_TYPE_PAGE_TEXT: ReadonlyMap<string, { name: string; intro: string }> = new Map(
   TOUR_TYPE_PAGES.map((page) => [page.slug, { name: page.name, intro: page.intro }]),
 );
@@ -80,7 +77,7 @@ export const de = {
   /** SAC's fixed vocabulary, by code or value. Unknown values fall back to themselves. */
   data: {
     tourType: (code: string): string => TOUR_TYPE_LABELS.get(code) ?? code,
-    tourTypeShort: (code: string): string => TOUR_TYPE_SHORT.get(code) ?? code,
+    tourTypeShort: (code: string): string => shortTourType(TOUR_TYPE_LABELS.get(code) ?? code),
     group: (value: string): string => value,
     eventType: (value: string): string => value,
     status: STATUS,

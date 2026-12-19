@@ -1,4 +1,5 @@
 import type { Messages } from "./de";
+import { shortTourType } from "./short-type";
 import type { TourStatus } from "@/lib/types";
 
 /**
@@ -10,27 +11,27 @@ import type { TourStatus } from "@/lib/types";
  * difficulty grades (WS, T3, 5a) stay as they are.
  */
 
-const TOUR_TYPES: Record<string, { label: string; short: string }> = {
-  Ak: { label: "Alpine climbing", short: "Alpine climbing" },
-  Aw: { label: "Alpine hike (T4–T6)", short: "Alpine hike" },
-  Aa: { label: "Other events", short: "Other events" },
-  Ek: { label: "Ice climbing", short: "Ice climbing" },
-  Ht: { label: "High alpine tour", short: "High alpine tour" },
-  It: { label: "Inclusive tour", short: "Inclusive tour" },
-  JX: { label: "Youth – other events", short: "Youth – other" },
-  JB: { label: "Youth – bouldering", short: "Youth – bouldering" },
-  JE: { label: "Youth – ice climbing", short: "Youth – ice climbing" },
-  JH: { label: "Youth – high alpine tour", short: "Youth – high alpine" },
-  JK: { label: "Youth – climbing", short: "Youth – climbing" },
-  JS: { label: "Youth – ski tour", short: "Youth – ski tour" },
-  Ks: { label: "Via ferrata", short: "Via ferrata" },
-  Mb: { label: "Mountain bike tour", short: "Mountain bike" },
-  Ss: { label: "Snowshoe tour", short: "Snowshoe tour" },
-  Sk: { label: "Ski tour", short: "Ski tour" },
-  Sb: { label: "Snowboard tour", short: "Snowboard tour" },
-  Sp: { label: "Sport climbing", short: "Sport climbing" },
-  Tr: { label: "Trail run", short: "Trail run" },
-  Wa: { label: "Hike (T1–T3)", short: "Hike" },
+const TOUR_TYPES: Record<string, string> = {
+  Ak: "Alpine climbing",
+  Aw: "Alpine hike (T4–T6)",
+  Aa: "Other events",
+  Ek: "Ice climbing",
+  Ht: "High alpine tour",
+  It: "Inclusive tour",
+  JX: "Youth – other events",
+  JB: "Youth – bouldering",
+  JE: "Youth – ice climbing",
+  JH: "Youth – high alpine tour",
+  JK: "Youth – climbing",
+  JS: "Youth – ski tour",
+  Ks: "Via ferrata tour",
+  Mb: "Mountain bike tour",
+  Ss: "Snowshoe tour",
+  Sk: "Ski tour",
+  Sb: "Snowboard tour",
+  Sp: "Sport climbing",
+  Tr: "Trail run",
+  Wa: "Hike (T1–T3)",
 };
 
 /** SAC's group names as they appear in the tour data. */
@@ -134,8 +135,8 @@ export const en: Messages = {
   },
 
   data: {
-    tourType: (code) => TOUR_TYPES[code]?.label ?? code,
-    tourTypeShort: (code) => TOUR_TYPES[code]?.short ?? code,
+    tourType: (code) => TOUR_TYPES[code] ?? code,
+    tourTypeShort: (code) => shortTourType(TOUR_TYPES[code] ?? code),
     group: (value) => GROUPS[value] ?? value,
     eventType: (value) => EVENT_TYPES[value] ?? value,
     status: STATUS,
