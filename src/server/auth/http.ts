@@ -1,5 +1,5 @@
 import "server-only";
-import { checkRateLimit } from "@/server/rate-limit";
+import { checkRateLimit, type RateLimitKind } from "@/server/rate-limit";
 import { NextResponse } from "next/server";
 import { isSameOrigin } from "./origin";
 import { createSession, sessionCookie } from "./session";
@@ -13,14 +13,17 @@ export function json(body: unknown, status = 200): NextResponse {
 
 /**
  * Checks for a request that signs in or changes an account: it must come from this
- * site's pages, and the client must be under the auth rate limit. Returns the
- * response to send instead, or null to go on.
+ * site's pages, and the client must be under the rate limit (`auth` unless another is
+ * named). Returns the response to send instead, or null to go on.
  */
-export async function guardAuthRequest(request: Request, { sameOrigin = true } = {}): Promise<NextResponse | null> {
+export async function guardAuthRequest(
+  request: Request,
+  { sameOrigin = true, limit: kind = "auth" }: { sameOrigin?: boolean; limit?: RateLimitKind } = {},
+): Promise<NextResponse | null> {
   if (sameOrigin && !isSameOrigin(request)) {
     return json({ error: "Forbidden" }, 403);
   }
-  const limit = await checkRateLimit(request, ["auth"]);
+  const limit = await checkRateLimit(request, [kind]);
   if (!limit.ok) {
     return NextResponse.json(
       { error: "Too many requests" },

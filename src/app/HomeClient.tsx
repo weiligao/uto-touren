@@ -1,5 +1,6 @@
 "use client";
 
+import { SignInPrompt } from "@/app/components/FavoritesNotice";
 import { useMessages } from "@/app/components/LocaleProvider";
 import { ResultsHeader } from "@/app/components/ResultsHeader";
 import { CalendarSkeleton, ToursSkeleton } from "@/app/components/Skeletons";
@@ -12,7 +13,7 @@ import type { ViewMode } from "@/lib/filter-url";
 import { yearsToLoad } from "@/lib/tour-years";
 import type { Tour } from "@/lib/types";
 import dynamic from "next/dynamic";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 // Dynamically import CalendarView with SSR disabled to avoid hydration issues with FullCalendar
@@ -35,7 +36,7 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
   const { selectedFilters, viewMode, setViewMode } = useUrlFilterState();
   const m = useMessages();
   const { selectedYears, showPastTours, favoritesOnly } = selectedFilters;
-  const { favorites, isFavorite } = useFavorites();
+  const { favorites, status: favoritesStatus, isFavorite } = useFavorites();
 
   // Load only the years the current view needs (see yearsToLoad); the server-rendered
   // upcoming tours are shown until their years have loaded.
@@ -60,12 +61,17 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
   // less than what is loaded (the total is from the last nightly run, or unknown).
   const totalCount = Math.max(totalTourCount ?? 0, allTours.length);
 
-  // Shown instead of "no matches" while only favorites are shown and none can be. "None
-  // yet" only when nothing is stored: favorites that have passed are hidden with the
-  // other past tours, so say how to show them.
-  let favoritesEmptyHint: string | undefined;
+  // Shown instead of "no matches" while only favorites are shown and none can be: signed
+  // out, still loading, or none at all. "None yet" only when nothing is stored:
+  // favorites that have passed are hidden with the other past tours, so say how to
+  // show them.
+  let favoritesEmptyHint: ReactNode;
   if (favoritesOnly && favoriteCount === 0) {
-    if (favorites.size === 0) {
+    if (favoritesStatus === "signedOut") {
+      favoritesEmptyHint = <SignInPrompt text={m.favorites.signInToSee} />;
+    } else if (favoritesStatus === "loading") {
+      favoritesEmptyHint = m.favorites.loading;
+    } else if (favorites.size === 0) {
       favoritesEmptyHint = m.favorites.empty;
     } else if (!showPastTours) {
       favoritesEmptyHint = m.favorites.noUpcoming(m.results.advanced, m.results.showPast);

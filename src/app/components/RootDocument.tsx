@@ -1,3 +1,4 @@
+import { FavoritesNotice } from "./FavoritesNotice";
 import { Footer } from "@/app/components/Footer";
 import { LocaleProvider } from "@/app/components/LocaleProvider";
 import { siteJsonLd } from "@/app/seo";
@@ -55,6 +56,7 @@ export function RootDocument({ locale, children }: { locale: Locale; children: R
         <LocaleProvider locale={locale}>
           {children}
           <Footer locale={locale} />
+          <FavoritesNotice scope="page" />
         </LocaleProvider>
         <Analytics />
         <SpeedInsights />

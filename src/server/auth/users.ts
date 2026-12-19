@@ -15,6 +15,7 @@ export const USER_TTL_SECONDS = 2 * 365 * 24 * 60 * 60;
 const userKey = (userId: string) => `user:${userId}`;
 const passkeysKey = (userId: string) => `user:${userId}:passkeys`;
 export const sessionsKey = (userId: string) => `user:${userId}:sessions`;
+export const favoritesKey = (userId: string) => `user:${userId}:favorites`;
 const passkeyIndexKey = (credentialId: string) => `passkey:${credentialId}`;
 const googleIndexKey = (googleHash: string) => `google:${googleHash}`;
 
@@ -177,6 +178,7 @@ async function allKeys(userId: string): Promise<string[]> {
     userKey(userId),
     passkeysKey(userId),
     sessionsKey(userId),
+    favoritesKey(userId),
     ...credentialIds.map(passkeyIndexKey),
     ...(hash ? [googleIndexKey(hash)] : []),
     ...sessions.map((session) => `session:${session}`),

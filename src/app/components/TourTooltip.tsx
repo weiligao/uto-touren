@@ -9,6 +9,7 @@ import { isKurs } from "@/lib/utils";
 import type { RefObject } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 import { FavoriteButton } from "./FavoriteButton";
+import { FavoritesNotice } from "./FavoritesNotice";
 import { CalendarExportButtons } from "./IcsButton";
 import { TourTitle } from "./TourTitle";
 
@@ -193,7 +194,7 @@ export function TourTooltip({
         <p id={titleId} className="font-semibold text-sm text-rock-900">
           <TourTitle title={tour.title} url={tour.detail_url} />
         </p>
-        <FavoriteButton tour={tour} className="ml-auto" />
+        <FavoriteButton tour={tour} scope="dialog" className="ml-auto" />
         <button
           ref={closeButtonRef}
           type="button"
@@ -213,6 +214,7 @@ export function TourTooltip({
           </svg>
         </button>
       </div>
+      <FavoritesNotice scope="dialog" />
       <dl id={detailsId} className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
         <div>
           <dt className="font-medium text-rock-500">{m.table.columns.status}</dt>

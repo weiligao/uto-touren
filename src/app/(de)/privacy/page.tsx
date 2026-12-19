@@ -78,10 +78,6 @@ export default function PrivacyPage() {
                 die Seite anhand der bevorzugten Sprachen, die dein Browser ohnehin mitteilt; diese Angabe wird weder
                 gespeichert noch übertragen.
               </li>
-              <li>
-                <strong>Favoriten:</strong> Eintrag «favorite-tours» mit den SAC-Tournummern der Touren, die du mit dem
-                Stern markierst. Sie sind nur in diesem Browser verfügbar, nicht auf anderen Geräten.
-              </li>
             </ul>
           </section>
 
@@ -108,14 +104,19 @@ export default function PrivacyPage() {
                 Name, E-Mail-Adresse und Profilbild fragen wir bei Google nicht an.
               </li>
               <li>
+                <strong>Favoriten:</strong> die SAC-Tournummern der Touren, die du mit dem Stern markierst.
+              </li>
+              <li>
                 <strong>Sitzungen:</strong> für jeden Browser, in dem du angemeldet bist, einen Hashwert (SHA-256) des
                 Sitzungsschlüssels.
               </li>
             </ul>
             <p className="mt-2">
-              Den Sitzungsschlüssel erhält dein Browser als Cookie «__Host-session». Während der Anmeldung kommen kurz
-              die Cookies «__Host-webauthn» (höchstens 5 Minuten) und «__Host-google» (höchstens 10 Minuten) dazu. Diese
-              Cookies braucht die Anmeldung; sie dienen weder der Verfolgung noch der Werbung.
+              Hast du vor der Einführung der Konten Favoriten nur im Browser gespeichert (Eintrag «favorite-tours» im
+              localStorage), übernehmen wir sie bei deiner ersten Anmeldung in dein Konto und löschen den Eintrag im
+              Browser. Den Sitzungsschlüssel erhält dein Browser als Cookie «__Host-session». Während der Anmeldung
+              kommen kurz die Cookies «__Host-webauthn» (höchstens 5 Minuten) und «__Host-google» (höchstens 10 Minuten)
+              dazu. Diese Cookies braucht die Anmeldung; sie dienen weder der Verfolgung noch der Werbung.
             </p>
             <p className="mt-2">
               Eine Sitzung endet, wenn du dich abmeldest, spätestens aber 180 Tage nach ihrer letzten Nutzung. Das Konto

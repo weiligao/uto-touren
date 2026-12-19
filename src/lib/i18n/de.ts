@@ -269,10 +269,13 @@ export const de = {
     toggle: (title: string): string => `Favorit: ${title}`,
     /** Added to a calendar entry's name when the tour is a favorite. */
     marked: "Favorit",
-    /** Where favorites are kept: hover tooltip of the star, and the filter's info note. */
-    storageNote:
-      "Favoriten werden nur in diesem Browser gespeichert und nicht mit deinen anderen Geräten synchronisiert.",
-    storageInfo: "Wo werden Favoriten gespeichert?",
+    /** Signed out: shown when the star is clicked, and in place of the list with only favorites on. */
+    signInToSave: "Melde dich an, um Favoriten zu speichern.",
+    signInToSee: "Melde dich an, um deine Favoriten zu sehen.",
+    signIn: "Anmelden",
+    closeNotice: "Hinweis schliessen",
+    loading: "Favoriten werden geladen…",
+    saveFailed: "Der Favorit konnte nicht gespeichert werden. Versuche es noch einmal.",
     filterLabel: "Favoriten",
     filterReset: "Favoritenfilter zurücksetzen",
     onlyFavorites: (n: number): string => `Nur Favoriten (${n})`,
