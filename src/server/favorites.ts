@@ -1,5 +1,5 @@
 import "server-only";
-import { isTourNumber, MAX_FAVORITES } from "@/lib/favorites";
+import { MAX_FAVORITES } from "@/lib/favorites";
 import { db, favoritesKey, USER_TTL_SECONDS } from "@/server/auth/users";
 
 /**
@@ -13,25 +13,20 @@ export async function getFavorites(userId: string): Promise<string[]> {
   return members.map(String).sort();
 }
 
-export type AddResult = { ok: true; favorites: string[] } | { ok: false; error: "invalid" | "too_many" };
-
-/** Add tour numbers; refused whole if any isn't one, or the account would go over the limit. */
-export async function addFavorites(userId: string, tourNumbers: readonly string[]): Promise<AddResult> {
-  if (tourNumbers.length === 0 || !tourNumbers.every(isTourNumber)) {
-    return { ok: false, error: "invalid" };
+/** Add a favorite; refused when the account already has MAX_FAVORITES. */
+export async function addFavorite(userId: string, tourNumber: string): Promise<"added" | "too_many"> {
+  const current = await getFavorites(userId);
+  if (current.includes(tourNumber)) {
+    return "added";
   }
-  const current = new Set(await getFavorites(userId));
-  const added = tourNumbers.filter((id) => !current.has(id));
-  if (current.size + new Set(added).size > MAX_FAVORITES) {
-    return { ok: false, error: "too_many" };
+  if (current.length >= MAX_FAVORITES) {
+    return "too_many";
   }
-  if (added.length > 0) {
-    const p = db().pipeline();
-    p.sadd(favoritesKey(userId), ...(added as [string, ...string[]]));
-    p.expire(favoritesKey(userId), USER_TTL_SECONDS);
-    await p.exec();
-  }
-  return { ok: true, favorites: [...new Set([...current, ...added])].sort() };
+  const p = db().pipeline();
+  p.sadd(favoritesKey(userId), tourNumber);
+  p.expire(favoritesKey(userId), USER_TTL_SECONDS);
+  await p.exec();
+  return "added";
 }
 
 export async function removeFavorite(userId: string, tourNumber: string): Promise<void> {

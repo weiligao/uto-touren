@@ -229,23 +229,4 @@ test.describe("favorites in the account", () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("button", { name: /^Tour öffnen: .+ \(Offen, Favorit\)$/ }).first()).toBeVisible();
   });
-
-  test("favorites v1.28 kept in the browser move into the account at sign-in", async ({ page, tourApi: _tourApi }) => {
-    const thisYear = new Date().getFullYear();
-    const id = `${thisYear + 1}0`; // January of next year: upcoming.
-    await page.addInitScript(
-      (value) => {
-        if (!sessionStorage.getItem("seeded")) {
-          localStorage.setItem("favorite-tours", value);
-          sessionStorage.setItem("seeded", "1");
-        }
-      },
-      JSON.stringify([id]),
-    );
-    await addAuthenticator(page);
-    await createAccount(page, "/?favorites=1");
-
-    await expect(page.getByRole("button", { name: "Nur Favoriten (1)" })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("favorite-tours"))).toBeNull();
-  });
 });

@@ -8,7 +8,7 @@ vi.mock("@/server/redis", async () => {
 
 import { MAX_FAVORITES } from "@/lib/favorites";
 import { createUser, deleteUser, USER_TTL_SECONDS } from "./auth/users";
-import { addFavorites, getFavorites, removeFavorite } from "./favorites";
+import { addFavorite, getFavorites, removeFavorite } from "./favorites";
 
 let fake: ReturnType<typeof createFakeUpstash>;
 
@@ -24,8 +24,10 @@ afterEach(() => {
 
 describe("favorites", () => {
   it("adds, lists and removes tour numbers, expiring with the account", async () => {
-    await expect(addFavorites("u1", ["20", "3", "20"])).resolves.toEqual({ ok: true, favorites: ["20", "3"] });
-    await expect(addFavorites("u1", ["3"])).resolves.toEqual({ ok: true, favorites: ["20", "3"] });
+    await expect(addFavorite("u1", "20")).resolves.toBe("added");
+    await expect(addFavorite("u1", "3")).resolves.toBe("added");
+    await expect(addFavorite("u1", "20")).resolves.toBe("added");
+    await expect(getFavorites("u1")).resolves.toEqual(["20", "3"]);
     const ttl = fake.handle("/", JSON.stringify(["ttl", "user:u1:favorites"]), false).json as { result: number };
     expect(ttl.result).toBe(USER_TTL_SECONDS);
 
@@ -33,21 +35,18 @@ describe("favorites", () => {
     await expect(getFavorites("u1")).resolves.toEqual(["3"]);
   });
 
-  it("refuses anything that isn't a tour number, adding none of the list", async () => {
-    await expect(addFavorites("u1", ["1", "abc"])).resolves.toEqual({ ok: false, error: "invalid" });
-    await expect(addFavorites("u1", [])).resolves.toEqual({ ok: false, error: "invalid" });
-    await expect(getFavorites("u1")).resolves.toEqual([]);
-  });
-
   it("keeps an account under the limit", async () => {
-    const many = Array.from({ length: MAX_FAVORITES }, (_, i) => String(i));
-    await expect(addFavorites("u1", many)).resolves.toMatchObject({ ok: true });
-    await expect(addFavorites("u1", ["99999"])).resolves.toEqual({ ok: false, error: "too_many" });
-    await expect(addFavorites("u1", ["5"])).resolves.toMatchObject({ ok: true });
+    fake.handle(
+      "/",
+      JSON.stringify(["sadd", "user:u1:favorites", ...Array.from({ length: MAX_FAVORITES }, (_, i) => String(i))]),
+      false,
+    );
+    await expect(addFavorite("u1", "99999")).resolves.toBe("too_many");
+    await expect(addFavorite("u1", "5")).resolves.toBe("added");
   });
 
   it("are deleted with the account", async () => {
-    await addFavorites("u1", ["1"]);
+    await addFavorite("u1", "1");
     await deleteUser("u1");
     expect(fake.keys()).toEqual([]);
   });

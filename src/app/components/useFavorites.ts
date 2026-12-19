@@ -1,7 +1,7 @@
 "use client";
 
 import { reloadAccount, useAccount } from "@/app/useAccount";
-import { favoriteId, LEGACY_FAVORITES_KEY, parseLegacyFavorites } from "@/lib/favorites";
+import { favoriteId } from "@/lib/favorites";
 import type { Tour } from "@/lib/types";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { showNotice, type NoticeScope } from "./noticeStore";
@@ -18,36 +18,11 @@ function set(next: ReadonlySet<string>) {
   listeners.forEach((listener) => listener());
 }
 
-/**
- * v1.28 kept favorites in the browser. After signing in, move them into the account
- * once and delete them here. Kept on a network error, so the next page load tries again.
- */
-async function moveLegacyFavorites(): Promise<void> {
-  let ids: string[];
-  try {
-    ids = parseLegacyFavorites(localStorage.getItem(LEGACY_FAVORITES_KEY));
-  } catch {
-    return; // Storage blocked: nothing to move.
-  }
-  const res = ids.length > 0 ? await fetch("/api/favorites", postJson({ tourNumbers: ids })).catch(() => null) : null;
-  if (res?.ok) {
-    set(new Set(((await res.json()) as { favorites: string[] }).favorites));
-  }
-  if (ids.length === 0 || (res && res.status < 500)) {
-    localStorage.removeItem(LEGACY_FAVORITES_KEY);
-  }
-}
-
-function postJson(body: unknown): RequestInit {
-  return { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-}
-
 function load(): Promise<void> {
   loading ??= fetch("/api/favorites", { cache: "no-store" })
     .then(async (res) => {
       if (res.ok) {
         set(new Set(((await res.json()) as { favorites: string[] }).favorites));
-        await moveLegacyFavorites();
       }
     })
     .catch(() => {

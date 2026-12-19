@@ -112,11 +112,9 @@ export default function PrivacyPage() {
               </li>
             </ul>
             <p className="mt-2">
-              Hast du vor der Einführung der Konten Favoriten nur im Browser gespeichert (Eintrag «favorite-tours» im
-              localStorage), übernehmen wir sie bei deiner ersten Anmeldung in dein Konto und löschen den Eintrag im
-              Browser. Den Sitzungsschlüssel erhält dein Browser als Cookie «__Host-session». Während der Anmeldung
-              kommen kurz die Cookies «__Host-webauthn» (höchstens 5 Minuten) und «__Host-google» (höchstens 10 Minuten)
-              dazu. Diese Cookies braucht die Anmeldung; sie dienen weder der Verfolgung noch der Werbung.
+              Den Sitzungsschlüssel erhält dein Browser als Cookie «__Host-session». Während der Anmeldung kommen kurz
+              die Cookies «__Host-webauthn» (höchstens 5 Minuten) und «__Host-google» (höchstens 10 Minuten) dazu. Diese
+              Cookies braucht die Anmeldung; sie dienen weder der Verfolgung noch der Werbung.
             </p>
             <p className="mt-2">
               Eine Sitzung endet, wenn du dich abmeldest, spätestens aber 180 Tage nach ihrer letzten Nutzung. Das Konto

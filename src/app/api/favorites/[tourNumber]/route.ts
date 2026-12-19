@@ -1,7 +1,7 @@
 import { isTourNumber } from "@/lib/favorites";
 import { guardAuthRequest, json } from "@/server/auth/http";
 import { getSessionUser } from "@/server/auth/session";
-import { addFavorites, removeFavorite } from "@/server/favorites";
+import { addFavorite, removeFavorite } from "@/server/favorites";
 
 type Params = { params: Promise<{ tourNumber: string }> };
 
@@ -36,8 +36,8 @@ export async function PUT(request: Request, { params }: Params) {
   if ("response" in prepared) {
     return prepared.response;
   }
-  const result = await addFavorites(prepared.userId, [prepared.tourNumber]);
-  return result.ok ? json({ ok: true }) : json({ error: result.error }, 409);
+  const result = await addFavorite(prepared.userId, prepared.tourNumber);
+  return result === "added" ? json({ ok: true }) : json({ error: result }, 409);
 }
 
 /**

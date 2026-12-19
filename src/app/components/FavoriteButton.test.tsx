@@ -42,11 +42,6 @@ function server({
     if (input === "/api/favorites" && method === "GET") {
       return reply({ favorites: [...stored] });
     }
-    if (input === "/api/favorites" && method === "POST") {
-      const { tourNumbers } = JSON.parse(String(init?.body)) as { tourNumbers: string[] };
-      tourNumbers.forEach((id) => stored.add(id));
-      return reply({ favorites: [...stored] });
-    }
     const id = input.replace("/api/favorites/", "");
     if (save === 200) {
       if (method === "PUT") {
@@ -149,28 +144,6 @@ describe("FavoriteButton", () => {
       expect(screen.getByRole("status").textContent).toContain("Der Favorit konnte nicht gespeichert werden."),
     );
     expect(star("A").getAttribute("aria-pressed")).toBe("false");
-  });
-
-  it("moves favorites v1.28 kept in the browser into the account once", async () => {
-    localStorage.setItem("favorite-tours", '["5", "x"]');
-    const { stored } = server({ signedIn: true, favorites: ["2"] });
-    const { FavoriteButton } = await load();
-    render(<FavoriteButton tour={tour("5", "Old")} />);
-
-    await waitFor(() => expect(star("Old").getAttribute("aria-pressed")).toBe("true"));
-    expect([...stored].sort()).toEqual(["2", "5"]);
-    expect(localStorage.getItem("favorite-tours")).toBeNull();
-  });
-
-  it("leaves browser favorites alone while signed out", async () => {
-    localStorage.setItem("favorite-tours", '["5"]');
-    const { calls } = server({ signedIn: false });
-    const { FavoriteButton } = await load();
-    render(<FavoriteButton tour={tour("5", "Old")} />);
-
-    await waitFor(() => expect(calls).toContain("GET /api/account"));
-    expect(star("Old").getAttribute("aria-pressed")).toBe("false");
-    expect(localStorage.getItem("favorite-tours")).toBe('["5"]');
   });
 
   it("renders nothing for a tour without a detail page", async () => {

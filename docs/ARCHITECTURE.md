@@ -142,7 +142,6 @@ Tour detail pages are fetched only for tours already in the cache, and each is c
 
 | Read the account's favorites | `GET /api/favorites` | Signed in | SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
 | Add or remove a favorite | `PUT /api/favorites/:tourNumber`, `DELETE /api/favorites/:tourNumber` | Signed in, same origin, rate limited | At most 1,000 favorites per account (409 beyond). |
-| Move v1.28's browser favorites into the account | `POST /api/favorites` with `{ tourNumbers }` | Signed in, same origin, rate limited | Called once after signing in when the browser still has the old `favorite-tours` entry in localStorage, which is then deleted. |
 
 "Same origin" means the request's `Origin` header must be the site's own; with the SameSite=Lax session cookie, this stops other sites from changing an account.
 
