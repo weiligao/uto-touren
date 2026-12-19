@@ -4,15 +4,20 @@
 //          the browser's tour requests themselves (e2e/fixtures.ts).
 //   :3101  the app with a seeded cache, for testing pages that render tours on the
 //          server (e2e/seeded.spec.ts). Its Redis is the fake below.
+//   :3102  the app with a writable, empty fake Redis, for accounts and sign-in
+//          (e2e/accounts.spec.ts).
 //   :3199  a fake Upstash Redis REST API that serves SEEDED_TOURS read-only.
+//   :3198  a writable fake Upstash Redis REST API for :3102.
 //
-// Both app servers run with SCRAPE_DISABLED=1 (set by the Playwright config), so a
+// All app servers run with SCRAPE_DISABLED=1 (set by the Playwright config), so a
 // cache miss never reaches sac-uto.ch.
 
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { createFakeUpstash } from "./fake-upstash.ts";
 
 const REDIS_PORT = 3199;
+const ACCOUNTS_REDIS_PORT = 3198;
 const REDIS_TOKEN = "e2e";
 const DAY = 24 * 60 * 60 * 1000;
 const STATUSES = ["open", "full_or_cancelled", "not_yet_open", "unknown"];
@@ -54,54 +59,42 @@ const SEEDED_TOURS = [
   { ...tour(-3, "Sk", "Seeded vergangene Skitour", 0), isPast: true },
 ];
 
-/** The cache stores each year's tours under the year as key (src/server/tours.ts). */
+/** Tours by year. */
 const byYear = new Map();
 for (const t of SEEDED_TOURS) {
   const year = t.start_date.slice(0, 4);
   byYear.set(year, [...(byYear.get(year) ?? []), t]);
 }
 
-/** Result of one command, or an error for anything but GET (the fake is read-only). */
-function run([command, key], base64) {
-  if (String(command).toLowerCase() !== "get") {
-    // A write here would mean a page wrote to the cache.
-    return { error: `ERR command not supported by the e2e fake: ${command}` };
-  }
-  const tours = byYear.get(String(key));
-  const json = tours ? JSON.stringify(tours) : null;
-  return { result: json !== null && base64 ? Buffer.from(json).toString("base64") : json };
+/** The cache stores each year's tours as JSON under the year as key (src/server/tours.ts). */
+const seed = new Map([...byYear].map(([year, tours]) => [year, JSON.stringify(tours)]));
+
+/** Serve a fake Upstash REST API on a port (see e2e/fake-upstash.ts). */
+function serveFakeUpstash(port, fake) {
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      const reply = (status, json) => {
+        res.writeHead(status, { "content-type": "application/json" });
+        res.end(JSON.stringify(json));
+      };
+      if (req.headers.authorization !== `Bearer ${REDIS_TOKEN}`) {
+        reply(401, { error: "Unauthorized" });
+        return;
+      }
+      const { status, json } = fake.handle(req.url ?? "/", body, req.headers["upstash-encoding"] === "base64");
+      reply(status, json);
+    });
+  });
+  server.listen(port);
+  return server;
 }
 
-/**
- * Fake Upstash REST API: `POST /` with one command (`["get", key]`), or `POST /pipeline`
- * with several (`[["get", a], ["get", b]]`), which the client uses to batch reads.
- */
-const redis = createServer((req, res) => {
-  let body = "";
-  req.on("data", (chunk) => (body += chunk));
-  req.on("end", () => {
-    const reply = (status, json) => {
-      res.writeHead(status, { "content-type": "application/json" });
-      res.end(JSON.stringify(json));
-    };
-    if (req.headers.authorization !== `Bearer ${REDIS_TOKEN}`) {
-      reply(401, { error: "Unauthorized" });
-      return;
-    }
-    const base64 = req.headers["upstash-encoding"] === "base64";
-    const parsed = JSON.parse(body || "[]");
-    if (Array.isArray(parsed[0])) {
-      reply(
-        200,
-        parsed.map((command) => run(command, base64)),
-      );
-      return;
-    }
-    const result = run(parsed, base64);
-    reply(result.error ? 400 : 200, result);
-  });
-});
-redis.listen(REDIS_PORT);
+// Read-only, like the read-only token: a write here would mean a page wrote to the cache.
+const seededRedis = serveFakeUpstash(REDIS_PORT, createFakeUpstash({ seed, readOnly: true }));
+// Writable and empty, for accounts: sessions, passkeys and favorites live here.
+const accountsRedis = serveFakeUpstash(ACCOUNTS_REDIS_PORT, createFakeUpstash());
 
 const children = [
   spawn("npx", ["next", "start", "--port", "3100"], { stdio: "inherit" }),
@@ -109,13 +102,25 @@ const children = [
     stdio: "inherit",
     env: { ...process.env, KV_REST_API_URL: `http://localhost:${REDIS_PORT}`, KV_REST_API_TOKEN: REDIS_TOKEN },
   }),
+  spawn("npx", ["next", "start", "--port", "3102"], {
+    stdio: "inherit",
+    env: {
+      ...process.env,
+      KV_REST_API_URL: `http://localhost:${ACCOUNTS_REDIS_PORT}`,
+      KV_REST_API_TOKEN: REDIS_TOKEN,
+      AUTH_SECRET: "e2e-auth-secret",
+      GOOGLE_CLIENT_ID: "e2e-client-id",
+      GOOGLE_CLIENT_SECRET: "e2e-client-secret",
+    },
+  }),
 ];
 
 function shutdown(code) {
   for (const child of children) {
     child.kill("SIGTERM");
   }
-  redis.close();
+  seededRedis.close();
+  accountsRedis.close();
   process.exit(code);
 }
 for (const child of children) {

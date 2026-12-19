@@ -98,6 +98,8 @@ Cached tour data uses a year-dependent TTL in Redis:
 
 When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
+Accounts live in the same Redis database (`src/server/auth/`). An account has no name or email: a random ID (`user:<id>`), its passkeys (`user:<id>:passkeys`, with an index `passkey:<credential ID>`), optionally an HMAC of a Google account ID (`google:<hash>`), and its sessions (`session:<SHA-256 of the token>`, listed in `user:<id>:sessions`). Every account key expires 2 years after the account was last used, and each day of use pushes that back, so abandoned accounts disappear without a cleanup job. Sessions expire 180 days after their last use. WebAuthn challenges (`webauthn:challenge:<id>`) live 5 minutes and are read once.
+
 `GET /api/scrape` responses are also cached on Vercel's CDN: 1 hour for the current and next year (`s-maxage=3600`), 7 days for past years. Errors are never cached.
 
 ## External sources
@@ -131,6 +133,15 @@ Tour detail pages are fetched only for tours already in the cache, and each is c
 | See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
 | Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. With the read-only token (`npm run dev`), nothing is scraped: every year fails and the call returns 500. |
 
+| Sign in with a passkey | `POST /api/auth/passkey/login/options`, then `…/login/verify` | Public, same origin, rate limited | Discoverable passkeys: the browser offers the site's passkeys, no username. The challenge's ID travels in a 5-minute cookie. |
+| Create an account, or add a passkey to it | `POST /api/auth/passkey/register/options`, then `…/register/verify` | Public, same origin, rate limited | Signed out, creates the account and signs it in; signed in, adds the passkey to that account. |
+| Sign in with Google, or link it | `GET /api/auth/google?next=/path`, then Google calls `GET /api/auth/google/callback` | Public, rate limited | OpenID Connect with PKCE and only the `openid` scope; only an HMAC of Google's account ID is stored. Failures end at `/login?error=…`. |
+| Sign out on this browser | `POST /api/auth/logout` | Same origin, rate limited | Deletes the session. |
+| Read the account | `GET /api/account` | Public | `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis. |
+| Delete the account, or one sign-in method | `DELETE /api/account`, `DELETE /api/account/passkeys/:id`, `DELETE /api/account/google` | Signed in, same origin, rate limited | Deleting the account removes every key and signs out everywhere. The last sign-in method can't be removed (409). |
+
+"Same origin" means the request's `Origin` header must be the site's own; with the SameSite=Lax session cookie, this stops other sites from changing an account.
+
 Endpoints that need `CRON_SECRET` take it as `Authorization: Bearer $CRON_SECRET`. Vercel's cron sends it automatically.
 
 ### Refreshing or repairing the cache by hand
@@ -161,10 +172,12 @@ Coding agents never do this unless asked.
 | `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
 | `SCRAPE_DISABLED` | No | Set to `1` to turn off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
+| `AUTH_SECRET` | For sign-in | Key for the HMAC of Google account IDs. Generate it with `openssl rand -base64 32`. Changing it disconnects every linked Google account |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
 
 In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
 
-Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start. Without `CRON_SECRET`, the cron endpoint is disabled in production.
+Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start, and signing in fails. Under the read-only token (`npm run dev`, previews) signing in fails too, because sessions can't be stored; the browser tests cover sign-in against a writable fake Redis instead. Passkeys are bound to the host they were created on (`uto-touren.vercel.app`): a passkey made on a preview deployment doesn't work in production, and moving to a custom domain would need new passkeys. Without `CRON_SECRET`, the cron endpoint is disabled in production.
 
 ## Monitoring
 

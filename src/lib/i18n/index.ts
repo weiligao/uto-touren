@@ -2,7 +2,7 @@ import { de, type Messages } from "./de";
 import { en } from "./en";
 import type { Locale } from "./locale";
 
-export { DEFAULT_LOCALE, localePath, otherLocale, type Locale } from "./locale";
+export { DEFAULT_LOCALE, localeOfPath, localePath, otherLocale, type Locale } from "./locale";
 export type { Messages } from "./de";
 
 const MESSAGES: Record<Locale, Messages> = { de, en };

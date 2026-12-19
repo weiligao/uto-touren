@@ -1,5 +1,6 @@
 import { getMessages, localePath, type Locale } from "@/lib/i18n";
 import Link from "next/link";
+import { AccountLink } from "./AccountLink";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { LogoMark } from "./LogoMark";
 import { TopoLines } from "./TopoLines";
@@ -11,7 +12,8 @@ const BRAND_CLASS = "inline-flex items-center gap-3 text-[1.75rem] font-bold lea
  * right. It looks the same on every page (logo, name, tagline), so it doesn't change
  * size when navigating; page titles go below it. On the home page the name is the h1,
  * elsewhere it links home. Text on it uses white and ink-muted, both above AA contrast.
- * `languageHref` is this page in the other language, for the switch at the top right.
+ * `languageHref` is this page in the other language, for the switch at the top right,
+ * next to the sign-in or account link.
  */
 export function BrandHeader({
   locale,
@@ -46,7 +48,10 @@ export function BrandHeader({
           )}
           <p className="mt-2 text-sm text-ink-muted max-w-[90ch]">{m.header.tagline}</p>
         </div>
-        <LanguageSwitch href={languageHref} />
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2">
+          <AccountLink />
+          <LanguageSwitch href={languageHref} />
+        </div>
       </div>
     </header>
   );

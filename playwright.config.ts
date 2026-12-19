@@ -4,6 +4,9 @@ const PORT = 3100;
 /** App server with a seeded fake Redis, for pages that render tours on the server. */
 const SEEDED_PORT = 3101;
 const SEEDED_SPEC = /seeded\.spec\.ts/;
+/** App server with a writable fake Redis, for accounts and sign-in. */
+const ACCOUNTS_PORT = 3102;
+const ACCOUNTS_SPEC = /accounts\.spec\.ts/;
 
 /**
  * Browser tests (Playwright) against a production build.
@@ -12,7 +15,8 @@ const SEEDED_SPEC = /seeded\.spec\.ts/;
  * tests can't write to it or send requests to sac-uto.ch. On the main server there is
  * no Redis, and the browser's requests for tour data are answered with generated
  * fixtures (see e2e/fixtures.ts). A second server reads a fake, read-only Redis with
- * seeded tours, for pages that render tours on the server (see e2e/start-servers.mjs).
+ * seeded tours, for pages that render tours on the server, and a third keeps accounts
+ * in a fake, writable Redis (see e2e/start-servers.mjs).
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -27,8 +31,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "desktop", testIgnore: SEEDED_SPEC, use: { ...devices["Desktop Chrome"] } },
-    { name: "mobile", testIgnore: SEEDED_SPEC, use: { ...devices["Pixel 7"] } },
+    { name: "desktop", testIgnore: [SEEDED_SPEC, ACCOUNTS_SPEC], use: { ...devices["Desktop Chrome"] } },
+    { name: "mobile", testIgnore: [SEEDED_SPEC, ACCOUNTS_SPEC], use: { ...devices["Pixel 7"] } },
     {
       name: "seeded-desktop",
       testMatch: SEEDED_SPEC,
@@ -38,6 +42,16 @@ export default defineConfig({
       name: "seeded-mobile",
       testMatch: SEEDED_SPEC,
       use: { ...devices["Pixel 7"], baseURL: `http://localhost:${SEEDED_PORT}` },
+    },
+    {
+      name: "accounts-desktop",
+      testMatch: ACCOUNTS_SPEC,
+      use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${ACCOUNTS_PORT}` },
+    },
+    {
+      name: "accounts-mobile",
+      testMatch: ACCOUNTS_SPEC,
+      use: { ...devices["Pixel 7"], baseURL: `http://localhost:${ACCOUNTS_PORT}` },
     },
     // Dark mode: the axe scans again, so contrast is checked in both color schemes.
     {

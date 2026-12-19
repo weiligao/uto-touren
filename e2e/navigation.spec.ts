@@ -36,8 +36,9 @@ for (const path of ["/privacy", "/legal", "/mcp"]) {
 
 test("the home page logo is not a link to itself", async ({ page, tourApi: _tourApi }) => {
   await page.goto("/");
-  // The header band's only link is the language switch.
+  // The header band's only links are the sign-in link and the language switch.
   const links = page.getByRole("banner").getByRole("link");
-  await expect(links).toHaveCount(1);
-  await expect(links).toHaveAccessibleName("English");
+  await expect(links).toHaveCount(2);
+  await expect(links.nth(0)).toHaveAccessibleName("Anmelden");
+  await expect(links.nth(1)).toHaveAccessibleName("English");
 });

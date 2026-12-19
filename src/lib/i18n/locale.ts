@@ -25,3 +25,8 @@ export function localePath(locale: Locale, path: string): string {
   }
   return path.startsWith("/?") ? `${EN_PREFIX}${path.slice(1)}` : `${EN_PREFIX}${path}`;
 }
+
+/** The language of a site path: English under "/en", German everywhere else. */
+export function localeOfPath(path: string): Locale {
+  return path === EN_PREFIX || /^\/en[/?#]/.test(path) ? "en" : DEFAULT_LOCALE;
+}
