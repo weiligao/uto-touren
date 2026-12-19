@@ -23,7 +23,7 @@ const TOUR_TYPES: Record<string, { label: string; short: string }> = {
   JH: { label: "Youth – high alpine tour", short: "Youth – high alpine" },
   JK: { label: "Youth – climbing", short: "Youth – climbing" },
   JS: { label: "Youth – ski tour", short: "Youth – ski tour" },
-  Ks: { label: "Via ferrata", short: "Via ferrata" },
+  Ks: { label: "Via ferrata tour", short: "Via ferrata" },
   Mb: { label: "Mountain bike tour", short: "Mountain bike" },
   Ss: { label: "Snowshoe tour", short: "Snowshoe tour" },
   Sk: { label: "Ski tour", short: "Ski tour" },
