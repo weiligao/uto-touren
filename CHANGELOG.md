@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.29.3](https://github.com/weiligao/uto-touren/compare/v1.29.2...v1.29.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* limit where forms may submit in the content security policy ([#317](https://github.com/weiligao/uto-touren/issues/317)) ([17d6bbc](https://github.com/weiligao/uto-touren/commit/17d6bbc7758894f410deeba563b95ed1725eb33c))
+* rate-limit reading the account and favorites with a session cookie ([#315](https://github.com/weiligao/uto-touren/issues/315)) ([32f51e7](https://github.com/weiligao/uto-touren/commit/32f51e72fba0ae96a5c32c0a99459ad7648dcb1e))
+* refuse a tour detail request when neither check works in a Redis outage ([#314](https://github.com/weiligao/uto-touren/issues/314)) ([62550d8](https://github.com/weiligao/uto-touren/commit/62550d85885d5bd5f2888022800d533ed1a44b52))
+
 ## [1.29.2](https://github.com/weiligao/uto-touren/compare/v1.29.1...v1.29.2) (2026-12-21)
 
 
