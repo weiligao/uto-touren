@@ -56,6 +56,10 @@ describe("the redirect to Google", () => {
     expect(decodeFlow("not-base64-json")).toBeNull();
     expect(decodeFlow(Buffer.from(JSON.stringify({ state: "s" })).toString("base64url"))).toBeNull();
   });
+
+  it("returns to this site only, even if the cookie says otherwise", () => {
+    expect(decodeFlow(encodeFlow({ state: "s", verifier: "v", next: "//evil.test" }))?.next).toBe("/");
+  });
 });
 
 describe("the callback", () => {
