@@ -57,6 +57,6 @@ describe("checkRateLimit", () => {
   it("fails open when Redis errors", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     limit.mockRejectedValue(new Error("redis down"));
-    await expect(checkRateLimit(req({}), ["mcp"])).resolves.toEqual({ ok: true });
+    await expect(checkRateLimit(req({}), ["mcp"])).resolves.toEqual({ ok: true, failedOpen: true });
   });
 });

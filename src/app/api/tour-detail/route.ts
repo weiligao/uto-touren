@@ -17,13 +17,16 @@ const NO_STORE = { "Cache-Control": "no-store" };
  *
  * Returns parsed details for one tour. Requests are rate limited per client, and URLs
  * that the cached tour data shows are not real tours are rejected. When the data for
- * the URL's year is not cached (no Redis, or an outage), the request is allowed so the
- * website's calendar export keeps working; the rate limit still applies.
+ * the URL's year is not cached, the request is allowed so the website's calendar export
+ * keeps working, as long as the rate limit counted it. In a Redis outage (or once the
+ * Upstash command quota is used up) neither check works, and the request is refused
+ * rather than fetched unthrottled; the export then goes ahead without the details.
  *
  * @success 200 - TourDetail (all fields null if SAC could not be reached)
  * @error 400 - Not an https URL on sac-uto.ch
  * @error 404 - Not the detail URL of a cached tour
  * @error 429 - Rate limit exceeded (Retry-After header set)
+ * @error 503 - Neither the tour nor the rate limit could be checked (Redis unavailable)
  */
 export async function GET(request: NextRequest) {
   const rawUrl = request.nextUrl.searchParams.get("url") ?? "";
@@ -40,8 +43,12 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if ((await checkDetailUrl(url)) === "unknown") {
+  const status = await checkDetailUrl(url);
+  if (status === "unknown") {
     return NextResponse.json({ error: "Unknown tour" }, { status: 404, headers: NO_STORE });
+  }
+  if (status === "unverifiable" && limit.failedOpen) {
+    return NextResponse.json({ error: "Tour data unavailable" }, { status: 503, headers: NO_STORE });
   }
 
   const result = await cachedFetchDetail(url.href).catch(() => EMPTY_DETAIL);
