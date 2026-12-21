@@ -1,5 +1,4 @@
 import "server-only";
-import { safeNextPath } from "@/lib/next-path";
 import { decodeIdToken, generateCodeVerifier, generateState, Google } from "arctic";
 import { siteOrigin } from "./origin";
 import { createUser, findUserByGoogle, googleHash, linkGoogle, newId } from "./users";
@@ -38,11 +37,6 @@ export function startGoogle(request: Request, next: string): { url: URL; flow: G
 
 export const encodeFlow = (flow: GoogleFlow) => Buffer.from(JSON.stringify(flow)).toString("base64url");
 
-/**
- * The flow from the cookie, or null. `next` was checked when the flow started, and only
- * this browser can set the HttpOnly `__Host-` cookie; it is checked again anyway, since
- * the callback redirects to it.
- */
 export function decodeFlow(value: string | undefined): GoogleFlow | null {
   if (!value) {
     return null;
@@ -50,7 +44,7 @@ export function decodeFlow(value: string | undefined): GoogleFlow | null {
   try {
     const flow = JSON.parse(Buffer.from(value, "base64url").toString()) as Partial<GoogleFlow>;
     return typeof flow.state === "string" && typeof flow.verifier === "string" && typeof flow.next === "string"
-      ? { state: flow.state, verifier: flow.verifier, next: safeNextPath(flow.next) }
+      ? { state: flow.state, verifier: flow.verifier, next: flow.next }
       : null;
   } catch {
     return null;

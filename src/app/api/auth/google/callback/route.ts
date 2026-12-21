@@ -1,4 +1,5 @@
 import { localeOfPath, localePath } from "@/lib/i18n";
+import { safeNextPath } from "@/lib/next-path";
 import { decodeFlow, GOOGLE_COOKIE, googleSub, signInWithGoogle } from "@/server/auth/google";
 import { clearCookie, guardAuthRequest, withSession } from "@/server/auth/http";
 import { getSessionUser } from "@/server/auth/session";
@@ -44,6 +45,8 @@ export async function GET(request: NextRequest) {
   if ("error" in result) {
     return redirect(loginPath("google_in_use"));
   }
-  const response = redirect(flow.next);
+  // `next` was checked when the flow started, and only this browser can set the HttpOnly
+  // `__Host-` cookie; it is checked again here anyway, where the redirect happens.
+  const response = redirect(safeNextPath(flow.next));
   return signedInUser ? response : withSession(response, result.userId);
 }
