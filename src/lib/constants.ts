@@ -167,6 +167,9 @@ export const DIFFICULTY_ORDER: readonly string[] = DIFFICULTY_SCALES.flatMap((sc
  *   takes two requests.
  * - favorites: adding or removing a favorite. Generous for someone starring many
  *   tours in a row; only meant to stop scripts.
+ * - session: reading the account or its favorites with a session cookie. Every page
+ *   reads the account once, so this only stops scripts that spend Redis commands
+ *   with made-up cookies.
  */
 export const RATE_LIMITS = {
   mcp: 60,
@@ -174,4 +177,5 @@ export const RATE_LIMITS = {
   tourDetailApi: 30,
   auth: 10,
   favorites: 60,
+  session: 60,
 } as const;

@@ -2,7 +2,7 @@ import "server-only";
 import { checkRateLimit, type RateLimitKind } from "@/server/rate-limit";
 import { NextResponse } from "next/server";
 import { isSameOrigin } from "./origin";
-import { createSession, sessionCookie } from "./session";
+import { createSession, hasSessionCookie, sessionCookie } from "./session";
 import type { RemoveResult } from "./users";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -23,6 +23,20 @@ export async function guardAuthRequest(
   if (sameOrigin && !isSameOrigin(request)) {
     return json({ error: "Forbidden" }, 403);
   }
+  return rateLimited(request, kind);
+}
+
+/**
+ * Check for a request that reads the account or its favorites. Without a session
+ * cookie the read costs nothing, so only requests with one are counted: any value
+ * makes the server read Redis, and a script sending made-up cookies would otherwise
+ * spend the Upstash command quota. Returns the response to send instead, or null.
+ */
+export async function guardSessionRead(request: Request): Promise<NextResponse | null> {
+  return hasSessionCookie(request) ? rateLimited(request, "session") : null;
+}
+
+async function rateLimited(request: Request, kind: RateLimitKind): Promise<NextResponse | null> {
   const limit = await checkRateLimit(request, [kind]);
   if (!limit.ok) {
     return NextResponse.json(
