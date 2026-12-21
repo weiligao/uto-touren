@@ -57,6 +57,11 @@ function tokenOf(request: Request): string | null {
   return null;
 }
 
+/** Whether the request carries a session cookie, so that reading its session would cost a Redis read. */
+export function hasSessionCookie(request: Request): boolean {
+  return tokenOf(request) !== null;
+}
+
 /**
  * The signed-in account's ID, or null. Without a session cookie this doesn't touch
  * Redis, so visitors who never sign in cost nothing.

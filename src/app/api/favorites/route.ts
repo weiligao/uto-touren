@@ -1,4 +1,4 @@
-import { json } from "@/server/auth/http";
+import { guardSessionRead, json } from "@/server/auth/http";
 import { getSessionUser } from "@/server/auth/session";
 import { getFavorites } from "@/server/favorites";
 
@@ -9,8 +9,13 @@ import { getFavorites } from "@/server/favorites";
  *
  * @success 200 - { favorites: string[] }
  * @error 401 - Not signed in
+ * @error 429 - Rate limit exceeded
  */
 export async function GET(request: Request) {
+  const blocked = await guardSessionRead(request);
+  if (blocked) {
+    return blocked;
+  }
   const userId = await getSessionUser(request);
   return userId ? json({ favorites: await getFavorites(userId) }) : json({ error: "Not signed in" }, 401);
 }

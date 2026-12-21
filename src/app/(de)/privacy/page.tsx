@@ -169,9 +169,10 @@ export default function PrivacyPage() {
               </Link>{" "}
               können KI-Assistenten die Tourendaten abfragen. Dabei werden keine Suchanfragen gespeichert. Um Missbrauch
               zu verhindern, ist die Anzahl Anfragen pro Client an die MCP-Schnittstelle, an die Abfrage von
-              Tourendetails (z. B. beim Kalenderexport) und an die Anmeldung begrenzt. Dazu speichern wir einen mit
-              einem geheimen Schlüssel gebildeten Hashwert (HMAC-SHA-256) der IP-Adresse – nie die IP-Adresse selbst –
-              zusammen mit einem Anfragezähler für höchstens etwa zwei Minuten in unserer Datenbank bei{" "}
+              Tourendetails (z. B. beim Kalenderexport), an die Anmeldung und an dein Konto (z. B. deine Favoriten)
+              begrenzt. Dazu speichern wir einen mit einem geheimen Schlüssel gebildeten Hashwert (HMAC-SHA-256) der
+              IP-Adresse – nie die IP-Adresse selbst – zusammen mit einem Anfragezähler für höchstens etwa zwei Minuten
+              in unserer Datenbank bei{" "}
               <ExternalLink href="https://upstash.com" locale="de">
                 Upstash
               </ExternalLink>

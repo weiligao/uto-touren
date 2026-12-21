@@ -1,5 +1,5 @@
 /**
- * Per-client rate limiting for public endpoints (MCP, /api/tour-detail, sign-in and favorites), backed by Upstash Redis.
+ * Per-client rate limiting for public endpoints (MCP, /api/tour-detail, sign-in, the account and favorites), backed by Upstash Redis.
  *
  * Clients are identified by a truncated HMAC-SHA-256 of their IP address, keyed with
  * a server secret, so raw IPs are never stored and the stored keys cannot be reversed
@@ -24,6 +24,7 @@ const PREFIXES: Record<RateLimitKind, string> = {
   tourDetailApi: "ratelimit:tour-detail",
   auth: "ratelimit:auth",
   favorites: "ratelimit:favorites",
+  session: "ratelimit:session",
 };
 
 function createLimiters(): Record<RateLimitKind, Ratelimit> | null {
@@ -43,6 +44,7 @@ function createLimiters(): Record<RateLimitKind, Ratelimit> | null {
     tourDetailApi: make("tourDetailApi"),
     auth: make("auth"),
     favorites: make("favorites"),
+    session: make("session"),
   };
 }
 

@@ -137,10 +137,10 @@ Tour detail pages are fetched only for tours already in the cache, and each is c
 | Create an account, or add a passkey to it | `POST /api/auth/passkey/register/options`, then `…/register/verify` | Public, same origin, rate limited | Signed out, creates the account and signs it in; signed in, adds the passkey to that account. |
 | Sign in with Google, or link it | `GET /api/auth/google?next=/path`, then Google calls `GET /api/auth/google/callback` | Public, rate limited | OpenID Connect with PKCE and only the `openid` scope; only an HMAC of Google's account ID is stored. Failures end at `/login?error=…`. |
 | Sign out on this browser | `POST /api/auth/logout` | Same origin, rate limited | Deletes the session. |
-| Read the account | `GET /api/account` | Public | `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis. |
+| Read the account | `GET /api/account` | Public, rate limited with a session cookie | `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis and isn't counted. |
 | Delete the account, or one sign-in method | `DELETE /api/account`, `DELETE /api/account/passkeys/:id`, `DELETE /api/account/google` | Signed in, same origin, rate limited | Deleting the account removes every key and signs out everywhere. The last sign-in method can't be removed (409). |
 
-| Read the account's favorites | `GET /api/favorites` | Signed in | SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
+| Read the account's favorites | `GET /api/favorites` | Signed in, rate limited | SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
 | Add or remove a favorite | `PUT /api/favorites/:tourNumber`, `DELETE /api/favorites/:tourNumber` | Signed in, same origin, rate limited | At most 1,000 favorites per account (409 beyond). |
 
 "Same origin" means the request's `Origin` header must be the site's own; with the SameSite=Lax session cookie, this stops other sites from changing an account.

@@ -2,10 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const checkRateLimit = vi.hoisted(() => vi.fn());
 vi.mock("@/server/rate-limit", () => ({ checkRateLimit }));
-vi.mock("./session", () => ({ createSession: vi.fn(), sessionCookie: vi.fn() }));
+vi.mock("./session", async (importOriginal) => ({
+  hasSessionCookie: (await importOriginal<typeof SessionModule>()).hasSessionCookie,
+  createSession: vi.fn(),
+  sessionCookie: vi.fn(),
+}));
 
 import { NextResponse } from "next/server";
-import { clearCookie, guardAuthRequest, removeResponse } from "./http";
+import { clearCookie, guardAuthRequest, guardSessionRead, removeResponse } from "./http";
+import type * as SessionModule from "./session";
 
 const post = (origin: string) =>
   new Request("https://uto.test/api/auth/logout", { method: "POST", headers: { origin } });
@@ -29,6 +34,28 @@ describe("guardAuthRequest", () => {
     const response = await guardAuthRequest(new Request("https://uto.test/api/auth/google"), { sameOrigin: false });
     expect(response?.status).toBe(429);
     expect(response?.headers.get("Retry-After")).toBe("7");
+  });
+});
+
+describe("guardSessionRead", () => {
+  const read = (cookie?: string) =>
+    new Request("https://uto.test/api/account", cookie ? { headers: { cookie } } : undefined);
+
+  it("doesn't count requests without a session cookie", async () => {
+    await expect(guardSessionRead(read("a=1"))).resolves.toBeNull();
+    expect(checkRateLimit).not.toHaveBeenCalled();
+  });
+
+  it("counts requests with a session cookie, made up or not", async () => {
+    await expect(guardSessionRead(read("__Host-session=made-up"))).resolves.toBeNull();
+    expect(checkRateLimit).toHaveBeenCalledWith(expect.any(Request), ["session"]);
+  });
+
+  it("answers 429 over the limit", async () => {
+    checkRateLimit.mockResolvedValue({ ok: false, retryAfterSeconds: 5 });
+    const response = await guardSessionRead(read("__Host-session=made-up"));
+    expect(response?.status).toBe(429);
+    expect(response?.headers.get("Retry-After")).toBe("5");
   });
 });
 

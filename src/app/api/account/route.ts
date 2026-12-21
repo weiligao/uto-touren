@@ -1,4 +1,4 @@
-import { clearCookie, guardAuthRequest, json } from "@/server/auth/http";
+import { clearCookie, guardAuthRequest, guardSessionRead, json } from "@/server/auth/http";
 import { getSessionUser, SESSION_COOKIE } from "@/server/auth/session";
 import { deleteUser, getAccount } from "@/server/auth/users";
 
@@ -6,12 +6,17 @@ import { deleteUser, getAccount } from "@/server/auth/users";
  * GET /api/account
  *
  * Whether this browser is signed in, and if so the account's sign-in methods. Called
- * by every page (the header's sign-in link), so it is not rate limited; without a
- * session cookie it doesn't touch Redis.
+ * by every page (the header's sign-in link). Without a session cookie it doesn't touch
+ * Redis and isn't rate limited; with one, it is.
  *
  * @success 200 - { signedIn: false } | { signedIn: true, passkeys: { id, created }[], google: boolean }
+ * @error 429 - Rate limit exceeded (the browser then shows the visitor as signed out)
  */
 export async function GET(request: Request) {
+  const blocked = await guardSessionRead(request);
+  if (blocked) {
+    return blocked;
+  }
   const userId = await getSessionUser(request);
   const account = userId ? await getAccount(userId) : null;
   return account ? json({ signedIn: true, ...account }) : json({ signedIn: false });
