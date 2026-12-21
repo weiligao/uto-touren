@@ -73,11 +73,26 @@ describe("GET /api/tour-detail", () => {
     expect(mocks.cachedFetchDetail).not.toHaveBeenCalled();
   });
 
-  it("still serves details when the tour data cannot be verified (no Redis or outage)", async () => {
+  it("still serves details when the tour data cannot be verified but the request was counted", async () => {
     mocks.checkDetailUrl.mockResolvedValue("unverifiable");
     const res = await get(DETAIL_URL);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(DETAIL);
+  });
+
+  it("returns 503 without fetching when neither the tour nor the rate limit can be checked", async () => {
+    mocks.checkRateLimit.mockResolvedValue({ ok: true, failedOpen: true });
+    mocks.checkDetailUrl.mockResolvedValue("unverifiable");
+    const res = await get(DETAIL_URL);
+    expect(res.status).toBe(503);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(mocks.cachedFetchDetail).not.toHaveBeenCalled();
+  });
+
+  it("serves a known tour when the rate limit failed open", async () => {
+    mocks.checkRateLimit.mockResolvedValue({ ok: true, failedOpen: true });
+    const res = await get(DETAIL_URL);
+    expect(res.status).toBe(200);
   });
 
   it("does not let the CDN cache empty details from a failed fetch", async () => {

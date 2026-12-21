@@ -4,9 +4,10 @@
  * Clients are identified by a truncated HMAC-SHA-256 of their IP address, keyed with
  * a server secret, so raw IPs are never stored and the stored keys cannot be reversed
  * by hashing all possible IPs. Counters expire after about two minutes (two windows).
- * Without Redis (local dev) or when Redis fails, requests are allowed through. With the
- * read-only token (dev server, previews behind Vercel Authentication), counters can't be
- * written, so the same applies there.
+ * Without Redis (local dev) or when Redis fails, requests are allowed through; a failure
+ * is reported as `failedOpen`, so a caller can refuse what it would otherwise let the
+ * limit guard. With the read-only token (dev server, previews behind Vercel
+ * Authentication), counters can't be written, so the same applies there.
  */
 
 import "server-only";
@@ -65,9 +66,12 @@ export function clientKey(req: Request | undefined): string {
   return createHmac("sha256", HASH_SECRET).update(ip).digest("hex").slice(0, 32);
 }
 
-export type RateLimitResult = { ok: true } | { ok: false; retryAfterSeconds: number };
+export type RateLimitResult = { ok: true; failedOpen?: true } | { ok: false; retryAfterSeconds: number };
 
-/** Count one request against the given limits; fails open if Redis is unavailable. */
+/**
+ * Count one request against the given limits. Fails open: without Redis it allows the
+ * request, and when Redis fails it allows it with `failedOpen: true`.
+ */
 export async function checkRateLimit(req: Request | undefined, kinds: RateLimitKind[]): Promise<RateLimitResult> {
   if (!limiters) {
     return { ok: true };
@@ -84,6 +88,6 @@ export async function checkRateLimit(req: Request | undefined, kinds: RateLimitK
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn("Rate limit check failed:", err instanceof Error ? err.message : err);
-    return { ok: true };
+    return { ok: true, failedOpen: true };
   }
 }
