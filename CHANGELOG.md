@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.29.2](https://github.com/weiligao/uto-touren/compare/v1.29.1...v1.29.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* exclude liability only as far as the law allows ([#312](https://github.com/weiligao/uto-touren/issues/312)) ([36b4a5b](https://github.com/weiligao/uto-touren/commit/36b4a5b41ad916016f56649f2f4cdbbcc77b9646))
+
 ## [1.29.1](https://github.com/weiligao/uto-touren/compare/v1.29.0...v1.29.1) (2026-12-19)
 
 
