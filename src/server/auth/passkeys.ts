@@ -29,6 +29,14 @@ import {
  * holds in a short-lived cookie.
  */
 
+/**
+ * Holding the device is enough: the device may ask for a PIN, fingerprint or face
+ * ("preferred"), but a passkey on one that can't still signs in. An account holds only
+ * favorites, so losing the device costs little; require verification if accounts ever
+ * hold more, such as personal data.
+ */
+const REQUIRE_USER_VERIFICATION = false;
+
 export const CHALLENGE_COOKIE = "__Host-webauthn";
 const CHALLENGE_TTL_SECONDS = 5 * 60;
 const challengeKey = (id: string) => `webauthn:challenge:${id}`;
@@ -123,7 +131,7 @@ export async function verifyRegistration(
     expectedChallenge: ceremony.challenge,
     expectedOrigin: origin,
     expectedRPID: rpID,
-    requireUserVerification: false,
+    requireUserVerification: REQUIRE_USER_VERIFICATION,
   }).catch(() => null);
   if (!result?.verified) {
     return null;
@@ -174,7 +182,7 @@ export async function verifyAuthentication(
     expectedChallenge: ceremony.challenge,
     expectedOrigin: origin,
     expectedRPID: rpID,
-    requireUserVerification: false,
+    requireUserVerification: REQUIRE_USER_VERIFICATION,
     credential: {
       id: response.id,
       publicKey: new Uint8Array(Buffer.from(passkey.publicKey, "base64url")),
