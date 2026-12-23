@@ -22,6 +22,7 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -88,6 +89,7 @@ jobs:
     # then `gh actions-lock`. Dependabot updates it in its own PRs.
     name: Actions lockfile
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -105,6 +107,7 @@ jobs:
     needs: ci
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: Preview
     steps:
       - name: Checkout
@@ -126,6 +129,7 @@ jobs:
     # Browser tests (Playwright) against a production build, with no Redis and
     # scraping disabled; see playwright.config.ts.
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
