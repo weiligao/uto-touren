@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.30.0](https://github.com/weiligao/uto-touren/compare/v1.29.3...v1.30.0) (2026-12-23)
+
+
+### Features
+
+* show a German or English error page when a page fails to render ([#323](https://github.com/weiligao/uto-touren/issues/323)) ([6c7f521](https://github.com/weiligao/uto-touren/commit/6c7f521c88061248e5c29cacbd8652b1783b8c2c))
+
 ## [1.29.3](https://github.com/weiligao/uto-touren/compare/v1.29.2...v1.29.3) (2026-12-21)
 
 
