@@ -78,3 +78,11 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 - Commits must be signed. Never force-push to shared branches; to update a PR branch with `main`, merge rather than rebase.
 - Keep PRs to one logical change.
 - Actions used in workflows are locked to exact commits in `.github/workflows/actions.lock` (CI checks it). After changing a `uses:` line, run `gh actions-lock` (extension: `gh extension install github/gh-actions-lock`) and commit the lockfile with the workflow. Never edit the lockfile by hand.
+
+## Kept in step with Gipfelfenster
+
+UtoTouren and Gipfelfenster (<https://github.com/weiligao/gipfelfenster>) share their tooling, copied by hand. When you change one of these files, make the same change in the other repo, or say in the PR why not.
+
+- **The same in both:** `lefthook.yml`, `tsconfig.json`, `.github/dependabot.yml`, `.markdownlint-cli2.jsonc`, `.claude/hooks/fix-edited-file.mjs`, `.claude/hooks/verify-on-stop.mjs`, `scripts/check-mermaid.mjs`, `.github/workflows/claude.yml`, `.github/workflows/pr-title.yml`.
+- **A few lines differ, the rest is shared:** `eslint.config.mjs`, `knip.json`, `.prettierignore`, `.dependency-cruiser.cjs`, `scripts/check-wording.mjs`, `scripts/check-doc-paths.mjs`, `.github/workflows/claude-code-review.yml`.
+- **Same purpose, written per repo:** `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`, the CI and release workflows, `/api/health` with `health.yml`, the error and not-found pages.
