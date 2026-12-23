@@ -376,6 +376,12 @@ export const en: Messages = {
     releaseNotes: "Release notes",
   },
 
+  serverError: {
+    title: "Something went wrong",
+    text: "The page couldn't be loaded just now. Try again in a moment.",
+    retry: "Try again",
+  },
+
   notFound: {
     title: "Page not found",
     text: "This page doesn't exist. It may have moved, or the link is wrong.",
