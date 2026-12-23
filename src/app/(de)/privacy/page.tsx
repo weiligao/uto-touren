@@ -131,7 +131,9 @@ export default function PrivacyPage() {
               <ExternalLink href="https://policies.google.com/privacy" locale="de">
                 Datenschutzerklärung von Google
               </ExternalLink>
-              . Passkeys funktionieren ohne Dritte: Die Anmeldung läuft zwischen deinem Gerät und unserem Server.
+              . Passkeys funktionieren ohne Dritte: Die Anmeldung läuft zwischen deinem Gerät und unserem Server. Ob
+              dein Gerät dabei nach PIN, Fingerabdruck oder Gesicht fragt, entscheidet es selbst; UtoTouren verlangt es
+              nicht, denn ein Konto enthält nur deine Favoriten.
             </p>
           </section>
 
