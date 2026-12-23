@@ -73,13 +73,14 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run lint:paths` | Check that file paths named in the docs exist |
 | `npm run lint:wording` | Check American English spellings, and "du" and "ss" in German UI text |
 | `npm run lint:mermaid` | Check that Mermaid diagrams in the docs parse |
+| `npm run check` | Run every check CI runs before the build, and list the ones that failed |
 | `npm test` | Run Vitest tests |
 | `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
 | `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
 | `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
 | `npm run generate-og-image` | Regenerate the link preview images |
 
-Before opening a PR, run at least `npm run lint`, `npm run typecheck` and `npm test`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, wording, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
+Before opening a PR, run `npm run check`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, wording, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
 
 ### Tour data for local development
 

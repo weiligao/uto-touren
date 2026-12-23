@@ -9,19 +9,11 @@ Pick the checks from what the change touched, run them, and report the results w
 
 ## 1. Always
 
-Run each command on its own and check its **exit code** (`echo $?`). Don't judge by the last line of output: a crash and a pass can both end in a blank line.
-
 ```bash
-npm run lint; echo "lint: $?"
-npm run typecheck; echo "typecheck: $?"
-npm run lint:architecture; echo "architecture: $?"
-npm run lint:unused; echo "unused: $?"   # if the script exists
-npm run lint:md; echo "markdown: $?"
-npm run lint:paths; echo "doc paths: $?"
-npm run lint:wording; echo "wording: $?"
-npm run lint:mermaid; echo "mermaid: $?"
-npm test; echo "tests: $?"
+npm run check; echo "check: $?"
 ```
+
+It runs lint, formatting, the type check, the architecture rules, unused code, the four doc checks (Markdown, paths, wording, Mermaid) and the tests with coverage, without stopping at a failure, and ends with the checks that failed. Judge by the **exit code**, not the last lines of output. To rerun one check, use its own script (`npm run lint:wording`).
 
 ## 2. Depending on what changed
 
