@@ -6,6 +6,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 
 | Task | Command |
 |---|---|
+| Every check below but the build and browser tests | `npm run check` (doesn't stop at a failure; lists the ones that failed) |
 | Dev server | `npm run dev` (<http://localhost:3000>) |
 | Lint | `npm run lint` |
 | Format | `npm run format` (Prettier; CI runs `npm run format:check`) |
@@ -21,7 +22,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Production build | `npm run build` |
 | Browser tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`) |
 
-Before saying a change is done, run lint, typecheck and tests; also run the build when you touched pages, routes, config or caching, and the browser tests when you touched UI or client-side data loading. Git hooks (lefthook) run lint, typecheck and the architecture rules on commit, and tests on push.
+Before saying a change is done, run `npm run check`; also run the build when you touched pages, routes, config or caching, and the browser tests when you touched UI or client-side data loading. Git hooks (lefthook) run lint, typecheck and the architecture rules on commit, and tests on push.
 
 ## Architecture
 
