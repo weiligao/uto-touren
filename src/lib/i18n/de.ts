@@ -334,6 +334,12 @@ export const de = {
     releaseNotes: "Versionshinweise",
   },
 
+  serverError: {
+    title: "Etwas ist schiefgelaufen",
+    text: "Die Seite konnte gerade nicht geladen werden. Versuche es in einem Moment nochmals.",
+    retry: "Nochmals versuchen",
+  },
+
   notFound: {
     title: "Seite nicht gefunden",
     text: "Diese Seite gibt es nicht. Vielleicht wurde sie verschoben, oder der Link ist falsch.",
