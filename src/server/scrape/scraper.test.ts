@@ -109,6 +109,52 @@ describe("scrapeTours", () => {
     expect(tours).toHaveLength(80);
   });
 
+  it("retries a request that gets no answer", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    let failures = 2;
+    const answer = serve({ 0: page(0, 50, 80), 50: page(50, 30, 80) });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.includes("offset=50") && failures-- > 0) {
+          throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+        }
+        return answer(url);
+      }),
+    );
+    const { tours, error } = await run();
+    expect(error).toBeNull();
+    expect(tours).toHaveLength(80);
+  });
+
+  it("gives up after two retries and says why there was no answer", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const dropped = vi.fn(async () => {
+      throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+    });
+    vi.stubGlobal("fetch", dropped);
+    expect((await run()).error).toEqual(new UpstreamError("Upstream request failed: ECONNRESET", 502));
+    expect(dropped).toHaveBeenCalledTimes(3);
+
+    // Never answers, until the timeout aborts the request.
+    const hanging = vi.fn(
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(init.signal?.reason as Error));
+        }),
+    );
+    vi.stubGlobal("fetch", hanging);
+    expect((await run()).error).toEqual(new UpstreamError("Upstream request failed: no answer within 10 s", 502));
+    expect(hanging).toHaveBeenCalledTimes(3);
+  });
+
+  it("doesn't retry an HTTP error", async () => {
+    const fetchMock = vi.fn(async () => new Response("", { status: 500 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await run()).error).toEqual(new UpstreamError("Upstream returned 500", 502));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("never fetches when SCRAPE_DISABLED=1", async () => {
     vi.stubEnv("SCRAPE_DISABLED", "1");
     const fetchMock = serve({ 0: page(0, 50, 50) });
