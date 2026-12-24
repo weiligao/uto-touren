@@ -37,6 +37,18 @@ cp /tmp/fixed path/to/file.ts          # restore
 
 (Use the session's scratchpad directory instead of `/tmp` when one is available.) For browser tests, rebuild between runs (`rm -rf .next`). Also check that assertions compare against real values: an empty expected string makes `toContainText` pass trivially.
 
-## 4. Report
+## 4. Show what changed on the page
+
+When the change is visible on a page, take screenshots and look at them yourself: at phone and desktop width where both change, before and after where there was a before, and with a note or menu open if that is what changed. Use the browser tests' sample tours, and no signed-in account of a real person. The repo is public, and so is every image in a PR.
+
+Put them in the PR description under "Screenshots", each with alt text that says what it shows:
+
+```bash
+gh pr create --title "…" --body-file body.md --attach before.png --attach after.png
+```
+
+`--attach` (also on `gh pr edit`) uploads the files; where the body has `![alt text](./before.png)`, that link gets the uploaded image, so before and after can stand side by side in a table. Don't commit screenshots. If your `gh` has no `--attach`, say in the PR that the screenshots are missing. When a later push changes how the page looks, replace them.
+
+## 5. Report
 
 List each check with its result. Say plainly what was **not** verified (e.g. "not tested against real Redis: the local token is read-only") instead of implying it was.
