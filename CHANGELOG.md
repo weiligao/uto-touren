@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.31.0](https://github.com/weiligao/uto-touren/compare/v1.30.0...v1.31.0) (2026-12-24)
+
+
+### Features
+
+* make slim filter chips wider on phones ([#332](https://github.com/weiligao/uto-touren/issues/332)) ([09a92ab](https://github.com/weiligao/uto-touren/commit/09a92ab68cfcc86a6bca3716673714345c264e9c))
+* make the filter chips higher on phones ([#328](https://github.com/weiligao/uto-touren/issues/328)) ([41426a5](https://github.com/weiligao/uto-touren/commit/41426a5bb6dfcda56bc61c80eed3c9fdfb544f34))
+
+
+### Bug Fixes
+
+* don't let MCP clients wait for tool changes that never come ([#331](https://github.com/weiligao/uto-touren/issues/331)) ([1c7d36d](https://github.com/weiligao/uto-touren/commit/1c7d36daf70418b94121dd10dc6095c97aa1460d))
+* retry a request to sac-uto.ch that gets no answer ([#330](https://github.com/weiligao/uto-touren/issues/330)) ([bc5895d](https://github.com/weiligao/uto-touren/commit/bc5895d025ac9d15a2a7cd126d9b8c197a20323d))
+
 ## [1.30.0](https://github.com/weiligao/uto-touren/compare/v1.29.3...v1.30.0) (2026-12-23)
 
 
