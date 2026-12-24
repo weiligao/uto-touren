@@ -13,6 +13,8 @@ const PAGE_SIZE = 50;
 const MAX_OFFSET = 5000;
 const DELAY_BETWEEN_PAGES_MS = 1000;
 const EMPTY_PAGE_RETRIES = 2;
+/** Retries of a request without an answer. Three timeouts and the delays (36 s) fit in /api/scrape's 60 s. */
+const NO_ANSWER_RETRIES = 2;
 const RETRY_DELAY_MS = 3000;
 
 export class UpstreamError extends Error {
@@ -37,18 +39,28 @@ function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** Fetch a single SAC page and return its HTML, or null on network/timeout failure. Throws UpstreamError on non-2xx responses. */
-async function fetchPage(url: string): Promise<string | null> {
+/** What went wrong with a request that got no answer, e.g. "no answer within 10 s" or "ECONNRESET". */
+function describeFailure(err: unknown): string {
+  if (!(err instanceof Error)) {
+    return String(err);
+  }
+  if (err.name === "AbortError") {
+    return `no answer within ${FETCH_TIMEOUT_MS / 1000} s`;
+  }
+  // fetch only says "fetch failed"; the reason is in its cause.
+  const cause = err.cause as { code?: string; message?: string } | undefined;
+  return cause?.code ?? cause?.message ?? err.message;
+}
+
+/** Fetch a single SAC page and return its HTML. Throws UpstreamError on non-2xx responses, and other errors when there is no answer. */
+async function fetchPageOnce(url: string): Promise<string> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const resp = await fetch(url, {
       signal: controller.signal,
       headers: SAC_FETCH_HEADERS,
-    }).catch(() => null);
-    if (!resp) {
-      return null;
-    }
+    });
     if (!resp.ok) {
       if (resp.status === 429) {
         const retryAfter = resp.headers.get("Retry-After");
@@ -63,6 +75,30 @@ async function fetchPage(url: string): Promise<string | null> {
     return await resp.text();
   } finally {
     clearTimeout(timeoutId);
+  }
+}
+
+/**
+ * Fetch a single SAC page, retrying when there is no answer (a timeout or a dropped
+ * connection). A year takes up to 30 requests, and one failed request would otherwise
+ * cost the whole nightly refresh. An HTTP error is an answer, so it isn't retried.
+ */
+async function fetchPage(url: string): Promise<string> {
+  for (let retry = 0; ; retry++) {
+    try {
+      return await fetchPageOnce(url);
+    } catch (err) {
+      if (err instanceof UpstreamError) {
+        throw err;
+      }
+      const reason = describeFailure(err);
+      if (retry === NO_ANSWER_RETRIES) {
+        throw new UpstreamError(`Upstream request failed: ${reason}`, 502);
+      }
+      // eslint-disable-next-line no-console
+      console.warn(`SAC request failed (${reason}), retry ${retry + 1}/${NO_ANSWER_RETRIES}`);
+      await sleep(RETRY_DELAY_MS);
+    }
   }
 }
 
@@ -101,10 +137,6 @@ export async function scrapeTours(
 
   while (true) {
     const html = await fetchPage(buildUrl(year, offset));
-    if (!html) {
-      throw new UpstreamError("Upstream request failed", 502);
-    }
-
     total ??= getTotalCount(html);
     let tours = parseTourRows(html, yearNum);
 
@@ -116,12 +148,10 @@ export async function scrapeTours(
         console.log(`Scrape ${year} offset=${offset}: empty page, retry ${retry}/${EMPTY_PAGE_RETRIES}`);
         await sleep(RETRY_DELAY_MS);
         const retryHtml = await fetchPage(buildUrl(year, offset));
-        if (retryHtml) {
-          total ??= getTotalCount(retryHtml);
-          tours = parseTourRows(retryHtml, yearNum);
-          if (tours.length > 0) {
-            break;
-          }
+        total ??= getTotalCount(retryHtml);
+        tours = parseTourRows(retryHtml, yearNum);
+        if (tours.length > 0) {
+          break;
         }
       }
     }
