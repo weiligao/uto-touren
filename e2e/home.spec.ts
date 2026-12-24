@@ -196,6 +196,13 @@ test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
 });
 
 test.describe("filter panel", () => {
+  test("filter chips are higher on phones, for a thumb", async ({ page, tourApi: _tourApi }, testInfo) => {
+    await page.goto("/");
+    await expect(resultCount(page)).toBeVisible();
+    const chip = page.getByRole("group", { name: "Wochentag" }).getByRole("button", { name: "Mo (Montag)" });
+    expect((await chip.boundingBox())?.height).toBe(testInfo.project.name === "mobile" ? 32 : 26);
+  });
+
   test("keeps its state and the filters when switching between table and calendar", async ({
     page,
     tourApi: _tourApi,
