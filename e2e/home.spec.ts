@@ -196,11 +196,20 @@ test.describe("accessible names match the visible text (WCAG 2.5.3)", () => {
 });
 
 test.describe("filter panel", () => {
-  test("filter chips are higher on phones, for a thumb", async ({ page, tourApi: _tourApi }, testInfo) => {
+  test("filter chips are at least 32 px high and wide on phones, for a thumb", async ({
+    page,
+    tourApi: _tourApi,
+  }, testInfo) => {
     await page.goto("/");
     await expect(resultCount(page)).toBeVisible();
     const chip = page.getByRole("group", { name: "Wochentag" }).getByRole("button", { name: "Mo (Montag)" });
-    expect((await chip.boundingBox())?.height).toBe(testInfo.project.name === "mobile" ? 32 : 26);
+    const isPhone = testInfo.project.name === "mobile";
+    expect((await chip.boundingBox())?.height).toBe(isPhone ? 32 : 26);
+
+    await page.getByRole("button", { name: "Erweiterte Filter" }).click();
+    const slim = page.getByRole("group", { name: "Dauer (Tage)" }).getByRole("button", { name: "1 Tag" });
+    const width = (await slim.boundingBox())?.width ?? 0;
+    expect(width >= 32).toBe(isPhone);
   });
 
   test("keeps its state and the filters when switching between table and calendar", async ({

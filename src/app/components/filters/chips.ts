@@ -1,8 +1,11 @@
 /** Shared styles and helpers for the filter chips in the results header. */
 
-/** At least 32px high on phones, for a thumb; 26px from `sm` up. */
+/**
+ * On phones at least 32px high and wide, for a thumb; from `sm` up 26px high and as wide
+ * as the text. The rows scroll sideways on phones, so long chips must not shrink to fit.
+ */
 export const chipBase =
-  "inline-flex min-h-8 sm:min-h-0 items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:ring-offset-0";
+  "inline-flex max-sm:min-h-8 max-sm:min-w-8 max-sm:shrink-0 items-center justify-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-glacier-500 focus:ring-offset-0";
 export const chipActive = "border-accent bg-accent text-white";
 export const chipInactive = "border-rock-200 bg-surface text-rock-700 hover:border-rock-300 hover:bg-rock-50";
 
