@@ -61,6 +61,26 @@ describe("POST /api/mcp", () => {
     expect(req?.headers.get("x-forwarded-for")).toBe("203.0.113.7");
   });
 
+  it("ends a subscription to tool changes at once, instead of holding the stream open", async () => {
+    const res = await POST(
+      rpc(
+        "subscriptions/listen",
+        {
+          notifications: { toolsListChanged: true },
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+        { "mcp-protocol-version": "2026-07-28", "mcp-method": "subscriptions/listen" },
+      ),
+    );
+    // Reads to the end of the stream, so this times out if the server keeps it open.
+    const text = await res.text();
+    expect(text).toContain("notifications/subscriptions/acknowledged");
+    expect(text).toContain('"resultType":"complete"');
+  });
+
   it("rejects invalid arguments before running the tool", async () => {
     const body = await readResult(await POST(rpc("tools/call", { name: "search_tours", arguments: { limit: 1000 } })));
     expect(body.result.isError).toBe(true);
