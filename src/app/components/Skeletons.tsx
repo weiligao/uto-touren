@@ -38,7 +38,7 @@ export function ToursSkeleton() {
                 <Bone className="h-3 w-16 sm:mt-1.5" />
                 <div className="flex gap-1.5 overflow-hidden px-1 py-1">
                   {Array.from({ length: chips }, (_, j) => (
-                    <Bone key={j} className="h-6 w-16 shrink-0 rounded-full" />
+                    <Bone key={j} className="h-8 w-16 shrink-0 rounded-full sm:h-6" />
                   ))}
                 </div>
               </div>
