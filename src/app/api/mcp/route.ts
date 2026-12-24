@@ -11,6 +11,10 @@ export const maxDuration = 30;
 const handler = createMcpHandler(registerTools, {
   serverInfo: { name: "uto-touren", version: packageJson.version },
   instructions: SERVER_INSTRUCTIONS,
+  // The tools only change with a deploy. The SDK advertises change notifications by
+  // default, and clients then hold a stream open for them until maxDuration cuts it
+  // off, over and over.
+  capabilities: { tools: { listChanged: false } },
 });
 
 export { handler as DELETE, handler as GET, handler as POST };
