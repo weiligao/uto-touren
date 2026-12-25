@@ -4,8 +4,8 @@ import contours from "./topo-contours.json";
  * Contour lines of an imaginary slope rising to two summits, in the brown of the Swiss
  * national map. Purely decorative. Static path data (topo-contours.json, about 14 KB, 5 KB
  * compressed, also used by scripts/brand.mjs for the OG image): no request, no client
- * JavaScript. The lines were computed from a height model, so they never cross; keep that
- * when changing them. Every fifth line is an index contour, drawn heavier, as on a real map.
+ * JavaScript. Generated from a height model by scripts/generate-contour-lines.mjs. Every
+ * fifth line is an index contour, drawn heavier, as on a real map.
  */
 const CONTOURS: ReadonlyArray<{ index: boolean; d: string }> = contours;
 

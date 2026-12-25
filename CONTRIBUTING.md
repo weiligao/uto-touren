@@ -78,6 +78,7 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
 | `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
 | `npm run generate-icons` | Regenerate app icons (apple-icon, 512 px) |
+| `npm run generate-contour-lines` | Regenerate the contour lines in the header and link previews |
 | `npm run generate-og-image` | Regenerate the link preview images |
 
 Before opening a PR, run `npm run check`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, wording, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
