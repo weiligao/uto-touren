@@ -1,10 +1,11 @@
 import contours from "./topo-contours.json";
 
 /**
- * Contour lines of an imaginary ridge with two summits, in the brown of the Swiss
- * national map. Purely decorative. Static path data (topo-contours.json, about 3 KB, also
- * used by scripts/brand.mjs for the OG image): no request, no client JavaScript. Every
- * fourth line is an index contour, drawn heavier, as on a real map.
+ * Contour lines of an imaginary slope rising to two summits, in the brown of the Swiss
+ * national map. Purely decorative. Static path data (topo-contours.json, about 14 KB, 5 KB
+ * compressed, also used by scripts/brand.mjs for the OG image): no request, no client
+ * JavaScript. The lines were computed from a height model, so they never cross; keep that
+ * when changing them. Every fifth line is an index contour, drawn heavier, as on a real map.
  */
 const CONTOURS: ReadonlyArray<{ index: boolean; d: string }> = contours;
 

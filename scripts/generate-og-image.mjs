@@ -28,11 +28,12 @@ const IMAGES = [
   },
 ];
 
+// The fade starts where the contour lines do (x = 560 of 1200), so they have no hard edge.
 const svg = (lines) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
     <linearGradient id="fade" x1="0" x2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="0.6" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.467" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#fff" stop-opacity="1"/>
     </linearGradient>
     <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
   </defs>
