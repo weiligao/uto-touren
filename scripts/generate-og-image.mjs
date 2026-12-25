@@ -28,17 +28,19 @@ const IMAGES = [
   },
 ];
 
+// The fade starts where the contour lines do (x = 480 of 1200), so they have no hard edge. The
+// viewBox has the same proportions as the area it fills: stretched contours look squashed.
 const svg = (lines) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
   <defs>
     <linearGradient id="fade" x1="0" x2="1">
-      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-      <stop offset="0.6" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.4" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.75" stop-color="#fff" stop-opacity="1"/>
     </linearGradient>
     <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)"/></mask>
   </defs>
   <rect width="${W}" height="${H}" fill="${INK}"/>
   <g mask="url(#m)">
-    <svg x="560" y="-40" width="720" height="710" viewBox="250 -20 380 160" preserveAspectRatio="none">${contourPaths(0.35)}</svg>
+    <svg x="480" width="720" height="630" viewBox="345 -22 190 166.25">${contourPaths(0.4)}</svg>
   </g>
   <g transform="translate(88,150) scale(4.4)"><g transform="translate(-3,-5)">${MARK_PATHS}</g></g>
   <text x="84" y="380" font-family="${FONT}" font-size="104" font-weight="700" fill="#fff" letter-spacing="-2">UtoTouren</text>

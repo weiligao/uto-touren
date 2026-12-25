@@ -20,11 +20,11 @@ const CONTOUR = "#b07a4f";
 
 const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 5 26 22"><path d="M3 27L14 5L19 13L22 9.5L29 27Z" fill="#fff"/><path d="M9 15H24.2L26.2 20H6.5Z" fill="${BLAZE}"/></svg>`;
 
-/** The header's contour lines, stretched over the right side and fading out to the left. */
-const CONTOURS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="710" viewBox="250 -20 380 160" preserveAspectRatio="none"><defs><linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#fff"/></linearGradient><mask id="m"><rect x="250" y="-20" width="380" height="160" fill="url(#f)"/></mask></defs><g mask="url(#m)">${contours
+/** Both summits of the header's contour lines, unstretched, on the right side and fading out to the left. */
+const CONTOURS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="630" viewBox="345 -22 190 166.25"><defs><linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.6" stop-color="#fff"/></linearGradient><mask id="m"><rect x="345" y="-22" width="190" height="166.25" fill="url(#f)"/></mask></defs><g mask="url(#m)">${contours
   .map(
     ({ index, d }) =>
-      `<path d="${d}" fill="none" stroke="${CONTOUR}" stroke-opacity="${index ? 0.55 : 0.32}" stroke-width="${index ? 0.5 : 0.35}"/>`,
+      `<path d="${d}" fill="none" stroke="${CONTOUR}" stroke-opacity="${index ? 0.55 : 0.32}" stroke-width="${index ? 0.56 : 0.4}"/>`,
   )
   .join("")}</g></svg>`;
 
@@ -64,8 +64,8 @@ export function tourTypePreview(locale: Locale, slug: string): ImageResponse {
       <img
         src={dataUri(CONTOURS_SVG)}
         width={720}
-        height={710}
-        style={{ position: "absolute", right: -80, top: -40 }}
+        height={630}
+        style={{ position: "absolute", right: 0, top: 0 }}
         alt=""
       />
       <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 34, color: PAPER_MUTED }}>
