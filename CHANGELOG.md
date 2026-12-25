@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.0](https://github.com/weiligao/uto-touren/compare/v1.31.0...v1.32.0) (2026-12-25)
+
+
+### Features
+
+* draw the header's contour lines like a real map ([#333](https://github.com/weiligao/uto-touren/issues/333)) ([b1901c7](https://github.com/weiligao/uto-touren/commit/b1901c7b592d382321ac7fc152e312f00fe68228))
+
 ## [1.31.0](https://github.com/weiligao/uto-touren/compare/v1.30.0...v1.31.0) (2026-12-24)
 
 
