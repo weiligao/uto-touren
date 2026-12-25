@@ -42,3 +42,18 @@ test("the home page logo is not a link to itself", async ({ page, tourApi: _tour
   await expect(links.nth(0)).toHaveAccessibleName("Anmelden");
   await expect(links.nth(1)).toHaveAccessibleName("English");
 });
+
+// On a 320 px wide screen the name and the links don't fit in one row: the links wrap below.
+test("the header links don't overlap the name on a narrow phone", async ({ page, tourApi: _tourApi }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/privacy");
+  const header = page.getByRole("banner");
+  const name = await header.getByRole("link", { name: "UtoTouren – Startseite" }).boundingBox();
+  const signIn = await header.getByRole("link", { name: "Anmelden" }).boundingBox();
+  if (!name || !signIn) {
+    throw new Error("The name or the sign-in link is not visible");
+  }
+  const sideBySide = signIn.x >= name.x + name.width;
+  const below = signIn.y >= name.y + name.height;
+  expect(sideBySide || below).toBe(true);
+});
