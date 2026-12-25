@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.1](https://github.com/weiligao/uto-touren/compare/v1.32.0...v1.32.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* replace cheerio to get rid of vulnerable dependencies ([#334](https://github.com/weiligao/uto-touren/issues/334)) ([6c0ba6e](https://github.com/weiligao/uto-touren/commit/6c0ba6e18249fdd0d5d0b5d48698f3c92270bb8b))
+
 ## [1.32.0](https://github.com/weiligao/uto-touren/compare/v1.31.0...v1.32.0) (2026-12-25)
 
 
