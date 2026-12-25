@@ -9,7 +9,7 @@ const BRAND_CLASS = "inline-flex items-center gap-3 text-[1.75rem] font-bold lea
 
 /**
  * Dark map-ink band at the top of every page, with contour lines fading in on the
- * right. It looks the same on every page (logo, name, tagline), so it doesn't change
+ * right; on phones only in the empty bottom right corner, clear of the name. It looks the same on every page (logo, name, tagline), so it doesn't change
  * size when navigating; page titles go below it. On the home page the name is the h1,
  * elsewhere it links home. Text on it uses white and ink-muted, both above AA contrast.
  * `languageHref` is this page in the other language, for the switch at the top right,
@@ -27,9 +27,9 @@ export function BrandHeader({
   const m = getMessages(locale);
   return (
     <header className="relative isolate overflow-hidden bg-ink text-white">
-      <TopoLines className="absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-3/5 [mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-40 sm:opacity-100" />
-      <div className="max-w-7xl mx-auto px-4 py-4 sm:py-5 flex items-start gap-4">
-        <div className="min-w-0 flex-1">
+      <TopoLines className="absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-3/5 [mask-image:radial-gradient(ellipse_75%_60%_at_bottom_right,black_30%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-70 sm:opacity-100" />
+      <div className="max-w-7xl mx-auto px-4 py-4 sm:py-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
           {isHome ? (
             <h1 className={BRAND_CLASS}>
               <LogoMark className="h-8 w-9" />
@@ -46,12 +46,13 @@ export function BrandHeader({
               UtoTouren
             </Link>
           )}
-          <p className="mt-2 text-sm text-ink-muted max-w-[90ch]">{m.header.tagline}</p>
+          {/* The blurred ink patch fades the contour lines out behind the links, wherever they are. */}
+          <div className="relative -mr-2 ml-auto flex flex-wrap items-center justify-end gap-x-2 before:absolute before:-inset-x-6 before:-inset-y-3 before:-z-10 before:rounded-full before:bg-ink before:blur-md">
+            <AccountLink />
+            <LanguageSwitch href={languageHref} />
+          </div>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-2">
-          <AccountLink />
-          <LanguageSwitch href={languageHref} />
-        </div>
+        <p className="mt-2 text-sm text-ink-muted max-w-[90ch]">{m.header.tagline}</p>
       </div>
     </header>
   );
