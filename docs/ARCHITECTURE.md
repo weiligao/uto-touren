@@ -13,7 +13,7 @@ How UtoTouren works. The rules for changing code, with a file-by-file map of the
 - [Next.js](https://nextjs.org) 16 (App Router), [React](https://react.dev) 19 and [TypeScript](https://www.typescriptlang.org) (strict)
 - [Tailwind CSS](https://tailwindcss.com) v4
 - [FullCalendar](https://fullcalendar.io) for the month calendar
-- [cheerio](https://cheerio.js.org) for HTML parsing
+- [parse5](https://parse5.js.org) and [css-select](https://github.com/fb55/css-select) for HTML parsing
 - [Upstash Redis](https://upstash.com) for persistent serverless cache and rate limiting
 - [mcp-handler](https://github.com/vercel/mcp-handler), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [zod](https://zod.dev) for the MCP endpoint
 - [Vercel Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights) for usage and performance monitoring

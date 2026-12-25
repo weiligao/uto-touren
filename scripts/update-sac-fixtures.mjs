@@ -15,7 +15,7 @@
  * - remaining e-mail addresses and phone numbers are replaced
  * and the script refuses to save if any e-mail address or phone number is left.
  */
-import * as cheerio from "cheerio";
+import { JSDOM } from "jsdom";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -63,34 +63,33 @@ async function get(url) {
 
 // 1. Result page: keep only #col1 (search form, pagination, tour table), drop scripts,
 //    and anonymise the leader column (cell 10).
-const $page = cheerio.load(await get(LIST_URL));
-const content = $page("#col1");
-if (content.length === 0) {
+const content = new JSDOM(await get(LIST_URL)).window.document.querySelector("#col1");
+if (!content) {
   throw new Error("#col1 not found: SAC's page layout changed");
 }
-const $list = cheerio.load(`<!doctype html>\n<html lang="de"><body>\n${$page.html(content)}\n</body></html>\n`);
-$list("script, style, noscript, iframe").remove();
+const list = new JSDOM(`<!doctype html>\n<html lang="de"><body>\n${content.outerHTML}\n</body></html>\n`);
+const listDocument = list.window.document;
+listDocument.querySelectorAll("script, style, noscript, iframe").forEach((el) => el.remove());
 let leaderNumber = 0;
-$list("table tr").each((_, row) => {
-  const cells = $list(row).find("td");
+listDocument.querySelectorAll("table tr").forEach((row) => {
+  const cells = row.querySelectorAll("td");
   if (cells.length >= 11) {
-    cells.eq(10).text(`Leiter ${++leaderNumber}`);
+    cells[10].textContent = `Leiter ${++leaderNumber}`;
   }
 });
-const listHtml = scrub($list.html());
+const listHtml = scrub(list.serialize());
 assertNoContactData("tour-list", listHtml);
 
 // 2. Detail page of the first tour: keep only the rows the parser reads.
-const firstDetail = $list("table tr td a[href*='page=detail']").first().attr("href");
+const firstDetail = listDocument.querySelector("table tr td a[href*='page=detail']")?.getAttribute("href");
 if (!firstDetail) {
   throw new Error("No detail link found on the result page");
 }
 const detailUrl = new URL(firstDetail, "https://sac-uto.ch").href;
-const $detail = cheerio.load(await get(detailUrl));
-const rows = $detail("#droptours-detail tr")
-  .toArray()
-  .filter((row) => DETAIL_LABELS.includes($detail(row).find("td.touren_bold").text().trim()))
-  .map((row) => $detail.html(row))
+const detail = new JSDOM(await get(detailUrl)).window.document;
+const rows = [...detail.querySelectorAll("#droptours-detail tr")]
+  .filter((row) => DETAIL_LABELS.includes(row.querySelector("td.touren_bold")?.textContent.trim()))
+  .map((row) => row.outerHTML)
   .join("\n");
 const detailHtml = scrub(
   `<!doctype html>\n<html lang="de"><body>\n<table id="droptours-detail">\n${rows}\n</table>\n</body></html>\n`,

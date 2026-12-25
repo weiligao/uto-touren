@@ -3,7 +3,8 @@ import { GROUP_DELIMITER } from "@/lib/constants";
 import type { Tour, TourStatus } from "@/lib/types";
 import { parseGermanDate } from "@/lib/dates";
 import { parseDuration } from "@/lib/utils";
-import * as cheerio from "cheerio";
+import { findAll, parseHtml } from "@/server/html";
+import { getAttributeValue, textContent } from "domutils";
 
 const SAC_BASE = "https://sac-uto.ch";
 
@@ -70,25 +71,27 @@ function parseDetailUrl(href: string | undefined): string | null {
 }
 
 export function parseTourRows(html: string, year: number): Tour[] {
-  const $ = cheerio.load(html);
   const tours: Tour[] = [];
 
   const todayString = toIsoDate(new Date());
 
-  $("table tr").each((_i, row) => {
-    const cells = $(row).find("td");
-    if (cells.length < CELL.MIN_LENGTH) {
-      return;
+  for (const row of findAll("table tr", parseHtml(html))) {
+    const cells = findAll("td", row);
+    const dateCell = cells[CELL.DATE];
+    const titleCell = cells[CELL.TITLE];
+    if (cells.length < CELL.MIN_LENGTH || !dateCell || !titleCell) {
+      continue;
     }
+    const link = findAll("a", titleCell)[0];
 
-    const text = cells.map((_j, c) => $(c).text().trim()).get();
+    const text = cells.map((c) => textContent(c).trim());
     // Rows are at least CELL.MIN_LENGTH long (checked above); "" guards the type.
     const cell = (index: number): string => text[index] ?? "";
 
     const dateStr = cell(CELL.DATE);
     const startDate = parseGermanDate(dateStr, year);
     if (!startDate) {
-      return;
+      continue;
     } // Skip tours with unparseable dates
 
     const isoStartDate = toIsoDate(startDate);
@@ -102,10 +105,10 @@ export function parseTourRows(html: string, year: number): Tour[] {
       group: parseGroups(cell(CELL.GROUP)),
       title: cell(CELL.TITLE),
       leader: cell(CELL.LEADER),
-      status: parseStatus(cells.eq(CELL.DATE).attr("class") ?? ""),
-      detail_url: parseDetailUrl(cells.eq(CELL.TITLE).find("a").attr("href")),
+      status: parseStatus(getAttributeValue(dateCell, "class") ?? ""),
+      detail_url: parseDetailUrl(link && getAttributeValue(link, "href")),
     });
-  });
+  }
 
   return tours;
 }
