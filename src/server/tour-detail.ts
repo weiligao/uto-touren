@@ -8,7 +8,9 @@ import { getCachedToursOnly } from "@/server/tours";
 import { YEARS } from "@/lib/constants";
 import type { TourDetail } from "@/lib/types";
 import { calendarDate, germanMonthIndex } from "@/lib/dates";
-import * as cheerio from "cheerio";
+import { findAll, parseHtml } from "@/server/html";
+import type { Document } from "domhandler";
+import { nextElementSibling, textContent } from "domutils";
 import { unstable_cache } from "next/cache";
 import { FETCH_TIMEOUT_MS, SAC_FETCH_HEADERS } from "@/server/sac-fetch";
 
@@ -54,29 +56,24 @@ function parseRegistrationStart(text: string): string | null {
 
 /**
  * Extract the text of the table cell that follows the label cell matching `label`
- * in the #droptours-detail table. Converts <br> tags to newlines.
+ * in the #droptours-detail table.
  */
-function extractLabelValue($: cheerio.CheerioAPI, label: string): string | null {
-  let result: string | null = null;
-  $("#droptours-detail td.touren_bold").each((_, el) => {
-    if ($(el).text().trim() !== label) {
-      return;
+function extractLabelValue(page: Document, label: string): string | null {
+  for (const labelCell of findAll("#droptours-detail td.touren_bold", page)) {
+    if (textContent(labelCell).trim() !== label) {
+      continue;
     }
-    const td = $(el).next("td");
-    // Replace <br> with newline before extracting text (cheerio .text() ignores <br>).
-    const html = (td.html() ?? "").replace(/<br\s*\/?>/gi, "\n");
-    const text = cheerio
-      .load(html)("body")
-      .text()
+    const valueCell = nextElementSibling(labelCell);
+    if (valueCell?.name !== "td") {
+      return null;
+    }
+    const text = textContent(valueCell)
       .replace(/[ \t]{2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-    if (text) {
-      result = text;
-    }
-    return false; // stop iterating
-  });
-  return result;
+    return text || null;
+  }
+  return null;
 }
 
 export const EMPTY_DETAIL: TourDetail = {
@@ -145,15 +142,16 @@ async function fetchDetailUncached(url: string): Promise<TourDetail> {
     clearTimeout(timeoutId);
   }
 
-  const $ = cheerio.load(html);
-  const anmeldungRaw = extractLabelValue($, "Anmeldung");
+  // The text of an element leaves out <br>, so turn them into newlines first.
+  const page = parseHtml(html.replace(/<br\s*\/?>/gi, "\n"));
+  const anmeldungRaw = extractLabelValue(page, "Anmeldung");
   return {
-    route_details: extractLabelValue($, "Route / Details"),
-    additional_info: extractLabelValue($, "Zusatzinfo"),
-    equipment: extractLabelValue($, "Ausrüstung"),
-    travel_route: extractLabelValue($, "Reiseroute"),
-    accommodation: extractLabelValue($, "Unterkunft / Verpflegung"),
-    costs: extractLabelValue($, "Kosten"),
+    route_details: extractLabelValue(page, "Route / Details"),
+    additional_info: extractLabelValue(page, "Zusatzinfo"),
+    equipment: extractLabelValue(page, "Ausrüstung"),
+    travel_route: extractLabelValue(page, "Reiseroute"),
+    accommodation: extractLabelValue(page, "Unterkunft / Verpflegung"),
+    costs: extractLabelValue(page, "Kosten"),
     registration_start: anmeldungRaw ? parseRegistrationStart(anmeldungRaw) : null,
   };
 }
