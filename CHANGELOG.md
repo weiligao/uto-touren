@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.2](https://github.com/weiligao/uto-touren/compare/v1.32.1...v1.32.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* keep the header links and name readable ([#337](https://github.com/weiligao/uto-touren/issues/337)) ([800c477](https://github.com/weiligao/uto-touren/commit/800c477046c32dd913b4a133b786f44525641c30))
+
 ## [1.32.1](https://github.com/weiligao/uto-touren/compare/v1.32.0...v1.32.1) (2026-12-25)
 
 
