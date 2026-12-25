@@ -9,8 +9,9 @@ const BRAND_CLASS = "inline-flex items-center gap-3 text-[1.75rem] font-bold lea
 
 /**
  * Dark map-ink band at the top of every page, with contour lines fading in on the
- * right; on phones only in the empty bottom right corner, clear of the name. It looks the same on every page (logo, name, tagline), so it doesn't change
- * size when navigating; page titles go below it. On the home page the name is the h1,
+ * right; on phones, where text fills the width, faintly from top to bottom instead. It
+ * looks the same on every page (logo, name, tagline), so it doesn't change size when
+ * navigating; page titles go below it. On the home page the name is the h1,
  * elsewhere it links home. Text on it uses white and ink-muted, both above AA contrast.
  * `languageHref` is this page in the other language, for the switch at the top right,
  * next to the sign-in or account link.
@@ -27,7 +28,7 @@ export function BrandHeader({
   const m = getMessages(locale);
   return (
     <header className="relative isolate overflow-hidden bg-ink text-white">
-      <TopoLines className="absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-3/5 [mask-image:radial-gradient(ellipse_75%_60%_at_bottom_right,black_30%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-70 sm:opacity-100" />
+      <TopoLines className="absolute inset-y-0 right-0 -z-10 h-full w-full sm:w-3/5 [mask-image:linear-gradient(to_bottom,transparent_15%,black)] sm:[mask-image:linear-gradient(to_right,transparent,black_45%)] opacity-45 sm:opacity-100" />
       <div className="max-w-7xl mx-auto px-4 py-4 sm:py-5">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           {isHome ? (
