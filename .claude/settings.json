@@ -39,6 +39,7 @@
       "Bash(npm run test:e2e *)",
       "Bash(npx playwright test *)"
     ],
+    "ask": ["Bash(gh pr merge)", "Bash(gh pr merge *)"],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
