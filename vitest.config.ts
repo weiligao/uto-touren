@@ -12,6 +12,9 @@ export default defineConfig({
   test: {
     // Unit tests only; browser tests in e2e/ run with Playwright (npm run test:e2e).
     include: ["src/**/*.test.{ts,tsx}"],
+    // Cloud sessions set SCRAPE_DISABLED=1, which would turn off the code under test.
+    // Tests mock `fetch`; those that cover the disabled mode set the variable themselves.
+    env: { SCRAPE_DISABLED: "" },
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
