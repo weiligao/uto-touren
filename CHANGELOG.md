@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.3](https://github.com/weiligao/uto-touren/compare/v1.32.2...v1.32.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* don't report a missing next year as stale right after New Year ([#350](https://github.com/weiligao/uto-touren/issues/350)) ([1844f54](https://github.com/weiligao/uto-touren/commit/1844f54b30256f402867db29e35d9d5d0fb04807))
+
 ## [1.32.2](https://github.com/weiligao/uto-touren/compare/v1.32.1...v1.32.2) (2026-12-25)
 
 
