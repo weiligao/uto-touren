@@ -103,6 +103,8 @@ jobs:
     # A job of its own, with a fresh checkout and no `npm ci`: code from dependencies
     # (install scripts, tests, build) never runs in the job that holds VERCEL_TOKEN.
     # Vercel builds the uploaded source itself.
+    # Waits for the owner's approval (environment `Preview`): the Hobby plan allows 100
+    # deployments a day. Not a required check, so a PR can be merged without a preview.
     name: Deploy to Vercel (Preview)
     needs: ci
     if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
