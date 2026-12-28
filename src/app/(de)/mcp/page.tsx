@@ -39,19 +39,16 @@ export default function McpPage() {
               Beispiel: «Welche Hochtouren bis ZS mit freien Plätzen gibt es im Juli?» oder «Wie oft wurde der Piz Palü
               seit 2015 angeboten?»
             </p>
-            <p className="mt-2">Die Schnittstelle ist öffentlich und benötigt keine Anmeldung.</p>
+            <p className="mt-2">Die Schnittstelle ist öffentlich, kostenlos und braucht keine Anmeldung.</p>
           </section>
 
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Einrichtung</h2>
-            <p>Füge diese Server-URL in deinem KI-Assistenten als benutzerdefinierten Konnektor hinzu:</p>
+            <p>Füge diese Server-URL in deinem KI-Assistenten als eigenen Konnektor hinzu:</p>
             <CodeBlock label="Server-URL" className="mt-2">
               {MCP_URL}
             </CodeBlock>
-            <p className="mt-2">
-              Je nach Assistent heisst das «Konnektor», «Plugin», «App» oder «Connector». Wie das genau geht, erklären
-              die offiziellen Hilfeseiten:
-            </p>
+            <p className="mt-2">Je nach Assistent heisst das «Konnektor», «Plugin» oder «App». So geht es:</p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.de.map(({ name, href }) => (
                 <li key={name}>
@@ -64,8 +61,8 @@ export default function McpPage() {
 
             <h3 className="font-semibold text-rock-900 mt-4 mb-1">Andere MCP-Clients</h3>
             <p>
-              Clients mit Unterstützung für «Streamable HTTP» verbinden sich direkt mit der Server-URL. Clients, die nur
-              lokale Server (stdio) unterstützen, können <code className={inlineCodeClass}>mcp-remote</code> verwenden:
+              Clients mit «Streamable HTTP» verbinden sich direkt mit der Server-URL. Clients, die nur lokale Server
+              (stdio) kennen, brauchen <code className={inlineCodeClass}>mcp-remote</code>:
             </p>
             <CodeBlock label="Konfiguration für mcp-remote" className="mt-2">
               {MCP_REMOTE_CONFIG}

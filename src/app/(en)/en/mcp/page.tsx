@@ -48,7 +48,7 @@ export default function EnglishMcpPage() {
               assistant can query the same tour data you see on this website, for example: “Which high alpine tours up
               to ZS with free places are there in July?” or “How often has Piz Palü been offered since 2015?”
             </p>
-            <p className="mt-2">The interface is public and needs no sign-in.</p>
+            <p className="mt-2">The interface is public, free of charge and needs no sign-in.</p>
           </section>
 
           <section>
@@ -58,8 +58,7 @@ export default function EnglishMcpPage() {
               {MCP_URL}
             </CodeBlock>
             <p className="mt-2">
-              Depending on the assistant, this is called a “connector”, “plugin” or “app”. The official help pages
-              explain the steps:
+              Depending on the assistant, this is called a “connector”, “plugin” or “app”. Here is how:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.en.map(({ name, href }) => (
@@ -73,8 +72,8 @@ export default function EnglishMcpPage() {
 
             <h3 className="font-semibold text-rock-900 mt-4 mb-1">Other MCP clients</h3>
             <p>
-              Clients that support “Streamable HTTP” connect to the server URL directly. Clients that only support local
-              (stdio) servers can use <code className={inlineCodeClass}>mcp-remote</code>:
+              Clients with “Streamable HTTP” connect to the server URL directly. Clients that only support local (stdio)
+              servers need <code className={inlineCodeClass}>mcp-remote</code>:
             </p>
             <CodeBlock label="Configuration for mcp-remote" className="mt-2">
               {MCP_REMOTE_CONFIG}
