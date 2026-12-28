@@ -31,11 +31,14 @@ const atkinson = localFont({
 
 // The metric-matched fallback ("Atkinson Fallback") is declared in globals.css to avoid
 // layout shift on swap. It belongs to this second font, so that both files come first.
+// No preload: umlauts and French accents are in the first file, and few pages have a
+// letter such as "Ł".
 const atkinsonExt = localFont({
   src: "../fonts/atkinson-hyperlegible-next-latin-ext.woff2",
   variable: "--font-atkinson-ext",
   weight: "200 800",
   display: "swap",
+  preload: false,
   adjustFontFallback: false,
   fallback: ["Atkinson Fallback", "Arial", "sans-serif"],
   declarations: [
