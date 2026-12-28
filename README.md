@@ -76,7 +76,7 @@ Tour data comes from the public tour listing of [SAC-Sektion Uto](https://sac-ut
 
 ## License
 
-Code: [MIT](LICENSE). The tour data is published by SAC-Sektion Uto on sac-uto.ch.
+Code: [MIT](LICENSE). The font Atkinson Hyperlegible Next: [SIL Open Font License 1.1](src/app/fonts/OFL.txt). The tour data is published by SAC-Sektion Uto on sac-uto.ch.
 
 ## Contributing
 
