@@ -48,19 +48,17 @@ export default function EnglishMcpPage() {
               assistant can query the same tour data you see on this website, for example: “Which high alpine tours up
               to ZS with free places are there in July?” or “How often has Piz Palü been offered since 2015?”
             </p>
-            <p className="mt-2">The interface is public and needs no sign-in.</p>
-          </section>
-
-          <section>
-            <h2 className="text-base font-semibold text-rock-900 mb-2">Server URL</h2>
-            <CodeBlock label="Server URL">{MCP_URL}</CodeBlock>
+            <p className="mt-2">The interface is public, free of charge and needs no sign-in.</p>
           </section>
 
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Setup</h2>
-            <p>
-              Add the server URL above to your AI assistant as a custom connector. Depending on the assistant, this is
-              called a “connector”, “plugin” or “app”. No sign-in is needed. The official help pages explain the steps:
+            <p>Add this server URL to your AI assistant as a custom connector:</p>
+            <CodeBlock label="Server URL" className="mt-2">
+              {MCP_URL}
+            </CodeBlock>
+            <p className="mt-2">
+              Depending on the assistant, this is called a “connector”, “plugin” or “app”. Here is how:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.en.map(({ name, href }) => (
@@ -74,8 +72,8 @@ export default function EnglishMcpPage() {
 
             <h3 className="font-semibold text-rock-900 mt-4 mb-1">Other MCP clients</h3>
             <p>
-              Clients that support “Streamable HTTP” connect to the server URL directly. Clients that only support local
-              (stdio) servers can use <code className={inlineCodeClass}>mcp-remote</code>:
+              Clients with “Streamable HTTP” connect to the server URL directly. Clients that only support local (stdio)
+              servers need <code className={inlineCodeClass}>mcp-remote</code>:
             </p>
             <CodeBlock label="Configuration for mcp-remote" className="mt-2">
               {MCP_REMOTE_CONFIG}
@@ -121,7 +119,8 @@ export default function EnglishMcpPage() {
               </li>
               <li>Search results come in pages (at most 100 tours per request).</li>
               <li>
-                For data protection, see the{" "}
+                What you ask goes first to your assistant&apos;s provider. How UtoTouren handles the requests the
+                assistant sends is explained in the{" "}
                 <Link href="/privacy" hrefLang="de" className={linkClass}>
                   privacy policy (in German)
                 </Link>
