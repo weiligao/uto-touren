@@ -68,6 +68,29 @@ describe("GET /api/health", () => {
     expect(((await res.json()) as { years: Array<{ problem?: string }> }).years[0]?.problem).toBe(problem);
   });
 
+  describe("after New Year, when the last refresh of the old year didn't cover the new next year", () => {
+    it("is healthy on January 1 while the new next year isn't cached yet", async () => {
+      vi.setSystemTime(new Date("2027-01-01T06:00:00Z"));
+      serveTtls({ "2026": writtenHoursAgo(7), "2027": writtenHoursAgo(7) });
+      const res = await GET();
+      expect(res.status).toBe(200);
+      expect(((await res.json()) as { years: unknown }).years).toEqual([
+        { year: "2027", ageHours: 7, ok: true },
+        { year: "2028", ageHours: null, ok: true },
+      ]);
+    });
+
+    it.each([
+      ["the current year is stale", "2027-01-01T06:00:00Z", { "2027": writtenHoursAgo(49) }],
+      ["the current year is missing", "2027-01-01T06:00:00Z", { "2028": writtenHoursAgo(1) }],
+      ["the next year is still missing on January 3", "2027-01-03T06:00:00Z", { "2027": writtenHoursAgo(7) }],
+    ])("is unhealthy when %s", async (_case, now, ttls) => {
+      vi.setSystemTime(new Date(now));
+      serveTtls(ttls);
+      expect((await GET()).status).toBe(503);
+    });
+  });
+
   it("is unhealthy when Redis can't be read", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     mocks.ttl.mockRejectedValue(new Error("down"));
