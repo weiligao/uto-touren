@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.4](https://github.com/weiligao/uto-touren/compare/v1.32.3...v1.32.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* show the server URL in the setup steps on the MCP page ([#358](https://github.com/weiligao/uto-touren/issues/358)) ([824818e](https://github.com/weiligao/uto-touren/commit/824818eedc9233173198868f50ee230d2c7a8e73))
+
 ## [1.32.3](https://github.com/weiligao/uto-touren/compare/v1.32.2...v1.32.3) (2026-12-28)
 
 
