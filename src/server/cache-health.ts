@@ -14,9 +14,19 @@ import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 /** The nightly refresh may fail once (e.g. SAC briefly down) before this counts as stale. */
 const MAX_CACHE_AGE_HOURS = 48;
 
+/**
+ * True in the first MAX_CACHE_AGE_HOURS of a calendar year. The last nightly refresh of
+ * the old year didn't cover the new "next year" yet, so that year may still be missing
+ * until a refresh in the new year has stored it (or failed once, as allowed above).
+ */
+function isStartOfYear(now: Date): boolean {
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  return now.getTime() - startOfYear.getTime() < MAX_CACHE_AGE_HOURS * 3_600_000;
+}
+
 interface YearFreshness {
   year: string;
-  /** Hours since the year was last written, or null if unknown. */
+  /** Hours since the year was last written, or null if unknown or not cached. */
   ageHours: number | null;
   ok: boolean;
   problem?: string;
@@ -28,8 +38,11 @@ export interface CacheHealth {
   years: YearFreshness[];
 }
 
-function freshness(year: string, ttlSeconds: number): YearFreshness {
+function freshness(year: string, ttlSeconds: number, mayBeMissing: boolean): YearFreshness {
   if (ttlSeconds === -2) {
+    if (mayBeMissing) {
+      return { year, ageHours: null, ok: true };
+    }
     return { year, ageHours: null, ok: false, problem: "not cached" };
   }
   if (ttlSeconds === -1 || ttlSeconds > CACHE_REVALIDATE_SECONDS) {
@@ -41,7 +54,8 @@ function freshness(year: string, ttlSeconds: number): YearFreshness {
 }
 
 /**
- * Age of the cached current and next year. Returns null without Redis (nothing to
+ * Age of the cached current and next year. The next year may be missing right after New
+ * Year (see isStartOfYear); the current year never may. Returns null without Redis (nothing to
  * check); throws if Redis can't be read.
  */
 export async function checkCacheHealth(): Promise<CacheHealth | null> {
@@ -49,8 +63,10 @@ export async function checkCacheHealth(): Promise<CacheHealth | null> {
     return null;
   }
   const client = redis;
+  const now = new Date();
+  const nextYear = String(now.getFullYear() + 1);
   const years = getRegularUpdateScrapeTasks().map((task) => task.year);
   const ttls = await Promise.all(years.map((year) => client.ttl(year)));
-  const results = years.map((year, i) => freshness(year, ttls[i] ?? -2));
+  const results = years.map((year, i) => freshness(year, ttls[i] ?? -2, year === nextYear && isStartOfYear(now)));
   return { ok: results.every((r) => r.ok), maxAgeHours: MAX_CACHE_AGE_HOURS, years: results };
 }

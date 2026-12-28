@@ -13,7 +13,8 @@ const NO_STORE = { "Cache-Control": "no-store" };
  * maintainer) on anything but 200. Reveals only cache ages, no tour or visitor data.
  *
  * @success 200 - { ok: true, maxAgeHours, years: [{ year, ageHours, ok }] }
- * @error 503 - a year is missing or older than maxAgeHours, or the cache can't be read
+ * @error 503 - a year is missing (except the next year in the first maxAgeHours of January) or
+ * older than maxAgeHours, or the cache can't be read
  */
 export async function GET() {
   let health;
