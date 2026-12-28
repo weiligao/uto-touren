@@ -18,7 +18,7 @@
     "generate-icons": "node scripts/generate-icons.mjs",
     "generate-contour-lines": "node scripts/generate-contour-lines.mjs",
     "generate-og-image": "node scripts/generate-og-image.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
     "lint:architecture": "depcruise src --config .dependency-cruiser.cjs",
     "lint:unused": "knip --no-progress",
