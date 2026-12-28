@@ -83,7 +83,7 @@ Response includes `pendingHistoricalYears` and `fullScrapeComplete` flag.
 
 ### Regular updates
 
-Once backfill completes (global flag set), cron switches to **regular-update mode**: scrapes the current and next calendar year on each invocation to capture newly-added or modified tours.
+Once backfill completes (global flag set), cron switches to **regular-update mode**: scrapes the current and next calendar year on each invocation to capture newly added or modified tours.
 
 ### Cron schedule
 
