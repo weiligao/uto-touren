@@ -79,6 +79,7 @@ Keep code simple: handle what can happen in production. Don't add code or tests 
 - A PR with a change that is visible on a page has screenshots in its description (`.claude/skills/verify-change/SKILL.md`).
 - Commits must be signed. Never force-push to shared branches; to update a PR branch with `main`, merge rather than rebase.
 - Keep PRs to one logical change.
+- Keep PRs independent: start each from `main`, also when several are open at once. Build one on another only when it can't work without it, and say so in its description: once the first is squash-merged, the second conflicts wherever it changed the same lines again. Then merge `main` into it.
 - Actions used in workflows are locked to exact commits in `.github/workflows/actions.lock` (CI checks it). After changing a `uses:` line, run `gh actions-lock` (extension: `gh extension install github/gh-actions-lock`) and commit the lockfile with the workflow. Never edit the lockfile by hand.
 
 ## Kept in step with Gipfelfenster
