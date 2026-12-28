@@ -52,15 +52,14 @@ export default function EnglishMcpPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-rock-900 mb-2">Server URL</h2>
-            <CodeBlock label="Server URL">{MCP_URL}</CodeBlock>
-          </section>
-
-          <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Setup</h2>
-            <p>
-              Add the server URL above to your AI assistant as a custom connector. Depending on the assistant, this is
-              called a “connector”, “plugin” or “app”. No sign-in is needed. The official help pages explain the steps:
+            <p>Add this server URL to your AI assistant as a custom connector:</p>
+            <CodeBlock label="Server URL" className="mt-2">
+              {MCP_URL}
+            </CodeBlock>
+            <p className="mt-2">
+              Depending on the assistant, this is called a “connector”, “plugin” or “app”. The official help pages
+              explain the steps:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.en.map(({ name, href }) => (
@@ -121,7 +120,8 @@ export default function EnglishMcpPage() {
               </li>
               <li>Search results come in pages (at most 100 tours per request).</li>
               <li>
-                For data protection, see the{" "}
+                What you ask goes first to your assistant&apos;s provider. How UtoTouren handles the requests the
+                assistant sends is explained in the{" "}
                 <Link href="/privacy" hrefLang="de" className={linkClass}>
                   privacy policy (in German)
                 </Link>

@@ -43,16 +43,14 @@ export default function McpPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-rock-900 mb-2">Server-URL</h2>
-            <CodeBlock label="Server-URL">{MCP_URL}</CodeBlock>
-          </section>
-
-          <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Einrichtung</h2>
-            <p>
-              Füge die obige Server-URL in deinem KI-Assistenten als benutzerdefinierten Konnektor hinzu. Je nach
-              Assistent heisst das «Konnektor», «Plugin», «App» oder «Connector». Eine Anmeldung ist nicht nötig. Wie
-              das genau geht, erklären die offiziellen Hilfeseiten:
+            <p>Füge diese Server-URL in deinem KI-Assistenten als benutzerdefinierten Konnektor hinzu:</p>
+            <CodeBlock label="Server-URL" className="mt-2">
+              {MCP_URL}
+            </CodeBlock>
+            <p className="mt-2">
+              Je nach Assistent heisst das «Konnektor», «Plugin», «App» oder «Connector». Wie das genau geht, erklären
+              die offiziellen Hilfeseiten:
             </p>
             <ul className="list-disc pl-5 mt-2 space-y-1">
               {ASSISTANT_HELP.de.map(({ name, href }) => (
@@ -110,7 +108,8 @@ export default function McpPage() {
               </li>
               <li>Suchergebnisse werden seitenweise geliefert (höchstens 100 Touren pro Anfrage).</li>
               <li>
-                Hinweise zum Datenschutz findest du in der{" "}
+                Was du fragst, erfährt zuerst der Anbieter deines Assistenten. Wie UtoTouren mit den Anfragen umgeht,
+                die der Assistent schickt, steht in der{" "}
                 <Link href="/privacy" className="text-glacier-600 underline underline-offset-2 hover:text-glacier-800">
                   Datenschutzerklärung
                 </Link>
