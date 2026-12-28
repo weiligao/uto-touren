@@ -47,7 +47,17 @@ Put them in the PR description under "Screenshots", each with alt text that says
 gh pr create --title "…" --body-file body.md --attach before.png --attach after.png
 ```
 
-`--attach` (also on `gh pr edit`) uploads the files; where the body has `![alt text](./before.png)`, that link gets the uploaded image, so before and after can stand side by side in a table. Don't commit screenshots. If your `gh` has no `--attach`, say in the PR that the screenshots are missing. The same goes for Claude Code's cloud sessions, where `gh pr create` and `gh pr edit` don't work: use `gh api` there (see `CLAUDE.md`), which can't upload images. When a later push changes how the page looks, replace them.
+`--attach` (also on `gh pr edit`) uploads the files; where the body has `![alt text](./before.png)`, that link gets the uploaded image, so before and after can stand side by side in a table. Don't commit screenshots. If your `gh` has no `--attach`, say in the PR that the screenshots are missing. When a later push changes how the page looks, replace them.
+
+In Claude Code's cloud sessions, `gh pr create` and `gh pr edit` are refused, so save the description with `gh api`. Start from the current text, so that nothing in it gets lost:
+
+```bash
+gh api repos/weiligao/uto-touren/pulls/<number> --jq .body > body.md
+# edit body.md, then:
+gh api -X PATCH repos/weiligao/uto-touren/pulls/<number> -F body=@body.md --jq .html_url
+```
+
+This can't upload images: say in the PR that the screenshots are missing.
 
 ## 5. Report
 
