@@ -20,7 +20,7 @@ Guidance for coding agents (Claude Code and others) working on UtoTouren: a Next
 | Tests | `npm test` (one file: `npx vitest run path/to/file.test.ts`) |
 | Tests with coverage | `npm run test:coverage` (fails below the floors for `src/lib` and `src/server` in `vitest.config.ts`; CI runs this) |
 | Production build | `npm run build` |
-| Browser tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`) |
+| Browser tests | `npm run test:e2e` (Playwright; first run `npx playwright install chromium`, not needed in Claude cloud sessions) |
 
 Before saying a change is done, run `npm run check`; also run the build when you touched pages, routes, config or caching, and the browser tests when you touched UI or client-side data loading. Git hooks (lefthook) run lint, typecheck and the architecture rules on commit, and tests on push.
 

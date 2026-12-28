@@ -9,6 +9,14 @@ const ACCOUNTS_PORT = 3102;
 const ACCOUNTS_SPEC = /accounts\.spec\.ts/;
 
 /**
+ * Claude Code's cloud sessions come with Chromium, but often an older build than the one
+ * this Playwright version looks for, so point to it directly. Everywhere else (CI, your own
+ * computer), Playwright uses the build that `npx playwright install chromium` downloads.
+ */
+const CLOUD_SESSION_CHROMIUM = "/opt/pw-browsers/chromium";
+const isCloudSession = process.env.CLAUDE_CODE_REMOTE === "true";
+
+/**
  * Browser tests (Playwright) against a production build.
  *
  * The app servers run with scraping disabled and never see production Redis, so these
@@ -29,6 +37,7 @@ export default defineConfig({
     locale: "de-CH",
     timezoneId: "Europe/Zurich",
     trace: "retain-on-failure",
+    launchOptions: isCloudSession ? { executablePath: CLOUD_SESSION_CHROMIUM } : {},
   },
   projects: [
     { name: "desktop", testIgnore: [SEEDED_SPEC, ACCOUNTS_SPEC], use: { ...devices["Desktop Chrome"] } },
