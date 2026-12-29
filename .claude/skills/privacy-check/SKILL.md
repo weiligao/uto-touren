@@ -9,8 +9,6 @@ UtoTouren is a public repo and a public site. It keeps personal data to a minimu
 
 ## 1. What does the change handle?
 
-Answer each for the change at hand:
-
 - **Collected:** does it read anything about the visitor (IP, headers, user agent, location, identifiers, search input)?
 - **Stored:** does anything new go into Redis, cookies or `localStorage`? For how long? Keyed by what?
 - **Logged:** does it log request data or search parameters? Don't log IPs (Vercel's request logs already have them) or search input.
@@ -36,7 +34,7 @@ The privacy page is `src/app/(de)/privacy/page.tsx`. Update it in the same PR wh
 | Accounts and sign-in, favorites | "Konto und Anmeldung" |
 | Rate limiting, MCP endpoint | "Anfragebegrenzung und MCP-Schnittstelle" |
 | New service, provider or region (hosting: Vercel; database: Upstash, Frankfurt) | "Internationale Datenübermittlung", naming the legal basis (adequacy under Anhang 1 DSV, Swiss-U.S. DPF, or SCCs) |
-| Data shown from sac-uto.ch (e.g. tour leader names) | "Drittanbieter-Datenquelle" |
+| Data shown from sac-uto.ch (e.g. tour leader names) | "Datenquellen und Links" |
 
 Update `Stand: <Monat Jahr>` at the top when the content changes. Check claims against the code: a stated retention time must match the actual one.
 

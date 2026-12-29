@@ -71,7 +71,7 @@ export const de = {
     /** Appended (screen readers only) to links that open a new tab. */
     opensInNewTab: " (öffnet neuen Tab)",
     close: "Schliessen",
-    skipToContent: "Zum Hauptinhalt springen",
+    skipToContent: "Zum Inhalt springen",
   },
 
   /** SAC's fixed vocabulary, by code or value. Unknown values fall back to themselves. */
@@ -336,13 +336,13 @@ export const de = {
 
   serverError: {
     title: "Etwas ist schiefgelaufen",
-    text: "Die Seite konnte gerade nicht geladen werden. Versuche es in einem Moment nochmals.",
+    text: "Die Seite konnte nicht geladen werden.",
     retry: "Nochmals versuchen",
   },
 
   notFound: {
     title: "Seite nicht gefunden",
-    text: "Diese Seite gibt es nicht. Vielleicht wurde sie verschoben, oder der Link ist falsch.",
+    text: "Diese Seite gibt es nicht oder nicht mehr.",
     home: "Zum Tourenfinder",
   },
 
