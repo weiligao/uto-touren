@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.5](https://github.com/weiligao/uto-touren/compare/v1.32.4...v1.32.5) (2026-12-29)
+
+
+### Bug Fixes
+
+* shorten the shared pages and docs and align them with Gipfelfenster ([#366](https://github.com/weiligao/uto-touren/issues/366)) ([0793037](https://github.com/weiligao/uto-touren/commit/0793037adf576aa97a29ed1f901938b68ae5ddab))
+
 ## [1.32.4](https://github.com/weiligao/uto-touren/compare/v1.32.3...v1.32.4) (2026-12-28)
 
 
