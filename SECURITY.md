@@ -10,8 +10,6 @@ Use [GitHub private vulnerability reporting](https://github.com/weiligao/uto-tou
 - Steps to reproduce
 - Potential impact
 
-You will receive a response within 72 hours.
-
 ## Scope
 
 UtoTouren shows the public tour listing of SAC-Sektion Uto and exports tours to calendars. An account is optional and has no name or email address: Redis holds its passkeys, a keyed hash of the Google account ID if Google is linked, hashes of its session tokens, and its favorites.
