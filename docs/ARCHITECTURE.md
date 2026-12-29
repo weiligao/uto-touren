@@ -182,7 +182,7 @@ Without Upstash env vars the app falls back to an in-process cache that is lost 
 
 ## Monitoring
 
-`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Cache health.
+`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Data: health check.
 
 ## MCP server
 

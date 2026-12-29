@@ -5,7 +5,7 @@
 
 <p align="center">
   <a href="https://github.com/weiligao/uto-touren/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/weiligao/uto-touren/release.yml?branch=main&label=CI" alt="CI and release status of main"></a>
-  <a href="https://github.com/weiligao/uto-touren/actions/workflows/health.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/health.yml/badge.svg?branch=main" alt="Cache health"></a>
+  <a href="https://github.com/weiligao/uto-touren/actions/workflows/health.yml"><img src="https://github.com/weiligao/uto-touren/actions/workflows/health.yml/badge.svg?branch=main" alt="Data: health check"></a>
   <a href="https://github.com/weiligao/uto-touren/releases/latest"><img src="https://img.shields.io/github/v/release/weiligao/uto-touren?label=Release" alt="Latest release"></a>
 </p>
 
