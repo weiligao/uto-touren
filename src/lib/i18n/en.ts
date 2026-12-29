@@ -131,7 +131,7 @@ export const en: Messages = {
     unknownDate: "Date unknown",
     opensInNewTab: " (opens in a new tab)",
     close: "Close",
-    skipToContent: "Skip to main content",
+    skipToContent: "Skip to content",
   },
 
   data: {
@@ -378,13 +378,13 @@ export const en: Messages = {
 
   serverError: {
     title: "Something went wrong",
-    text: "The page couldn't be loaded just now. Try again in a moment.",
+    text: "The page couldn't be loaded.",
     retry: "Try again",
   },
 
   notFound: {
     title: "Page not found",
-    text: "This page doesn't exist. It may have moved, or the link is wrong.",
+    text: "This page doesn't exist, or no longer does.",
     home: "Go to the tour finder",
   },
 

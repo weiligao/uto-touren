@@ -1,6 +1,6 @@
 # Contributing to UtoTouren
 
-Thank you for taking the time to contribute! Whether you're fixing a bug, improving accessibility, or proposing a new feature, you're welcome here.
+Thank you for contributing! Bug fixes, accessibility improvements and new features are all welcome.
 
 ## Table of contents
 
@@ -16,28 +16,25 @@ Thank you for taking the time to contribute! Whether you're fixing a bug, improv
 
 ## Code of conduct
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). By participating, you agree to uphold a respectful and inclusive environment. Unacceptable behavior can be reported to the maintainer directly via GitHub.
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Report unacceptable behavior to the maintainer via GitHub.
 
 ## Reporting bugs
 
-Before opening an issue, please:
-
 1. Search [existing issues](https://github.com/weiligao/uto-touren/issues) to avoid duplicates.
 2. Reproduce the problem on the latest `main` branch.
-
-Then use the [bug report template](https://github.com/weiligao/uto-touren/issues/new?template=bug_report.md). If a tour is shown wrongly, link it: every tour has a link to its original on sac-uto.ch.
+3. Use the [bug report template](https://github.com/weiligao/uto-touren/issues/new?template=bug_report.md). If a tour is shown wrongly, link it: every tour has a link to its original on sac-uto.ch.
 
 ## Suggesting features
 
 Open a [GitHub Discussion](https://github.com/weiligao/uto-touren/discussions) for general ideas, or use the [feature request template](https://github.com/weiligao/uto-touren/issues/new?template=feature_request.md) to open an issue. Describe:
 
-- The problem you're trying to solve.
-- Your proposed solution or idea.
-- Any alternatives you've considered.
+- The problem
+- Your idea for solving it
+- Alternatives you considered
 
 ## Development setup
 
-Use Node.js 26, the version CI and production run (`.nvmrc`, `engines` in `package.json`).
+Use Node.js 26 (`.nvmrc`), like CI and production.
 
 ```bash
 git clone https://github.com/weiligao/uto-touren.git
@@ -49,7 +46,7 @@ npm run dev          # http://localhost:3000
 
 `npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint, format, type check, architecture rules and the docs checks on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
 
-Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
+Coding agents: see [AGENTS.md](AGENTS.md).
 
 ### Scripts
 
@@ -108,16 +105,16 @@ To write to production Redis from your machine on purpose (maintainers only), se
 
 1. **Open or find an issue** for the change.
 2. Create a branch (from the issue with "Create a branch", or `git switch -c <type>/<short-title>`). Fork the repo if you don't have write access.
-3. Keep PRs focused. **One logical change per PR**, not unrelated fixes mixed together.
+3. **One logical change per PR.**
 4. **Update tests** for any logic changes in `src/lib/` and `src/server/`.
 5. Describe in the PR how its acceptance was checked.
-6. A maintainer will review your PR. Please respond to feedback promptly or let us know if you need more time. To update a PR branch with `main`, merge rather than rebase, and don't force-push shared branches.
+6. A maintainer reviews your PR. To update its branch, merge `main` rather than rebase, and don't force-push shared branches.
 
 ## Commit messages
 
-All commits must be **signed** with a GPG or SSH key. See [GitHub's guide on signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) to set this up. Branch protection blocks unsigned commits.
+All commits must be [signed](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) with a GPG or SSH key; branch protection blocks unsigned ones.
 
-This project uses [release-please](https://github.com/googleapis/release-please) to automate versioning, releases, and changelog generation. It reads commit types to determine the next semantic version, so follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification:
+[release-please](https://github.com/googleapis/release-please) makes versions, releases and the changelog from [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
 
 ```text
 <type>(optional scope): <short summary>
@@ -135,13 +132,13 @@ This project uses [release-please](https://github.com/googleapis/release-please)
 
 Use the imperative mood in the summary: **"add calendar swipe"**, not ~~"added calendar swipe"~~.
 
-**The PR title is what counts.** PRs are squash-merged, and the squash commit on `main` takes the PR's title. A check on every PR (`.github/workflows/pr-title.yml`) fails if the title doesn't start with one of the types `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`. To fix it, edit the title: no new push is needed. The messages of a PR's commits end up in the squash commit's body and aren't checked.
+**The PR title is what counts:** PRs are squash-merged, and the commit on `main` takes the PR's title. `.github/workflows/pr-title.yml` fails if it doesn't start with `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`; to fix it, edit the title, without a new push.
 
 Every PR runs the checks in `.github/workflows/ci.yml`. A Vercel preview deployment waits until the owner approves it in the workflow run ("Review deployments"); a PR can be merged without one. After each merge, `release.yml` runs the same checks on `main` again, because a PR doesn't have to be up to date with `main` to be merged. Merging the release PR deploys to production only when those pass and the owner approves the deployment in the workflow run. The setup is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deployment).
 
 ## Code style
 
-Prettier and ESLint decide formatting and most style questions. In short ([AGENTS.md](AGENTS.md) has the full rules, including the layering):
+Prettier and ESLint decide most questions; [AGENTS.md](AGENTS.md) has the full rules. In short:
 
 - **Functional React components** with named exports (Next's `page`, `layout` and route files are the exceptions); a component's file has its name, in PascalCase.
 - **`"use client"`** only where a component needs it.
@@ -165,6 +162,4 @@ Unit tests use [Vitest](https://vitest.dev). Test files live next to the code th
 
 ## Security vulnerabilities
 
-**Please do not open public issues for security vulnerabilities.**
-
-Report them privately to the maintainer via [GitHub private vulnerability reporting](https://github.com/weiligao/uto-touren/security/advisories/new). See [SECURITY.md](SECURITY.md).
+Don't open public issues for them. Report them privately via [GitHub private vulnerability reporting](https://github.com/weiligao/uto-touren/security/advisories/new). See [SECURITY.md](SECURITY.md).

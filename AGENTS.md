@@ -12,7 +12,7 @@ The scripts are in `package.json`. What they don't tell you:
 - **One test file:** `npx vitest run path/to/file.test.ts`.
 - **Markdown:** `npm run lint:md -- --fix` fixes what markdownlint can; Prettier doesn't format Markdown.
 - **Browser tests:** `npm run test:e2e` needs, once, `npx playwright install chromium`; Claude Code's cloud sessions skip the install and use their own Chromium (`playwright.config.ts`).
-- **Done:** a change is done when the checks in `.claude/skills/verify-change/SKILL.md` pass; that file is the check list for every agent. `npm run check` runs the npm checks CI runs before its build.
+- **Done:** a change is done when the checks in `.claude/skills/verify-change/SKILL.md` pass. `npm run check` runs the npm checks CI runs before its build.
 
 ## Architecture
 
@@ -29,7 +29,7 @@ Redis holds the scraped tours, the accounts and the rate-limit counters; Vercel 
 
 The app runs on Vercel Hobby (non-commercial), deployed by GitHub Actions: a preview for a PR once the owner approves it (not needed for merging; all projects in the Vercel team share the plan's limit of 100 deployments a day), behind Vercel Authentication and with a read-only Redis token, and production (`uto-touren.vercel.app`, the only public deployment) when a release-please release passes the checks on `main` and the owner approves the deployment. The read-only token is used only in previews and under `npm run dev`, so whatever happens under it affects the owner, not visitors.
 
-Write code and tests for what can happen in this setup, not for what it rules out, such as visitors abusing a preview or the missing rate limits under the read-only token. Before adding a guard, fallback or retry, name the production scenario it covers; with none, leave it out. If such an assumption matters to the code, note it in one comment.
+Write code and tests for what can happen in this setup, not for what it rules out, such as visitors abusing a preview or the missing rate limits under the read-only token. Add a guard, fallback or retry only for a production scenario you can name. If such an assumption matters to the code, note it in one comment.
 
 ## Rules
 
@@ -41,10 +41,12 @@ Write code and tests for what can happen in this setup, not for what it rules ou
 - **UI text** lives in `src/lib/i18n/` (`de.ts` is the dictionary, `en.ts` matches its shape), never as a literal in a component: add every new string to both. The German-only content pages (privacy, legal) write theirs inline. Internal links go through `localePath(locale, path)`.
 - **SAC's words:** its fixed vocabulary (tour types, groups, statuses) is translated by code; its free text (titles, names, details) and difficulty grades are never translated. The German source lists in `constants.ts` and `tour-type-pages.ts` stay German: the MCP endpoint reads them.
 - **Swallowed errors while rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
-- **Report friction:** if something in the repo, its docs or the environment cost you time (a misleading instruction, a check that fails for no good reason, a missing permission), say so at the end of your final message to the user: what happened, and the smallest fix. Leave it out if there was nothing. Don't fix it in the same PR.
+- **Report friction:** if the repo, its docs or the environment cost you time (a misleading instruction, a check that fails for no good reason, a missing permission), end your final message to the user with what happened and the smallest fix. Don't fix it in the same PR.
 
 ## Writing
 
+- **Brief:** keep every text, on the website and in the repo, as short as it can be and still be clear. Say things once, leave out what the context already shows, and don't lengthen a text you edit without need. A link to another site names only its destination («sbb.ch», not «Auf sbb.ch»). Never shorten away a fact someone relies on: a limit, a retention time, a legal basis, a license, a safety note.
+- **Same wording in both repos:** see "Kept in step".
 - **German** (UI text): Swiss Standard German: "ss", never "ß"; Swiss usage (Velo, parkieren, Billett); quotation marks «…»; the visitor is "du", never "Sie", also on the privacy and legal pages.
 - **English** (code, identifiers, comments, docs, commit messages, API and MCP descriptions, `en.ts`): American English. Identifiers, dictionary keys and URL parameters are English and ASCII only, even for Swiss concepts, and so are URL slugs (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data or a published API stay as they are (tour type codes, group names such as `Jugend`, `full_or_cancelled`). Docs name UI elements in English, not in their German wording.
 - **Labeled bullets:** an item that starts with a label has it in bold with a colon (`- **Label:** text`), in docs and on the content pages.
@@ -52,7 +54,7 @@ Write code and tests for what can happen in this setup, not for what it rules ou
 
 ## Code
 
-ESLint, TypeScript strict and Prettier (run on every edit) carry the mechanical rules; their errors are the guide. Beyond them:
+Beyond what ESLint, TypeScript strict and Prettier (run on every edit) enforce:
 
 - **React:** functional components with named exports (Next's `page`, `layout` and route files excepted); `"use client"` only where needed; Tailwind for styling.
 - **Accessibility:** WCAG 2.2 AA: keyboard support, visible focus, ARIA only where native semantics aren't enough, layouts that work at phone width. Every page goes into `e2e/accessibility.spec.ts`.
@@ -63,15 +65,16 @@ ESLint, TypeScript strict and Prettier (run on every edit) carry the mechanical 
 
 - **Commits:** Conventional Commits, signed.
 - **PRs:** one logical change each, saying how it was checked. They are squash-merged, so the PR title is the commit release-please reads (CI checks its type). A change that is visible on a page has screenshots in the description (`.claude/skills/verify-change/SKILL.md`).
-- **Independent PRs:** start each from `main`, also when several are open at once. Build one on another only when it can't work without it, and say so in its description: once the first is squash-merged, the second conflicts wherever it changed the same lines again. Then merge `main` into it.
+- **Independent PRs:** start each from `main`. Build one on another only when it can't work without it, and say so in its description; after the first is squash-merged, merge `main` into the second.
 - **Branches:** shared branches are never force-pushed; update a PR by merging `main` into it.
 - **Actions:** locked to exact commits in `.github/workflows/actions.lock` (CI checks it). After changing a `uses:` line, run `gh actions-lock` (extension: `gh extension install github/gh-actions-lock`) and commit the lockfile with the workflow. Never edit the lockfile by hand, except in Claude Code's cloud sessions as `CLAUDE.md` describes.
 
 ## Kept in step with Gipfelfenster
 
-UtoTouren and Gipfelfenster (<https://github.com/weiligao/gipfelfenster>) share their tooling and the common parts of their docs, copied by hand. When you change one of these files, make the same change in the other repo, or say in the PR why not.
+UtoTouren and Gipfelfenster (<https://github.com/weiligao/gipfelfenster>) share their tooling and the common parts of their pages and docs, copied by hand. When you change one of these, make the same change in the other repo, or say in the PR why not.
 
+- **Pages with shared wording:** the privacy, legal and MCP pages, and in the dictionaries the footer, the appearance switch and the error and not-found texts. Sections that both have keep the same title, order and wording; only what is particular to one site differs.
 - **The same in both:** `lefthook.yml`, `tsconfig.json`, `.github/dependabot.yml`, `.markdownlint-cli2.jsonc`, `.claude/hooks/fix-edited-file.mjs`, `.claude/hooks/verify-on-stop.mjs`, `.claude/hooks/guard-gh-api.mjs`, `scripts/check-mermaid.mjs`, `.github/workflows/claude.yml`, `.github/workflows/pr-title.yml`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`.
 - **A few lines differ, the rest is shared:** `eslint.config.mjs`, `knip.json`, `.prettierignore`, `.dependency-cruiser.cjs`, `scripts/check-wording.mjs`, `scripts/check-doc-paths.mjs`, `.github/workflows/claude-code-review.yml`.
-- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. They have the same sections in the same order, and what applies to both repos is worded the same; only what is particular to one project differs. `docs/ARCHITECTURE.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns.
-- **Same purpose, written per repo:** the CI and release workflows, `/api/health` with `health.yml`, the error and not-found pages.
+- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. The same rule applies. `docs/ARCHITECTURE.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns.
+- **Same purpose, written per repo:** the CI and release workflows, `/api/health` with `health.yml`.

@@ -45,7 +45,7 @@ test.describe("English site", () => {
     await page.getByRole("link", { name: "English" }).click();
     await expect(page).toHaveURL(/\/en\/mcp$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("MCP interface for AI assistants");
-    await expect(page.getByRole("region", { name: "Server URL" })).toContainText("/api/mcp");
+    await expect(page.getByRole("region", { name: "Address of the interface" })).toContainText("/api/mcp");
 
     await page.getByRole("link", { name: "Deutsch" }).click();
     await expect(page).toHaveURL(/\/mcp$/);

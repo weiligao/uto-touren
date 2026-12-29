@@ -73,35 +73,31 @@ flowchart TD
 
 ### Initial backfill
 
-On first deployment, the cron job scrapes historical tours from 2013 to current+1 year. This is chunked across multiple cron invocations to prevent timeout. Per-year completion is tracked in Redis, enabling resumable backfill.
-
-**Track progress** via status endpoint:
+On first deployment, the cron job scrapes the tours from 2013 to next year, a few years per run to stay within the timeout. Redis records which years are done, so each run resumes there. Progress (`pendingHistoricalYears`, `fullScrapeComplete`):
 
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" \
   "https://uto-touren.vercel.app/api/cron/warm-cache?status=check"
 ```
 
-Response includes `pendingHistoricalYears` and `fullScrapeComplete` flag.
-
 ### Regular updates
 
-Once backfill completes (global flag set), cron switches to **regular-update mode**: scrapes the current and next calendar year on each invocation to capture newly added or modified tours.
+Once the backfill is complete, each run scrapes the current and next year.
 
 ### Cron schedule
 
-Configured in `vercel.json`. See that file for the exact schedule.
+In `vercel.json`.
 
 ### Health check
 
-`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Data: health check.
+`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy; GitHub then notifies the user who added the workflow or last changed its schedule. Run it by hand under Actions → Data: health check.
 
 ## Data storage
 
 A busy year has about 1,400 tours. Cached tour data uses a year-dependent TTL in Redis:
 
-- **Current and next year:** 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
-- **Historical years:** no TTL (cached permanently). Past tour data is immutable, so it never expires and is not lost if a scrape later returns incomplete results.
+- **Current and next year:** 7 days, refreshed nightly; the rest is reserve for failed scrapes.
+- **Past years:** no TTL. They don't change, and an incomplete scrape later can't lose them.
 
 When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
@@ -175,7 +171,7 @@ Coding agents never do this unless asked.
 
 ### MCP endpoint
 
-A public, stateless [MCP](https://modelcontextprotocol.io) server (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. It is explained to visitors at [`/mcp`](https://uto-touren.vercel.app/mcp) (German) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) (English).
+A public, stateless [MCP](https://modelcontextprotocol.io) server (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler), without sign-in. [`/mcp`](https://uto-touren.vercel.app/mcp) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) explain to visitors how to connect an assistant.
 
 ```bash
 # Claude Code
@@ -210,8 +206,8 @@ Values live in Vercel and GitHub, never in the repo. The app starts without any;
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Vercel | For sign-in with Google: OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
 | `SCRAPE_DISABLED` | Optional | `1` turns off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `NEXT_PUBLIC_APP_URL` | Optional | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
-| `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub | Deployments from GitHub Actions, the same for every environment. `VERCEL_ORG_ID` is the team ID (`team_…`), not the user ID: with the user ID, Vercel answers "Project not found" |
-| `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub | The release GitHub App, whose token release-please uses so the release PR's checks run without approval |
+| `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub | Deployments from GitHub Actions, the same for every environment. `VERCEL_ORG_ID` is the team ID (`team_…`); with the user ID, Vercel answers "Project not found" |
+| `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub | The GitHub App for release-please, so the release PR's checks run without approval |
 
 In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
 
