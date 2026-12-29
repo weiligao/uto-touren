@@ -1,6 +1,6 @@
 # Architecture
 
-How UtoTouren works. The rules for changing code, with a file-by-file map of the layers, are in [AGENTS.md](../AGENTS.md); setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
+How UtoTouren works. The rules for changing code are in [AGENTS.md](../AGENTS.md); setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Principles
 
@@ -27,11 +27,19 @@ Tooling:
 
 ## Code layers
 
-Three layers, enforced by dependency-cruiser (`.dependency-cruiser.cjs`); [AGENTS.md](../AGENTS.md) lists what is in each:
+Enforced by dependency-cruiser (`.dependency-cruiser.cjs`):
 
-- `src/lib/`: pure logic that runs anywhere: filtering, dates, calendar export, URL state, UI text.
-- `src/server/`: server-only code: the tour cache (`tours.ts`), the scraper and parser (`scrape/`), tour detail pages, Redis, rate limits, MCP tools.
-- `src/app/`: routes, pages and components, in German at the root and in English under `/en`.
+- **`src/lib/`:** pure logic that runs anywhere, server or browser. May only import `src/lib/`. `constants.ts` (tour types, difficulty scales, rate limits), `types.ts`, `dates.ts` (German dates, YYYY-MM-DD, today in Zurich), `ics.ts` (`.ics` files and Google Calendar links), `utils.ts` (small tour-field helpers), `tour-query.ts` (filtering), `tour-years.ts` (which years a view needs), `url-list.ts` (filter lists in URLs), `i18n/` (UI text: `de.ts` is the dictionary, `getMessages(locale)`; client components use `useMessages()` from `src/app/components/LocaleProvider.tsx`, server components take a `locale` prop).
+- **`src/server/`:** server-only code. Every file starts with `import "server-only";` (add it to new files), so the build fails if browser code imports it. Never imports `src/app/`.
+  - `tours.ts`: the tour cache. Memory → Redis → scrape from SAC. `resolveTours` may scrape (behind a per-year lock); `getCachedToursOnly` never does; `replaceCachedTours` is the guarded write used by the cron job.
+  - `scrape/scraper.ts` fetches SAC result pages, `scrape/parser.ts` parses them (`src/server/html.ts`: parse5; elements are found with css-select). `SCRAPE_DISABLED=1` turns off every request to sac-uto.ch (scraping and tour detail pages); the read-only Redis token (dev server, previews) turns off scraping, because the result couldn't be stored.
+  - `tour-detail.ts` (one tour's detail page, restricted to known tours), `rate-limit.ts`, `redis.ts`, `sac-fetch.ts` (timeouts, headers), `mcp/tools.ts` (MCP tools).
+  - `auth/`: accounts without names or emails, in Redis. `users.ts` (accounts, passkeys, Google link, 2-year expiry after last use), `session.ts` (opaque token in the `__Host-session` cookie, only its hash stored), `passkeys.ts` (WebAuthn via `@simplewebauthn/server`), `google.ts` (OpenID Connect via `arctic`, `openid` scope only), `origin.ts` and `http.ts` (same-origin check and rate limit for every request that changes an account). `favorites.ts` (next to `auth/`): an account's favorite tours, a Redis set of SAC tour numbers.
+- **`src/app/`:** routes, pages and components. Browser code (`components/`, `HomeClient.tsx`, and hooks named `use*.ts` such as `useTourData.ts` and `useUrlFilterState.ts`) must not import `src/server/`; it fetches from API routes.
+  - **Two languages, one root layout each:** German pages in `(de)/` at the site root (`/`, `/tours/[slug]`, `/privacy`, `/legal`, `/mcp`, `/login`, `/account`), English pages in `(en)/en/` (`/en`, `/en/tours/[slug]`, `/en/mcp`, `/en/login`, `/en/account`). The MCP page's prose is written per language in its two page files (shared parts in `views/McpParts.tsx`); keep both in step. Both layouts render `components/RootDocument.tsx`. Page bodies are shared views in `views/` that take a `locale` (`HomeView`, `TourTypeView`, `NotFoundView`, `LoginView`, `AccountView`), so a route file is a one-line wrapper. `/de/…` permanently redirects to `/…` (`next.config.ts`). Unmatched URLs get `global-not-found.tsx`; unknown `/en/…` URLs get the English 404 via `(en)/en/[...rest]`.
+  - `views/HomeView.tsx`: home page (server, `force-dynamic`). Renders the upcoming tours of the current and next year. `HomeClient.tsx` owns filter state, syncs it to the URL, and loads only the years the view needs from `/api/scrape` via `useTourData.ts` (a failed year doesn't hide the others).
+  - `api/scrape/` (`GET /api/scrape?year=YYYY`), `api/tour-detail/`, `api/mcp/` (public MCP endpoint, cache-only for tour lists), `api/cron/warm-cache/` (nightly job, schedule in `vercel.json`, auth via `CRON_SECRET`; backfills 2013 → next year once, then refreshes the current and next year, plus the previous year until it is stored without expiry). `api/health/` (age of the cached current and next year; 503 after 48 hours, polled daily by `.github/workflows/health.yml`). `api/auth/` (passkey and Google sign-in, sign-out) and `api/account/` (read and delete the account or one sign-in method). `api/favorites/` (the signed-in account's favorites; the browser's `useFavorites.ts` loads them once `useAccount.ts` reports a session).
+  - `components/`: UI (table, calendar, filters, export menu). `/privacy` and `/legal` are static pages in German only, with an English note; `/mcp` is static and exists in both languages (`/en/mcp`).
 
 ## Request flow
 
@@ -91,7 +99,7 @@ Configured in `vercel.json`. See that file for the exact schedule.
 
 ## Data storage
 
-Cached tour data uses a year-dependent TTL in Redis:
+A busy year has about 1,400 tours. Cached tour data uses a year-dependent TTL in Redis:
 
 - **Current and next year**: 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
 - **Historical years**: no TTL (cached permanently). Past tour data is immutable, so it never expires and is not lost if a scrape later returns incomplete results.
@@ -179,6 +187,15 @@ Coding agents never do this unless asked.
 In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start, and signing in fails. Under the read-only token (`npm run dev`, previews) signing in fails too, because sessions can't be stored; the browser tests cover sign-in against a writable fake Redis instead. Passkeys are bound to the host they were created on (`uto-touren.vercel.app`): a passkey made on a preview deployment doesn't work in production, and moving to a custom domain would need new passkeys. Without `CRON_SECRET`, the cron endpoint is disabled in production.
+
+## Deployment
+
+GitHub Actions deploys with the Vercel CLI, not Vercel's Git integration: a PR gets a preview once the owner approves it (`ci.yml`, `deploy-preview`), and production is deployed when release-please creates a release and the checks on `main` pass (`release.yml`).
+
+- **Approval:** the GitHub environments `Production` and `Preview` require the owner's approval, so a release waits until they approve its deployment in the workflow run. Previews need it because all projects in the Vercel team share the Hobby plan's limit of 100 deployments a day. A preview that waits for approval doesn't block merging.
+- **Access:** only production (`uto-touren.vercel.app`) is public. Every other deployment sits behind Vercel Authentication, so only the owner can open it.
+- **Vercel settings:** `VERCEL_TOKEN` is a repository secret; `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are repository variables (`vars.*` in the workflows), the same for every environment. `VERCEL_ORG_ID` is the Vercel team ID (`team_…`), not the user ID: with the user ID, Vercel answers "Project not found".
+- **Release PRs:** release-please runs with a token from a GitHub App (`RELEASE_APP_ID` variable, `RELEASE_APP_PRIVATE_KEY` secret), not `GITHUB_TOKEN`, so the release PR's checks start without approval.
 
 ## Monitoring
 

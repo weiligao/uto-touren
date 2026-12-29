@@ -25,14 +25,7 @@ Before opening an issue, please:
 1. Search [existing issues](https://github.com/weiligao/uto-touren/issues) to avoid duplicates.
 2. Reproduce the problem on the latest `main` branch.
 
-When filing a bug report, include:
-
-- A clear, descriptive title.
-- What happened (the actual behavior).
-- What you expected to happen instead.
-- Steps to reproduce (numbered list).
-- Browser, OS, and version.
-- Relevant console errors or screenshots.
+Then use the [bug report template](https://github.com/weiligao/uto-touren/issues/new?template=bug_report.md). If a tour is shown wrongly, link it: every tour has a link to its original on sac-uto.ch.
 
 ## Suggesting features
 
@@ -54,7 +47,7 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-`npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint and type check on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
+`npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint, format, type check, architecture rules and the docs checks on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
 
 Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md` and the shared settings in `.claude/`.
 
@@ -64,6 +57,7 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 |---|---|
 | `npm run dev` | Start development server |
 | `npm run build` | Production build |
+| `npm run check` | Run the npm checks CI runs before its build, and list the ones that failed |
 | `npm run lint` | Run ESLint |
 | `npm run format` | Format with Prettier (`format:check` only checks, as CI does) |
 | `npm run typecheck` | Type-check with TypeScript |
@@ -73,7 +67,6 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run lint:paths` | Check that file paths named in the docs exist |
 | `npm run lint:wording` | Check American English spellings, and "du" and "ss" in German UI text |
 | `npm run lint:mermaid` | Check that Mermaid diagrams in the docs parse |
-| `npm run check` | Run every check CI runs before the build, and list the ones that failed |
 | `npm test` | Run Vitest tests |
 | `npm run test:coverage` | Vitest with coverage; fails below the floors for `src/lib` and `src/server` in `vitest.config.ts` |
 | `npm run test:e2e` | Browser tests with accessibility scans (Playwright; first run `npx playwright install chromium`) |
@@ -81,7 +74,7 @@ Coding agents: see [AGENTS.md](AGENTS.md). Claude Code also picks up `CLAUDE.md`
 | `npm run generate-contour-lines` | Regenerate the contour lines in the header and link previews |
 | `npm run generate-og-image` | Regenerate the link preview images |
 
-Before opening a PR, run `npm run check`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, Markdown lint, doc paths, wording, Mermaid diagrams, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
+Before opening a PR, run `npm run check`, and `npm run build` when you touched pages, routes, config or caching. CI runs lint, formatting, the docs checks, type check, architecture rules, unused code, tests with coverage, the build and the browser tests.
 
 ### Tour data for local development
 
@@ -113,25 +106,18 @@ To write to production Redis from your machine on purpose (maintainers only), se
 
 ## Pull request process
 
-1. **Open or find an issue** for the change you want to make.
-2. **Create a branch from the issue** using the "Create a branch" button on the issue page. GitHub will name it `<issue-number>-short-title` and automatically link the branch to the issue.
-3. Fork the repo if you don't have write access, then check out the branch locally:
-
-   ```bash
-   git fetch origin
-   git checkout <issue-number>-short-title
-   ```
-
-4. Keep PRs focused. **One logical change per PR** — avoid mixing unrelated fixes.
-5. **Update tests** for any logic changes in `src/lib/`.
-6. Open a PR from your branch. Because the branch was created from the issue, GitHub links them automatically via the Development sidebar. This repo has auto-close enabled, so the issue will close automatically when the PR merges.
-7. A maintainer will review your PR. Please respond to feedback promptly or let us know if you need more time.
+1. **Open or find an issue** for the change.
+2. Create a branch (from the issue with "Create a branch", or `git switch -c <type>/<short-title>`). Fork the repo if you don't have write access.
+3. Keep PRs focused. **One logical change per PR**, not unrelated fixes mixed together.
+4. **Update tests** for any logic changes in `src/lib/` and `src/server/`.
+5. Describe in the PR how its acceptance was checked.
+6. A maintainer will review your PR. Please respond to feedback promptly or let us know if you need more time. To update a PR branch with `main`, merge rather than rebase, and don't force-push shared branches.
 
 ## Commit messages
 
-All commits must be **signed** with a GPG or SSH key. See [GitHub's guide on signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) to set this up. Unsigned commits will be blocked by branch protection rules.
+All commits must be **signed** with a GPG or SSH key. See [GitHub's guide on signing commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits) to set this up. Branch protection blocks unsigned commits.
 
-This project uses [release-please](https://github.com/googleapis/release-please) to automate versioning, releases, and changelog generation. It reads commit types to determine the next semantic version, so consistent prefixes are essential. Follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification:
+This project uses [release-please](https://github.com/googleapis/release-please) to automate versioning, releases, and changelog generation. It reads commit types to determine the next semantic version, so follow the [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) specification:
 
 ```text
 <type>(optional scope): <short summary>
@@ -141,8 +127,6 @@ This project uses [release-please](https://github.com/googleapis/release-please)
 [optional footer(s)]
 ```
 
-The most important prefixes are:
-
 | Type | When to use | SemVer impact |
 |------|-------------|---------------|
 | `fix:` | Bug fix | Patch |
@@ -151,33 +135,36 @@ The most important prefixes are:
 
 Use the imperative mood in the summary: **"add calendar swipe"**, not ~~"added calendar swipe"~~.
 
-**The PR title is what counts.** PRs are squash-merged, and the squash commit on `main` takes the PR's title, so give the title the format above, e.g. `fix: keep commas in shared links`. A check on every PR (`.github/workflows/pr-title.yml`) fails if the title doesn't start with one of the types `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`. To fix it, edit the title: no new push is needed. Messages of the individual commits in a PR end up in the squash commit's body and aren't checked.
+**The PR title is what counts.** PRs are squash-merged, and the squash commit on `main` takes the PR's title. A check on every PR (`.github/workflows/pr-title.yml`) fails if the title doesn't start with one of the types `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore` or `revert`. To fix it, edit the title: no new push is needed. The messages of a PR's commits end up in the squash commit's body and aren't checked.
 
-Every PR runs the checks in `.github/workflows/ci.yml`. A Vercel preview deployment waits until the owner approves it in the workflow run ("Review deployments"); a PR can be merged without one. After each merge, `release.yml` runs the same checks on `main` again, because a PR doesn't have to be up to date with `main` to be merged. Merging the release PR deploys to production only when those checks pass.
+Every PR runs the checks in `.github/workflows/ci.yml`. A Vercel preview deployment waits until the owner approves it in the workflow run ("Review deployments"); a PR can be merged without one. After each merge, `release.yml` runs the same checks on `main` again, because a PR doesn't have to be up to date with `main` to be merged. Merging the release PR deploys to production only when those pass and the owner approves the deployment in the workflow run. The setup is described in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deployment).
 
 ## Code style
 
-- **Functional React components** only — no class components.
-- **Named exports** only — use `export function Foo`, never `export default`.
-- **PascalCase file names** for components — e.g. `CalendarView.tsx`.
-- **`'use client'` directive** — add it at the top of any component that uses React hooks.
-- **No `any`** — TypeScript strict mode is enabled; give everything a proper type.
-- **`import type`** for type-only imports — e.g. `import type { Tour } from '@/lib/types'`.
-- **Tailwind CSS** for all styling — avoid inline `style` props unless positioning requires dynamic values.
-- **Accessibility first** — all interactive elements need keyboard support, ARIA labels where semantics are insufficient, and sufficient color contrast (WCAG 2.2 AA).
+Prettier and ESLint decide formatting and most style questions. In short ([AGENTS.md](AGENTS.md) has the full rules, including the layering):
+
+- **Functional React components** with named exports (Next's `page`, `layout` and route files are the exceptions); a component's file has its name, in PascalCase.
+- **`"use client"`** only where a component needs it.
+- **No `any`**: TypeScript strict mode is on; **`import type`** for type-only imports; braces on every `if`.
+- **Tailwind CSS** for styling.
+- **UI text** in `src/lib/i18n/` (Swiss Standard German, "ss", never "ß"), never as a literal in a component.
+- **Accessibility first**: keyboard support, visible focus, layouts that work at phone width (WCAG 2.2 AA).
 
 ## Testing
 
-Unit tests use [Vitest](https://vitest.dev). Test files live alongside the code they cover and follow the `*.test.ts` naming convention (e.g. `src/lib/utils.test.ts`, `src/app/api/scrape/route.test.ts`).
+Unit tests use [Vitest](https://vitest.dev). Test files live next to the code they cover as `*.test.ts`.
 
-- Add a test for every new utility function or non-trivial logic change.
-- Tests must be deterministic — avoid `Date.now()` or `Math.random()` without mocking.
-- All existing tests must continue to pass: `npm test`.
-- Tests must never send requests to sac-uto.ch: mock `fetch` instead. Parser tests use saved, anonymized SAC pages in `src/server/scrape/__fixtures__/`; refresh them by hand with `node scripts/update-sac-fixtures.mjs` when SAC changes its markup.
-- Browser tests (Playwright) live in `e2e/` and run with `npm run test:e2e` (first run `npx playwright install chromium`). They build the app and start it without Redis and with `SCRAPE_DISABLED=1`; tour data comes from fixtures. They cover desktop and phone widths, check every page with axe (WCAG 2.2 AA), and check that no page scrolls sideways.
+- Add a test for every new function or non-trivial logic change; when fixing a bug, add a test that fails without the fix.
+- Tests must be deterministic: fake timers for dates, mocks for Redis and `fetch`.
+- Tests and builds never send requests to sac-uto.ch. Parser tests use saved, anonymized SAC pages in `src/server/scrape/__fixtures__/`; refresh them by hand with `node scripts/update-sac-fixtures.mjs` when SAC changes its markup.
+- Browser tests (Playwright) live in `e2e/` and run with `npm run test:e2e` (first run `npx playwright install chromium`). They cover desktop and phone widths, check every page with axe (WCAG 2.2 AA), and check that no page scrolls sideways.
+- The browser tests build the app and start it three times (`e2e/start-servers.mjs`):
+  - without Redis and with `SCRAPE_DISABLED=1`, with tour data from `e2e/fixtures.ts`, for most tests;
+  - with a fake, read-only Redis that holds seeded tours, for pages that render tours on the server (`e2e/seeded.spec.ts`);
+  - with a writable fake Redis and Chromium's virtual passkey authenticator, for accounts (`e2e/accounts.spec.ts`). The fake is `e2e/fake-upstash.ts`, which the unit tests of `src/server/auth/` use too.
 
 ## Security vulnerabilities
 
 **Please do not open public issues for security vulnerabilities.**
 
-Report them privately to the maintainer via [GitHub private vulnerability reporting](https://github.com/weiligao/uto-touren/security/advisories/new). Include a description, steps to reproduce, and potential impact. You'll receive a response within 72 hours.
+Report them privately to the maintainer via [GitHub private vulnerability reporting](https://github.com/weiligao/uto-touren/security/advisories/new). See [SECURITY.md](SECURITY.md).

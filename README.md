@@ -51,6 +51,10 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 - Vercel Analytics and Speed Insights for performance monitoring
 - A daily health check that fails when the cached tours stop being refreshed (see [Monitoring](docs/ARCHITECTURE.md#monitoring))
 
+## Data and credits
+
+Tour data comes from the public tour listing of [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/); every tour links to its original listing, where you register.
+
 ## Development
 
 Requires Node.js 26 (see `.nvmrc`).
@@ -69,10 +73,6 @@ Releases and the changelog are made by [release-please](https://github.com/googl
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job, caching, when sac-uto.ch is contacted, API endpoints, environment variables, monitoring and the MCP server
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
 - [AGENTS.md](AGENTS.md): guidance for coding agents
-
-## Data and credits
-
-Tour data comes from the public tour listing of [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/); every tour links to its original listing, where you register.
 
 ## License
 
