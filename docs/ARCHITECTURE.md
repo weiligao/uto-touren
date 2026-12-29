@@ -1,6 +1,6 @@
 # Architecture
 
-How UtoTouren works. The rules for changing code are in [AGENTS.md](../AGENTS.md); setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
+How UtoTouren works today. The rules for changing code are in [AGENTS.md](../AGENTS.md); setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Principles
 
@@ -10,20 +10,15 @@ How UtoTouren works. The rules for changing code are in [AGENTS.md](../AGENTS.md
 
 ## Stack
 
-- [Next.js](https://nextjs.org) 16 (App Router), [React](https://react.dev) 19 and [TypeScript](https://www.typescriptlang.org) (strict)
-- [Tailwind CSS](https://tailwindcss.com) v4
-- [FullCalendar](https://fullcalendar.io) for the month calendar
-- [parse5](https://parse5.js.org) and [css-select](https://github.com/fb55/css-select) for HTML parsing
-- [Upstash Redis](https://upstash.com) for persistent serverless cache and rate limiting
-- [mcp-handler](https://github.com/vercel/mcp-handler), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [zod](https://zod.dev) for the MCP endpoint
-- [Vercel Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights) for usage and performance monitoring
-
-Tooling:
-
-- [Vitest](https://vitest.dev) and [Testing Library](https://testing-library.com) for unit and component tests
-- [Playwright](https://playwright.dev) with [axe](https://github.com/dequelabs/axe-core) for browser and accessibility tests
-- [ESLint](https://eslint.org), [Prettier](https://prettier.io), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) (layering rules) and [knip](https://knip.dev) (unused code)
-- [lefthook](https://lefthook.dev) for git hooks, [release-please](https://github.com/googleapis/release-please) for releases
+| Part | Choice |
+|---|---|
+| App | [Next.js](https://nextjs.org) 16 (App Router), [React](https://react.dev) 19, [TypeScript](https://www.typescriptlang.org) strict, [Tailwind CSS](https://tailwindcss.com) v4, Vercel Hobby (non-commercial) |
+| Calendar | [FullCalendar](https://fullcalendar.io) for the month view |
+| Scraping | [parse5](https://parse5.js.org) and [css-select](https://github.com/fb55/css-select) for HTML parsing |
+| Storage | [Upstash Redis](https://upstash.com) for the tour cache, accounts and rate limits |
+| MCP endpoint | [mcp-handler](https://github.com/vercel/mcp-handler), the [MCP TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) and [zod](https://zod.dev) |
+| Monitoring | [Vercel Analytics](https://vercel.com/docs/analytics) and [Speed Insights](https://vercel.com/docs/speed-insights) for usage and performance |
+| Quality | [Vitest](https://vitest.dev) with [Testing Library](https://testing-library.com), [Playwright](https://playwright.dev) with [axe](https://github.com/dequelabs/axe-core), [ESLint](https://eslint.org), [Prettier](https://prettier.io), [knip](https://knip.dev) (unused code), [dependency-cruiser](https://github.com/sverweij/dependency-cruiser) (layering rules), [lefthook](https://lefthook.dev) (git hooks), [release-please](https://github.com/googleapis/release-please) (releases) |
 
 ## Code layers
 
@@ -97,12 +92,16 @@ Once backfill completes (global flag set), cron switches to **regular-update mod
 
 Configured in `vercel.json`. See that file for the exact schedule.
 
+### Health check
+
+`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Data: health check.
+
 ## Data storage
 
 A busy year has about 1,400 tours. Cached tour data uses a year-dependent TTL in Redis:
 
-- **Current and next year**: 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
-- **Historical years**: no TTL (cached permanently). Past tour data is immutable, so it never expires and is not lost if a scrape later returns incomplete results.
+- **Current and next year:** 7-day TTL. These years change frequently and are refreshed daily by cron; the TTL provides a fallback window if a scrape fails.
+- **Historical years:** no TTL (cached permanently). Past tour data is immutable, so it never expires and is not lost if a scrape later returns incomplete results.
 
 When the calendar year rolls over, the nightly job also scrapes the previous year while its entry still has a TTL (or has expired). That write stores it with no TTL, moving it to permanent storage, and later runs skip it.
 
@@ -110,9 +109,12 @@ Accounts live in the same Redis database (`src/server/auth/`). An account has no
 
 `GET /api/scrape` responses are also cached on Vercel's CDN: 1 hour for the current and next year (`s-maxage=3600`), 7 days for past years. Errors are never cached.
 
-## External sources
+## Sources
 
-sac-uto.ch is the only source: the public tour listing of SAC-Sektion Uto and each tour's detail page.
+| Data | Source | Contacted by, when | Access |
+|---|---|---|---|
+| Tours | [sac-uto.ch](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/), the public tour listing of SAC-Sektion Uto | The nightly job; a visitor's request for a year that isn't cached | Public pages, no key |
+| Tour details | Each tour's page on sac-uto.ch | A calendar export or an AI assistant's request, unless cached | Public pages, no key |
 
 ### Where sac-uto.ch is contacted
 
@@ -132,22 +134,22 @@ Tour detail pages are fetched only for tours already in the cache, and each is c
 
 ## API endpoints
 
-| Use case | Endpoint | Access | What it does |
-|---|---|---|---|
-| Get one year's tours (what the website calls) | `GET /api/scrape?year=YYYY` | Public | Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`), and never with the read-only token (previews, `npm run dev`), which answers 503 instead. Can't refresh cached data. |
-| Get one tour's details (calendar export) | `GET /api/tour-detail?url=<detail_url>` | Public, rate limited | Fetches and parses one tour's page on sac-uto.ch; only URLs of known tours. |
-| Query tours from an AI assistant | `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP server](#mcp-server). |
-| Check that the cache is fresh | `GET /api/health` | Public | Read-only: age of the cached current and next year; 503 after 48 hours. |
-| See backfill progress and what the next run would do | `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | Read-only: reads Redis, doesn't scrape. |
-| Refresh or repair the cache now (the nightly job) | `GET /api/cron/warm-cache` | `CRON_SECRET` | Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. With the read-only token (`npm run dev`), nothing is scraped: every year fails and the call returns 500. |
-| Sign in with a passkey | `POST /api/auth/passkey/login/options`, then `…/login/verify` | Public, same origin, rate limited | Discoverable passkeys: the browser offers the site's passkeys, no username. The challenge's ID travels in a 5-minute cookie. User verification (PIN, fingerprint, face) is preferred, not required: an account holds only favorites (`REQUIRE_USER_VERIFICATION` in `src/server/auth/passkeys.ts`). |
-| Create an account, or add a passkey to it | `POST /api/auth/passkey/register/options`, then `…/register/verify` | Public, same origin, rate limited | Signed out, creates the account and signs it in; signed in, adds the passkey to that account. |
-| Sign in with Google, or link it | `GET /api/auth/google?next=/path`, then Google calls `GET /api/auth/google/callback` | Public, rate limited | OpenID Connect with PKCE and only the `openid` scope; only an HMAC of Google's account ID is stored. Failures end at `/login?error=…`. |
-| Sign out on this browser | `POST /api/auth/logout` | Same origin, rate limited | Deletes the session. |
-| Read the account | `GET /api/account` | Public, rate limited with a session cookie | `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis and isn't counted. |
-| Delete the account, or one sign-in method | `DELETE /api/account`, `DELETE /api/account/passkeys/:id`, `DELETE /api/account/google` | Signed in, same origin, rate limited | Deleting the account removes every key and signs out everywhere. The last sign-in method can't be removed (409). |
-| Read the account's favorites | `GET /api/favorites` | Signed in, rate limited | SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
-| Add or remove a favorite | `PUT /api/favorites/:tourNumber`, `DELETE /api/favorites/:tourNumber` | Signed in, same origin, rate limited | At most 1,000 favorites per account (409 beyond). |
+| Endpoint | Access | What it does |
+|---|---|---|
+| `GET /api/scrape?year=YYYY` | Public | Get one year's tours (what the website calls). Answers from the memory or Redis cache. Scrapes sac-uto.ch only when the year isn't cached (at most once per year per 10 minutes, otherwise 503 with `Retry-After`), and never with the read-only token (previews, `npm run dev`), which answers 503 instead. Can't refresh cached data. |
+| `GET /api/tour-detail?url=<detail_url>` | Public, rate limited | Get one tour's details (calendar export). Fetches and parses one tour's page on sac-uto.ch; only URLs of known tours. |
+| `/api/mcp` (MCP over HTTP) | Public, rate limited | Search and details for AI assistants; tour lists come from the cache only, never from a scrape. See [MCP endpoint](#mcp-endpoint). |
+| `GET /api/health` | Public | Check that the cache is fresh. Read-only: age of the cached current and next year; 503 after 48 hours. |
+| `GET /api/cron/warm-cache?status=check` | `CRON_SECRET` | See backfill progress and what the next run would do. Read-only: reads Redis, doesn't scrape. |
+| `GET /api/cron/warm-cache` | `CRON_SECRET` | Refresh or repair the cache now (the nightly job). Always scrapes sac-uto.ch fresh for the years the job picks (backfill, or the current and next year) and writes them with the guarded `replaceCachedTours`. Each call is a real scrape: use it sparingly. With the read-only token (`npm run dev`), nothing is scraped: every year fails and the call returns 500. |
+| `POST /api/auth/passkey/login/options`, then `…/login/verify` | Public, same origin, rate limited | Sign in with a passkey. Discoverable passkeys: the browser offers the site's passkeys, no username. The challenge's ID travels in a 5-minute cookie. User verification (PIN, fingerprint, face) is preferred, not required: an account holds only favorites (`REQUIRE_USER_VERIFICATION` in `src/server/auth/passkeys.ts`). |
+| `POST /api/auth/passkey/register/options`, then `…/register/verify` | Public, same origin, rate limited | Create an account, or add a passkey to it. Signed out, creates the account and signs it in; signed in, adds the passkey to that account. |
+| `GET /api/auth/google?next=/path`, then Google calls `GET /api/auth/google/callback` | Public, rate limited | Sign in with Google, or link it. OpenID Connect with PKCE and only the `openid` scope; only an HMAC of Google's account ID is stored. Failures end at `/login?error=…`. |
+| `POST /api/auth/logout` | Same origin, rate limited | Sign out on this browser. Deletes the session. |
+| `GET /api/account` | Public, rate limited with a session cookie | Read the account. `{ signedIn: false }`, or the account's passkeys and whether Google is linked. Called on every page; without a session cookie it doesn't touch Redis and isn't counted. |
+| `DELETE /api/account`, `DELETE /api/account/passkeys/:id`, `DELETE /api/account/google` | Signed in, same origin, rate limited | Delete the account, or one sign-in method. Deleting the account removes every key and signs out everywhere. The last sign-in method can't be removed (409). |
+| `GET /api/favorites` | Signed in, rate limited | Read the account's favorites. SAC tour numbers. Loaded by the home page once it knows the browser is signed in. |
+| `PUT /api/favorites/:tourNumber`, `DELETE /api/favorites/:tourNumber` | Signed in, same origin, rate limited | Add or remove a favorite. At most 1,000 favorites per account (409 beyond). |
 
 "Same origin" means the request's `Origin` header must be the site's own; with the SameSite=Lax session cookie, this stops other sites from changing an account.
 
@@ -171,39 +173,9 @@ curl -H "Authorization: Bearer $CRON_SECRET" https://uto-touren.vercel.app/api/c
 
 Coding agents never do this unless asked.
 
-## Environment variables
+### MCP endpoint
 
-| Variable | Required | Description |
-|---|---|---|
-| `NEXT_PUBLIC_APP_URL` | No | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
-| `KV_REST_API_URL` | No | Upstash Redis REST endpoint — enables persistent cross-cold-start cache |
-| `KV_REST_API_TOKEN` | No | Upstash Redis REST token |
-| `KV_REST_API_READ_ONLY_TOKEN` | No | Read-only Upstash token. Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
-| `SCRAPE_DISABLED` | No | Set to `1` to turn off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
-| `CRON_SECRET` | No | Bearer token for cron endpoint authentication (required in production) |
-| `AUTH_SECRET` | For sign-in | Key for the HMAC of Google account IDs. Generate it with `openssl rand -base64 32`. Changing it disconnects every linked Google account |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | For Google sign-in | OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
-
-In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
-
-Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start, and signing in fails. Under the read-only token (`npm run dev`, previews) signing in fails too, because sessions can't be stored; the browser tests cover sign-in against a writable fake Redis instead. Passkeys are bound to the host they were created on (`uto-touren.vercel.app`): a passkey made on a preview deployment doesn't work in production, and moving to a custom domain would need new passkeys. Without `CRON_SECRET`, the cron endpoint is disabled in production.
-
-## Deployment
-
-GitHub Actions deploys with the Vercel CLI, not Vercel's Git integration: a PR gets a preview once the owner approves it (`ci.yml`, `deploy-preview`), and production is deployed when release-please creates a release and the checks on `main` pass (`release.yml`).
-
-- **Approval:** the GitHub environments `Production` and `Preview` require the owner's approval, so a release waits until they approve its deployment in the workflow run. Previews need it because all projects in the Vercel team share the Hobby plan's limit of 100 deployments a day. A preview that waits for approval doesn't block merging.
-- **Access:** only production (`uto-touren.vercel.app`) is public. Every other deployment sits behind Vercel Authentication, so only the owner can open it.
-- **Vercel settings:** `VERCEL_TOKEN` is a repository secret; `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` are repository variables (`vars.*` in the workflows), the same for every environment. `VERCEL_ORG_ID` is the Vercel team ID (`team_…`), not the user ID: with the user ID, Vercel answers "Project not found".
-- **Release PRs:** release-please runs with a token from a GitHub App (`RELEASE_APP_ID` variable, `RELEASE_APP_PRIVATE_KEY` secret), not `GITHUB_TOKEN`, so the release PR's checks start without approval.
-
-## Monitoring
-
-`GET /api/health` reports how old the cached current and next year are and answers 503 once either is older than 48 hours (two failed nightly refreshes) or missing. Only in the first 48 hours of January may the next year be missing: the last refresh in December didn't cover it yet. `.github/workflows/health.yml` polls it daily and fails when it isn't healthy. GitHub then notifies the user who added the workflow or last changed its schedule, by email if their notification settings (System → Actions) include it. Run it by hand under Actions → Data: health check.
-
-## MCP server
-
-The app exposes a public, stateless MCP endpoint (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. User-facing setup instructions are at [`/mcp`](https://uto-touren.vercel.app/mcp) (German) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) (English).
+A public, stateless [MCP](https://modelcontextprotocol.io) server (Streamable HTTP) at `/api/mcp`, built with [mcp-handler](https://github.com/vercel/mcp-handler). No authentication is required. It is explained to visitors at [`/mcp`](https://uto-touren.vercel.app/mcp) (German) and [`/en/mcp`](https://uto-touren.vercel.app/en/mcp) (English).
 
 ```bash
 # Claude Code
@@ -214,15 +186,40 @@ npm run dev
 npx @modelcontextprotocol/inspector   # connect to http://localhost:3000/api/mcp
 ```
 
-| Tool | Description |
+| Tool | What it answers |
 |---|---|
 | `search_tours` | Filter by date range or years, tour type, event type, group, status, exact difficulty or difficulty range (within one scale), duration, weekdays, and title/leader substring (case- and accent-insensitive). Upcoming tours only by default. Paged: default 25, max 100. |
 | `get_tour_details` | Route, equipment, travel route, accommodation, costs and registration start for one tour, by its `detail_url`. Only URLs present in the cached tour data are fetched. |
 | `get_reference_data` | Valid tour types, event types, groups, statuses, difficulty scales and the year range. |
 
-Design notes:
+- **Cache-only lists:** `search_tours` reads only from the memory/Redis cache (`getCachedToursOnly`) and never scrapes sac-uto.ch. Uncached years are reported in `unavailable_years`.
+- **Details:** they use the same cached fetch as `/api/tour-detail`, so a cache miss makes one request to sac-uto.ch. Failed fetches are not cached, so a temporary SAC outage is retried.
+- **`/api/tour-detail`:** the website's calendar export uses it. It has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working; but when Redis fails, so that the rate limit can't count it either, it gets a 503 and the export goes ahead without the details), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN for an hour (`s-maxage=3600`). The server reuses a fetched detail page for a day, so edits on sac-uto.ch show up within about a day, like the tour lists.
+- **Rate limiting:** per client, with `@upstash/ratelimit`: 60 requests/min overall, 10/min for `get_tour_details`. Clients are keyed by a truncated HMAC-SHA-256 of their IP (keyed with the Redis token), so raw IPs are never stored. Without Redis, limits are disabled.
 
-- **Cache-only lists.** `search_tours` reads only from the memory/Redis cache (`getCachedToursOnly`) and never scrapes sac-uto.ch. Uncached years are reported in `unavailable_years`.
-- **Details** use the same cached fetch as `/api/tour-detail`, so a cache miss makes one request to sac-uto.ch. Failed fetches are not cached, so a temporary SAC outage is retried.
-- **`/api/tour-detail`** (used by the website's calendar export) has the same protections: URLs that the cached tour data shows are not real tours get a 404 (if a year's data isn't cached, e.g. without Redis, the request is allowed so the export keeps working; but when Redis fails, so that the rate limit can't count it either, it gets a 503 and the export goes ahead without the details), 30 requests/min per client (429 with `Retry-After`), and successful responses are cached on Vercel's CDN for an hour (`s-maxage=3600`). The server reuses a fetched detail page for a day, so edits on sac-uto.ch show up within about a day, like the tour lists.
-- **Rate limiting** per client via `@upstash/ratelimit`: 60 requests/min overall, 10/min for `get_tour_details`. Clients are keyed by a truncated HMAC-SHA-256 of their IP (keyed with the Redis token), so raw IPs are never stored. Without Redis, limits are disabled.
+## Environment variables
+
+Values live in Vercel and GitHub, never in the repo. The app starts without any; for local development see [Tour data for local development](../CONTRIBUTING.md#tour-data-for-local-development).
+
+| Variable | Where | Description |
+|---|---|---|
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel: set by the Upstash integration | Redis: REST address and read-write token, for the cache that outlasts a cold start, accounts and rate limits |
+| `KV_REST_API_READ_ONLY_TOKEN` | Vercel: set by the Upstash integration. `.env.local`: by hand | Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
+| `CRON_SECRET` | Vercel | Bearer token for the cron endpoint, which is disabled in production without it |
+| `AUTH_SECRET` | Vercel | For sign-in: key for the HMAC of Google account IDs. Generate it with `openssl rand -base64 32`. Changing it disconnects every linked Google account |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Vercel | For sign-in with Google: OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
+| `SCRAPE_DISABLED` | Optional | `1` turns off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
+| `NEXT_PUBLIC_APP_URL` | Optional | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
+| `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub | Deployments from GitHub Actions, the same for every environment. `VERCEL_ORG_ID` is the team ID (`team_…`), not the user ID: with the user ID, Vercel answers "Project not found" |
+| `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub | The release GitHub App, whose token release-please uses so the release PR's checks run without approval |
+
+In Vercel, the Upstash store is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv-uto-touren --project uto-touren --environment production --environment preview`.
+
+Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start, and signing in fails. Under the read-only token (`npm run dev`, previews) signing in fails too, because sessions can't be stored; the browser tests cover sign-in against a writable fake Redis instead. Passkeys are bound to the host they were created on (`uto-touren.vercel.app`): a passkey made on a preview deployment doesn't work in production, and moving to a custom domain would need new passkeys.
+
+## Deployment
+
+GitHub Actions deploys with the Vercel CLI, not Vercel's Git integration: a PR gets a preview once the owner approves it (`ci.yml`, `deploy-preview`), and production is deployed when release-please creates a release and the checks on `main` pass (`release.yml`).
+
+- **Approval:** the GitHub environments `Production` and `Preview` require the owner's approval, so a release waits until they approve its deployment in the workflow run. Previews need it because all projects in the Vercel team share the Hobby plan's limit of 100 deployments a day. A preview that waits for approval doesn't block merging.
+- **Access:** only production (`uto-touren.vercel.app`) is public. Every other deployment sits behind Vercel Authentication, so only the owner can open it.
