@@ -23,23 +23,23 @@ It runs lint, formatting, the type check, the architecture rules, unused code, t
 | UI, client-side data loading, URL/filter state | `npm run test:e2e` (builds the app itself; first time, except in Claude Code's cloud sessions: `npx playwright install chromium`) |
 | A new page | Add it to `PAGES` in `e2e/accessibility.spec.ts` (axe scan and no horizontal scroll) |
 | Runtime behavior against real data | `npm run dev` uses the **read-only** Redis token from `.env.local`. Never swap in the read-write token for this. Exercise the endpoint with `curl`. |
-| Data collected, stored, logged or sent anywhere | Use the `privacy-check` skill |
+| Data collected, stored, logged or sent anywhere, or fixtures from a third party | Use the `privacy-check` skill |
 
 ## 3. Prove new tests can fail
 
-For a bug fix, a test that passes both with and without the fix proves nothing. Run the new test once against the old code:
+For a bug fix, a test that passes both with and without the fix proves nothing. Run the new test once against the old code, keeping the fixed file in the session's scratchpad (`$SCRATCH` here):
 
 ```bash
-cp path/to/file.ts /tmp/fixed && git show origin/main:path/to/file.ts > path/to/file.ts
-npx vitest run path/to/file.test.ts   # must fail
-cp /tmp/fixed path/to/file.ts          # restore
+cp path/to/file.ts "$SCRATCH/fixed.ts" && git show origin/main:path/to/file.ts > path/to/file.ts
+npx vitest run path/to/file.test.ts      # must fail
+cp "$SCRATCH/fixed.ts" path/to/file.ts   # restore
 ```
 
-(Use the session's scratchpad directory instead of `/tmp` when one is available.) For browser tests, rebuild between runs (`rm -rf .next`). Also check that assertions compare against real values: an empty expected string makes `toContainText` pass trivially.
+For browser tests, rebuild between runs (`rm -rf .next`). Also check that assertions compare against real values: an empty expected string makes `toContainText` pass trivially.
 
 ## 4. Show what changed on the page
 
-When the change is visible on a page, take screenshots and look at them yourself: at phone and desktop width where both change, before and after where there was a before, and with a note or menu open if that is what changed. Use the browser tests' sample tours, and no signed-in account of a real person. The repo is public, and so is every image in a PR.
+When the change is visible on a page, take screenshots and look at them yourself: at phone and desktop width where both change, before and after where there was a before, and with a note or menu open if that is what changed. Use the browser tests' sample tours, never real visitor data or a real person's account. The repo is public, and so is every image in a PR.
 
 **In a cloud session, don't try to upload them:** no command there can send an image to GitHub. Show the screenshots in the conversation and write in the PR description, under "Screenshots": "Missing: cloud sessions can't upload images."
 
