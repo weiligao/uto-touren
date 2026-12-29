@@ -1,8 +1,8 @@
 "use client";
 
 import { getMessages, otherLocale, type Locale } from "@/lib/i18n";
-import { LANGUAGE_SUGGESTION_KEY, preferredSiteLanguage } from "@/lib/i18n/browser-language";
-import { rememberLanguageChoice, useSwitchLanguage } from "./LanguageSwitch";
+import { preferredSiteLanguage } from "@/lib/i18n/browser-language";
+import { hasChosenLanguage, rememberLanguageChoice, useSwitchLanguage } from "./LanguageSwitch";
 import { useLocale } from "./LocaleProvider";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 
@@ -14,14 +14,7 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
-function dismissedBefore(): boolean {
-  try {
-    return localStorage.getItem(LANGUAGE_SUGGESTION_KEY) !== null;
-  } catch {
-    return false;
-  }
-}
-const getSnapshot = (): Locale | null => (dismissedBefore() ? null : preferredSiteLanguage(navigator.languages));
+const getSnapshot = (): Locale | null => (hasChosenLanguage() ? null : preferredSiteLanguage(navigator.languages));
 const getServerSnapshot = (): Locale | null => null;
 
 /**

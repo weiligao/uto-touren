@@ -26,8 +26,8 @@ const bar = () => screen.queryByRole("region", { name: /^(Language|Sprache)$/ })
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
   vi.restoreAllMocks();
+  localStorage.clear();
   push.mockReset();
   document.documentElement.style.scrollPaddingBottom = "";
 });
@@ -95,6 +95,19 @@ describe("LanguageSuggestion", () => {
     expect(localStorage.getItem(LANGUAGE_SUGGESTION_KEY)).toBe("dismissed");
   });
 
+  it("keeps the filters in the link when it is opened in a new tab", async () => {
+    const user = userEvent.setup();
+    browserLanguages(["en-US"]);
+    window.history.replaceState(null, "", "/tours/ski-tours?statuses=open#tours");
+    renderOn("de");
+    const link = screen.getByRole("link", { name: "Show in English" });
+
+    await user.keyboard("{Control>}");
+    await user.click(link);
+    expect(push).not.toHaveBeenCalled();
+    expect(link.getAttribute("href")).toBe("/en/tours/ski-tours?statuses=open#tours");
+  });
+
   it("keeps scroll space below focused elements while it shows", () => {
     browserLanguages(["en-US"]);
     renderOn("de");
@@ -149,5 +162,22 @@ describe("LanguageSuggestion", () => {
     resized();
     expect(document.documentElement.style.scrollPaddingBottom).toBe("84px");
     vi.unstubAllGlobals();
+  });
+
+  // Last: the module keeps the choice for as long as it is loaded.
+  it("hides on dismissal when the browser blocks storage, also on the next page", async () => {
+    const user = userEvent.setup();
+    browserLanguages(["en-US"]);
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+    renderOn("de");
+
+    await user.click(screen.getByRole("button", { name: "Don't show again" }));
+    expect(bar()).toBeNull();
+
+    cleanup();
+    renderOn("de");
+    expect(bar()).toBeNull();
   });
 });
