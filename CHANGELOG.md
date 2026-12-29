@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.6](https://github.com/weiligao/uto-touren/compare/v1.32.5...v1.32.6) (2026-12-29)
+
+
+### Bug Fixes
+
+* let the language bar be closed when storage is blocked ([#369](https://github.com/weiligao/uto-touren/issues/369)) ([c10a034](https://github.com/weiligao/uto-touren/commit/c10a034bfdfbdeb4ebc8b4b07994c9b0cdf5265c))
+
 ## [1.32.5](https://github.com/weiligao/uto-touren/compare/v1.32.4...v1.32.5) (2026-12-29)
 
 
