@@ -44,12 +44,12 @@ A web app for searching, filtering and exporting tours from [SAC-Sektion Uto](ht
 ### MCP server for AI assistants
 
 - Public [MCP](https://modelcontextprotocol.io) endpoint so AI assistants can search the cached tour data
-- See [MCP server](docs/ARCHITECTURE.md#mcp-server)
+- See [MCP endpoint](docs/ARCHITECTURE.md#mcp-endpoint)
 
 ### Analytics and monitoring
 
 - Vercel Analytics and Speed Insights for performance monitoring
-- A daily health check that fails when the cached tours stop being refreshed (see [Monitoring](docs/ARCHITECTURE.md#monitoring))
+- A daily health check that fails when the cached tours stop being refreshed (see [Health check](docs/ARCHITECTURE.md#health-check))
 
 ## Data and credits
 
@@ -70,7 +70,7 @@ Releases and the changelog are made by [release-please](https://github.com/googl
 
 ## Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job, caching, when sac-uto.ch is contacted, API endpoints, environment variables, monitoring and the MCP server
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
 - [AGENTS.md](AGENTS.md): guidance for coding agents
 
