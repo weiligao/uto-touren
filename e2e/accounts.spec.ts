@@ -133,6 +133,20 @@ test("a Google callback that doesn't match the flow ends on the sign-in page wit
   );
 });
 
+test("says so when linking Google to a signed-in account fails", async ({ page }) => {
+  await addAuthenticator(page);
+  await createAccount(page);
+  const alert = page.getByRole("main").getByRole("alert");
+
+  await page.goto("/api/auth/google/callback?code=x&state=forged");
+  await expect(page).toHaveURL("/login?error=google");
+  await expect(page.getByText("Du bist angemeldet.")).toBeVisible();
+  await expect(alert).toHaveText("Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal.");
+
+  await page.goto("/login?error=google_in_use");
+  await expect(alert).toContainText("Dieses Google-Konto gehört schon zu einem anderen UtoTouren-Konto.");
+});
+
 test("refuses account changes sent from another site", async ({ request }) => {
   const response = await request.post("/api/auth/passkey/register/options", {
     headers: { origin: "https://evil.test" },

@@ -41,7 +41,7 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<PasskeyResult | null>(null);
 
-  const errorText = useErrorText(result, params.get("error"));
+  const errorText = useErrorText(result, busy ? null : params.get("error"));
 
   async function run(action: () => Promise<PasskeyResult>) {
     setBusy(true);
@@ -58,11 +58,19 @@ export function LoginForm() {
 
   if (account.status === "signedIn") {
     return (
-      <div className={noteBox}>
-        <p>{m.auth.signedIn}</p>
-        <Link href={localePath(locale, "/account")} className="mt-2 inline-block font-medium underline">
-          {m.auth.toAccount}
-        </Link>
+      <div className="space-y-6">
+        {/* Linking Google from the account page failed. */}
+        {errorText && (
+          <p role="alert" className={errorBox}>
+            {errorText}
+          </p>
+        )}
+        <div className={noteBox}>
+          <p>{m.auth.signedIn}</p>
+          <Link href={localePath(locale, "/account")} className="mt-2 inline-block font-medium underline">
+            {m.auth.toAccount}
+          </Link>
+        </div>
       </div>
     );
   }
