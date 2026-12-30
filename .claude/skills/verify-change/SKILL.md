@@ -15,6 +15,8 @@ npm run check; echo "check: $?"
 
 It runs lint, formatting, the type check, the architecture rules, unused code, the four doc checks (Markdown, paths, wording, Mermaid) and the tests with coverage. It doesn't stop at a failure and lists the failed checks at the end. Judge by the **exit code**. To rerun one check, use its own script (`npm run lint:wording`).
 
+Search the docs, the skills and `AGENTS.md` for what you changed, such as a command, a file, an environment variable or a limit, and correct what is no longer true. The checks notice missing files, but not outdated text.
+
 ## 2. Depending on what changed
 
 | Changed | Also run |

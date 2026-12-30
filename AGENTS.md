@@ -46,6 +46,7 @@ Write code and tests for what can happen in this setup, not for what it rules ou
 ## Writing
 
 - **Brief:** keep every text, on the website and in the repo, as short as it can be and still be clear. Say things once, leave out what the context already shows, and don't lengthen a text you edit without need. A link to another site names only its destination («sbb.ch», not «Auf sbb.ch»). Never shorten away a fact someone relies on: a limit, a retention time, a legal basis, a license, a safety note.
+- **Up to date:** when a change makes a doc wrong or incomplete, correct it in the same PR. That includes `README.md`, `CONTRIBUTING.md`, `docs/`, the skills and this file.
 - **Same wording in both repos:** see "Kept in step".
 - **German** (UI text): Swiss Standard German: "ss", never "ß"; Swiss usage (Velo, parkieren, Billett); quotation marks «…»; the visitor is "du", never "Sie", also on the privacy and legal pages.
 - **English** (code, identifiers, comments, docs, commit messages, API and MCP descriptions, `en.ts`): American English. Identifiers, dictionary keys and URL parameters are English and ASCII only, even for Swiss concepts, and so are URL slugs (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data or a published API stay as they are (tour type codes, group names such as `Jugend`, `full_or_cancelled`). Docs name UI elements in English, not in their German wording.
