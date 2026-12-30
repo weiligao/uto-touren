@@ -69,7 +69,9 @@ const british = new RegExp(`\\b(${Object.keys(BRITISH).join("|")})\\b(?!by)`, "g
 
 for (const file of files) {
   const text = readFileSync(file, "utf8");
-  text.split("\n").forEach((line, i) => {
+  // Web addresses are as their sites wrote them, often in French.
+  const englishLines = text.replace(/https?:\/\/[^\s"')>]+/g, "").split("\n");
+  englishLines.forEach((line, i) => {
     for (const match of line.matchAll(british)) {
       problems.push(`${file}:${i + 1}: "${match[0]}" → "${BRITISH[match[0].toLowerCase()]}" (American English)`);
     }
