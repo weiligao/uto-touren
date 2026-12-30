@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.7](https://github.com/weiligao/uto-touren/compare/v1.32.6...v1.32.7) (2026-12-30)
+
+
+### Bug Fixes
+
+* show why linking Google to a signed-in account failed ([#372](https://github.com/weiligao/uto-touren/issues/372)) ([29011ac](https://github.com/weiligao/uto-touren/commit/29011ac6e59d0883d6b6d738702ffa485fbff498))
+
 ## [1.32.6](https://github.com/weiligao/uto-touren/compare/v1.32.5...v1.32.6) (2026-12-29)
 
 
