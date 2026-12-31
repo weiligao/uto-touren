@@ -2,7 +2,7 @@
 
 UtoTouren is a Next.js app that scrapes the public tour listing of SAC-Sektion Uto (sac-uto.ch), caches it in Upstash Redis, and lets people filter tours, export them to calendars, and query them over MCP.
 
-Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview.
+Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Commands
 
@@ -42,6 +42,15 @@ Write code and tests for what can happen in this setup, not for what it rules ou
 - **SAC's words:** its fixed vocabulary (tour types, groups, statuses) is translated by code; its free text (titles, names, details) and difficulty grades are never translated. The German source lists in `constants.ts` and `tour-type-pages.ts` stay German: the MCP endpoint reads them.
 - **Swallowed errors while rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
 - **Report friction:** if the repo, its docs or the environment cost you time (a misleading instruction, a check that fails for no good reason, a missing permission), end your final message to the user with what happened and the smallest fix. Don't fix it in the same PR.
+
+## Roadmap
+
+Before a change with large architectural impact (the schema, access, an interface, a module others build on), check the design against everything planned in `docs/ROADMAP.md`, also for later: it has to extend and scale to it without a rewrite. If it doesn't, change the design, or say in the PR what would have to be redone and why that is acceptable.
+
+`docs/ROADMAP.md` holds only what is planned, with the decisions and findings a later change needs (numbers with their date, sources, terms). Keep it current in the same PR as the change:
+
+- **Shipped:** delete the item; how it works goes to ARCHITECTURE.md.
+- **Decided, found or postponed on the way:** add it. What is agreed for later in a conversation goes into the next PR, or into a docs PR if there is none.
 
 ## Writing
 

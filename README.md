@@ -68,6 +68,7 @@ Everything else (tour data for local development without scraping sac-uto.ch, al
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
+- [docs/ROADMAP.md](docs/ROADMAP.md): what comes next
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
 - [AGENTS.md](AGENTS.md): guidance for coding agents
 

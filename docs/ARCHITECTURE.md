@@ -1,6 +1,6 @@
 # Architecture
 
-How UtoTouren works today. The rules for changing code are in [AGENTS.md](../AGENTS.md); setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
+How UtoTouren works today. What comes next is in [ROADMAP.md](ROADMAP.md), the rules for changing code in [AGENTS.md](../AGENTS.md), setup and scripts in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Principles
 
