@@ -23,6 +23,8 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Holds the release app's key, for `main` only.
+    environment: Release
     permissions:
       contents: write
       pull-requests: write
