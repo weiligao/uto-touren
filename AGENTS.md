@@ -2,7 +2,7 @@
 
 UtoTouren is a Next.js app that scrapes the public tour listing of SAC-Sektion Uto (sac-uto.ch), caches it in Upstash Redis, and lets people filter tours, export them to calendars, and query them over MCP.
 
-Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md).
+Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md): read it before building something planned.
 
 ## Commands
 
@@ -86,5 +86,5 @@ UtoTouren and Gipfelfenster (<https://github.com/weiligao/gipfelfenster>) share 
 - **Pages with shared wording:** the privacy, legal and MCP pages, and in the dictionaries the footer, the appearance switch and the error and not-found texts. Sections that both have keep the same title, order and wording; only what is particular to one site differs.
 - **The same in both:** `lefthook.yml`, `tsconfig.json`, `.github/dependabot.yml`, `.markdownlint-cli2.jsonc`, `.claude/hooks/fix-edited-file.mjs`, `.claude/hooks/verify-on-stop.mjs`, `.claude/hooks/guard-gh-api.mjs`, `scripts/check-mermaid.mjs`, `.github/workflows/claude.yml`, `.github/workflows/pr-title.yml`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`.
 - **A few lines differ, the rest is shared:** `eslint.config.mjs`, `knip.json`, `.prettierignore`, `.dependency-cruiser.cjs`, `scripts/check-doc-paths.mjs`, `scripts/check-wording.mjs`, `.github/workflows/claude-code-review.yml`.
-- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. The same rule applies. `docs/ARCHITECTURE.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns.
+- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. The same rule applies. `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns. The introductions of `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` have the same wording in [Pica](https://github.com/weiligao/pica) too.
 - **Same purpose, written per repo:** the CI and release workflows, `/api/health` with `health.yml`.

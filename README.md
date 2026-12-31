@@ -48,6 +48,8 @@ Search, filter and export the tours of [SAC-Sektion Uto](https://sac-uto.ch/de/a
 - Vercel Analytics and Speed Insights for performance monitoring
 - A daily health check that fails when the cached tours stop being refreshed (see [Health check](docs/ARCHITECTURE.md#health-check))
 
+What comes next is in the [roadmap](docs/ROADMAP.md).
+
 ## Data and credits
 
 Tour data comes from the public tour listing of [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/); every tour links to its original listing, where you register.
