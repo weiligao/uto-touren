@@ -1,6 +1,7 @@
 import "server-only";
 import { MAX_FAVORITES } from "@/lib/favorites";
-import { db, favoritesKey, USER_TTL_SECONDS } from "@/server/auth/users";
+import { favoritesKey } from "@/server/auth/keys";
+import { db, USER_TTL_SECONDS } from "@/server/auth/users";
 
 /**
  * Favorites of an account: a Redis set of SAC tour numbers, deleted with the account

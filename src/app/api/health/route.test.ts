@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 function serveTtls(ttls: Record<string, number>) {
-  mocks.ttl.mockImplementation(async (key: string) => ttls[key] ?? -2);
+  mocks.ttl.mockImplementation(async (key: string) => ttls[key.replace("uto-touren:", "")] ?? -2);
 }
 
 describe("GET /api/health", () => {
@@ -45,7 +45,7 @@ describe("GET /api/health", () => {
         { year: "2027", ageHours: 30, ok: true },
       ],
     });
-    expect(mocks.ttl.mock.calls.map(([key]) => key as string)).toEqual(["2026", "2027"]);
+    expect(mocks.ttl.mock.calls.map(([key]) => key as string)).toEqual(["uto-touren:2026", "uto-touren:2027"]);
   });
 
   it("is unhealthy when a year is older than 48 hours", async () => {

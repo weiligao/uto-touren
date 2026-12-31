@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   backfillTourCounts: vi.fn(),
   redisGet: vi.fn(),
   redisTtl: vi.fn(),
+  moveTourCache: vi.fn(),
 }));
 
 vi.mock("@/server/redis", () => ({
@@ -15,6 +16,7 @@ vi.mock("@/server/scrape/scraper", async (importOriginal) => ({
   ...(await importOriginal<typeof ScraperModule>()),
   scrapeTours: mocks.scrapeTours,
 }));
+vi.mock("@/server/old-keys", () => ({ moveTourCache: mocks.moveTourCache }));
 vi.mock("@/server/tours", () => ({
   replaceCachedTours: mocks.replaceCachedTours,
   backfillTourCounts: mocks.backfillTourCounts,
@@ -41,6 +43,7 @@ beforeEach(() => {
   mocks.redisGet.mockReset().mockResolvedValue(true);
   // The previous year is already stored permanently (no expiry).
   mocks.redisTtl.mockReset().mockResolvedValue(-1);
+  mocks.moveTourCache.mockReset().mockResolvedValue(undefined);
   mocks.scrapeTours.mockReset().mockResolvedValue([]);
   mocks.replaceCachedTours.mockReset().mockResolvedValue({ written: true });
   mocks.backfillTourCounts.mockReset().mockResolvedValue([]);
@@ -92,6 +95,15 @@ describe("GET /api/cron/warm-cache status codes", () => {
   });
 });
 
+describe("GET /api/cron/warm-cache moving the cache to its new keys", () => {
+  it("scrapes nothing when that fails, as every year would look missing", async () => {
+    mocks.moveTourCache.mockRejectedValue(new Error("down"));
+    const res = await GET(request(`Bearer ${SECRET}`));
+    expect(res.status).toBe(500);
+    expect(mocks.scrapeTours).not.toHaveBeenCalled();
+  });
+});
+
 describe("GET /api/cron/warm-cache tour counts", () => {
   it("fills in missing tour counts after scraping and reports them", async () => {
     mocks.backfillTourCounts.mockResolvedValue(["2015", "2016"]);
@@ -125,7 +137,7 @@ describe("GET /api/cron/warm-cache previous year after New Year", () => {
     mocks.redisTtl.mockResolvedValue(345_600);
     const res = await GET(request(`Bearer ${SECRET}`));
     expect(res.status).toBe(200);
-    expect(mocks.redisTtl).toHaveBeenCalledWith("2026");
+    expect(mocks.redisTtl).toHaveBeenCalledWith("uto-touren:2026");
     expect(scrapedYears()).toEqual(["2027", "2028", "2026"]);
   });
 

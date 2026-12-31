@@ -85,7 +85,7 @@ The dev server needs no configuration to start, but without one of the setups be
 
 **Read-only Redis:**
 
-1. In the Vercel dashboard, open Storage → `upstash-kv-uto-touren` → **Open in Upstash**. On the database page, copy the REST URL and the **read-only** token.
+1. In the Vercel dashboard, open Storage → `upstash-kv` → **Open in Upstash**. On the database page, copy the REST URL and the **read-only** token.
 2. Create `.env.local` in the repository root (git ignores it):
 
    ```bash

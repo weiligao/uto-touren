@@ -12,6 +12,7 @@
 
 import "server-only";
 import { RATE_LIMITS } from "@/lib/constants";
+import { KEY_PREFIX } from "@/server/keys";
 import { redis } from "@/server/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 import { createHmac } from "node:crypto";
@@ -20,12 +21,12 @@ export type RateLimitKind = keyof typeof RATE_LIMITS;
 
 /** Redis key prefix per limit. Changing one resets that limit's counters. */
 const PREFIXES: Record<RateLimitKind, string> = {
-  mcp: "ratelimit:mcp",
-  mcpDetails: "ratelimit:mcp-details",
-  tourDetailApi: "ratelimit:tour-detail",
-  auth: "ratelimit:auth",
-  favorites: "ratelimit:favorites",
-  session: "ratelimit:session",
+  mcp: `${KEY_PREFIX}ratelimit:mcp`,
+  mcpDetails: `${KEY_PREFIX}ratelimit:mcp-details`,
+  tourDetailApi: `${KEY_PREFIX}ratelimit:tour-detail`,
+  auth: `${KEY_PREFIX}ratelimit:auth`,
+  favorites: `${KEY_PREFIX}ratelimit:favorites`,
+  session: `${KEY_PREFIX}ratelimit:session`,
 };
 
 function createLimiters(): Record<RateLimitKind, Ratelimit> | null {

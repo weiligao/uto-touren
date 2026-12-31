@@ -7,6 +7,8 @@
 import "server-only";
 import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 import { UpstreamError, scrapeTours } from "@/server/scrape/scraper";
+import { scrapeLockKey, TOUR_COUNTS_KEY, toursKey } from "@/server/keys";
+import { oldName } from "@/server/old-keys";
 import { redis } from "@/server/redis";
 import { YEARS } from "@/lib/constants";
 import { isTourStatus, type Tour } from "@/lib/types";
@@ -129,7 +131,8 @@ async function getRedisCache(year: string): Promise<Tour[] | null> {
     return null;
   }
   try {
-    const data = await redis.get<Tour[]>(year);
+    const key = toursKey(year);
+    const data = (await redis.get<Tour[]>(key)) ?? (await redis.get<Tour[]>(oldName(key)));
     if (!data) {
       return null;
     }
@@ -179,7 +182,7 @@ async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
   try {
     const ttl = getCacheTTLForYear(year, new Date().getFullYear());
     const options = ttl ? { ex: ttl } : {};
-    await redis.set(year, tours, options);
+    await redis.set(toursKey(year), tours, options);
     await redis.hset(TOUR_COUNTS_KEY, { [year]: tours.length });
   } catch (err) {
     unstable_rethrow(err);
@@ -189,12 +192,11 @@ async function writeToursToRedis(year: string, tours: Tour[]): Promise<void> {
 }
 
 /**
- * Redis hash of year → number of cached tours, kept beside the tours themselves so the
+ * TOUR_COUNTS_KEY is a Redis hash of year → number of cached tours, kept beside the tours themselves so the
  * home page can show the total of every year without loading all of them (about 15 MB).
  * Written with every year's tours; counts for years cached before this hash existed are
  * filled in by backfillTourCounts. Never expires: a past year's count never changes.
  */
-const TOUR_COUNTS_KEY = "tour_counts";
 
 /** Per-year tour counts from Redis, or null if Redis is missing or fails. */
 async function readTourCounts(): Promise<Record<string, unknown> | null> {
@@ -202,7 +204,11 @@ async function readTourCounts(): Promise<Record<string, unknown> | null> {
     return null;
   }
   try {
-    return (await redis.hgetall<Record<string, unknown>>(TOUR_COUNTS_KEY)) ?? {};
+    return (
+      (await redis.hgetall<Record<string, unknown>>(TOUR_COUNTS_KEY)) ??
+      (await redis.hgetall<Record<string, unknown>>(oldName(TOUR_COUNTS_KEY))) ??
+      {}
+    );
   } catch (err) {
     unstable_rethrow(err);
     // eslint-disable-next-line no-console
@@ -291,7 +297,7 @@ export async function replaceCachedTours(year: string, tours: Tour[]): Promise<R
   if (redis) {
     let previousCount = 0;
     try {
-      const previous = await redis.get<unknown>(year);
+      const previous = await redis.get<unknown>(toursKey(year));
       previousCount = Array.isArray(previous) ? previous.length : 0;
     } catch (err) {
       // Can't compare: refuse rather than risk overwriting good data blindly.
@@ -345,7 +351,6 @@ export async function getCachedToursOnly(year: string): Promise<Tour[] | null> {
  * if the scrape fails. The nightly cron job does not take this lock.
  */
 export const ON_DEMAND_SCRAPE_LOCK_SECONDS = 600;
-const SCRAPE_LOCK_PREFIX = "scrape-lock:";
 
 /**
  * Try to take the on-demand scrape lock for a year. Returns true without Redis (no
@@ -357,7 +362,7 @@ async function acquireScrapeLock(year: string): Promise<boolean> {
     return true;
   }
   try {
-    const result = await redis.set(`${SCRAPE_LOCK_PREFIX}${year}`, new Date().toISOString(), {
+    const result = await redis.set(scrapeLockKey(year), new Date().toISOString(), {
       nx: true,
       ex: ON_DEMAND_SCRAPE_LOCK_SECONDS,
     });

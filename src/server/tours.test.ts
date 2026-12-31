@@ -151,7 +151,7 @@ describe("replaceCachedTours", () => {
   it("writes when the new list is not much smaller", async () => {
     mocks.redisGet.mockResolvedValue(many(100));
     await expect(replaceCachedTours("2026", many(95))).resolves.toEqual({ written: true });
-    expect(mocks.redisSet).toHaveBeenCalledWith("2026", many(95), expect.anything());
+    expect(mocks.redisSet).toHaveBeenCalledWith("uto-touren:2026", many(95), expect.anything());
   });
 
   it("keeps the cached year when the scrape lost most tours", async () => {
@@ -191,7 +191,7 @@ describe("on-demand scrape lock", () => {
     mocks.redisGet.mockResolvedValue(null);
     mocks.scrapeTours.mockResolvedValue([TOUR]);
     await expect(resolveTours("2014")).resolves.toEqual([TOUR]);
-    expect(mocks.redisSet).toHaveBeenCalledWith("scrape-lock:2014", expect.any(String), {
+    expect(mocks.redisSet).toHaveBeenCalledWith("uto-touren:scrape-lock:2014", expect.any(String), {
       nx: true,
       ex: ON_DEMAND_SCRAPE_LOCK_SECONDS,
     });
@@ -220,7 +220,7 @@ describe("on-demand scrape lock", () => {
     mocks.scrapeTours.mockResolvedValue([TOUR]);
     let releaseWrite!: () => void;
     mocks.redisSet.mockImplementation((key: string) =>
-      key === "2016"
+      key === "uto-touren:2016"
         ? new Promise((resolve) => {
             releaseWrite = () => resolve("OK");
           })
@@ -232,7 +232,7 @@ describe("on-demand scrape lock", () => {
       settled = true;
       return tours;
     });
-    await vi.waitFor(() => expect(mocks.redisSet).toHaveBeenCalledWith("2016", [TOUR], {}));
+    await vi.waitFor(() => expect(mocks.redisSet).toHaveBeenCalledWith("uto-touren:2016", [TOUR], {}));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(settled).toBe(false);
 
@@ -253,7 +253,7 @@ describe("tour counts", () => {
   it("records the year's tour count whenever tours are written", async () => {
     mocks.redisGet.mockResolvedValue(null);
     await replaceCachedTours("2018", [TOUR, TOUR, TOUR]);
-    expect(mocks.redisHset).toHaveBeenCalledWith("tour_counts", { "2018": 3 });
+    expect(mocks.redisHset).toHaveBeenCalledWith("uto-touren:tour_counts", { "2018": 3 });
   });
 
   it("sums the counts of every year", async () => {
@@ -281,9 +281,9 @@ describe("tour counts", () => {
     const counts: Record<string, number> = allCounts(10);
     delete counts["2013"];
     mocks.redisHgetall.mockResolvedValue(counts);
-    mocks.redisGet.mockImplementation(async (key: string) => (key === "2013" ? [TOUR, TOUR] : null));
+    mocks.redisGet.mockImplementation(async (key: string) => (key === "uto-touren:2013" ? [TOUR, TOUR] : null));
     await expect(backfillTourCounts()).resolves.toEqual(["2013"]);
-    expect(mocks.redisHset).toHaveBeenCalledWith("tour_counts", { "2013": 2 });
+    expect(mocks.redisHset).toHaveBeenCalledWith("uto-touren:tour_counts", { "2013": 2 });
     expect(mocks.scrapeTours).not.toHaveBeenCalled();
   });
 
