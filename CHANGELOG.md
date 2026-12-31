@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.8](https://github.com/weiligao/uto-touren/compare/v1.32.7...v1.32.8) (2026-12-31)
+
+
+### Bug Fixes
+
+* start UtoTouren's Redis keys with a prefix ([#378](https://github.com/weiligao/uto-touren/issues/378)) ([e6378c7](https://github.com/weiligao/uto-touren/commit/e6378c7795428215548b44d770dbbbe14b4c779a))
+
 ## [1.32.7](https://github.com/weiligao/uto-touren/compare/v1.32.6...v1.32.7) (2026-12-30)
 
 
