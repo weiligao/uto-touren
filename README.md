@@ -48,6 +48,8 @@ Search, filter and export the tours of [SAC-Sektion Uto](https://sac-uto.ch/de/a
 - Vercel Analytics and Speed Insights for performance monitoring
 - A daily health check that fails when the cached tours stop being refreshed (see [Health check](docs/ARCHITECTURE.md#health-check))
 
+What comes next is in the [roadmap](docs/ROADMAP.md).
+
 ## Data and credits
 
 Tour data comes from the public tour listing of [SAC-Sektion Uto](https://sac-uto.ch/de/aktivitaeten/touren-und-kurse/); every tour links to its original listing, where you register.
@@ -68,6 +70,7 @@ Everything else (tour data for local development without scraping sac-uto.ch, al
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
+- [docs/ROADMAP.md](docs/ROADMAP.md): what comes next
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
 - [AGENTS.md](AGENTS.md): guidance for coding agents
 

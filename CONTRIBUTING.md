@@ -26,7 +26,7 @@ This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Report unac
 
 ## Suggesting features
 
-Open a [GitHub Discussion](https://github.com/weiligao/uto-touren/discussions) for general ideas, or use the [feature request template](https://github.com/weiligao/uto-touren/issues/new?template=feature_request.md) to open an issue. Describe:
+Open a [GitHub Discussion](https://github.com/weiligao/uto-touren/discussions) for general ideas, or use the [feature request template](https://github.com/weiligao/uto-touren/issues/new?template=feature_request.md) to open an issue. Check [docs/ROADMAP.md](docs/ROADMAP.md) first: the idea may already be planned. Describe:
 
 - The problem
 - Your idea for solving it
@@ -103,7 +103,7 @@ To write to production Redis from your machine on purpose (maintainers only), se
 
 ## Pull request process
 
-1. **Open or find an issue** for the change.
+1. **Open or find an issue** for the change, or name the item in [docs/ROADMAP.md](docs/ROADMAP.md) it belongs to.
 2. Create a branch (from the issue with "Create a branch", or `git switch -c <type>/<short-title>`). Fork the repo if you don't have write access.
 3. **One logical change per PR.**
 4. **Update tests** for any logic changes in `src/lib/` and `src/server/`.

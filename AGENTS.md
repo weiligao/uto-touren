@@ -2,7 +2,7 @@
 
 UtoTouren is a Next.js app that scrapes the public tour listing of SAC-Sektion Uto (sac-uto.ch), caches it in Upstash Redis, and lets people filter tours, export them to calendars, and query them over MCP.
 
-Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview.
+Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing its part: "Code layers" for what is in which file, "Data storage" for the cache and the accounts, "Where sac-uto.ch is contacted" for anything that scrapes, "API endpoints" for a route, "Deployment" for a release or a preview. What comes next is in [docs/ROADMAP.md](docs/ROADMAP.md): read it before building something planned.
 
 ## Commands
 
@@ -43,6 +43,15 @@ Write code and tests for what can happen in this setup, not for what it rules ou
 - **Swallowed errors while rendering:** in a `catch` that doesn't rethrow, in code that can run while a page renders, call `unstable_rethrow(err)` first. Otherwise Next's internal errors are mistaken for failures.
 - **Report friction:** if the repo, its docs or the environment cost you time (a misleading instruction, a check that fails for no good reason, a missing permission), end your final message to the user with what happened and the smallest fix. Don't fix it in the same PR.
 
+## Roadmap
+
+Before a change with large architectural impact (the schema, access, an interface, a module others build on), check the design against everything planned in `docs/ROADMAP.md`, also for later: it has to extend and scale to it without a rewrite. If it doesn't, change the design, or say in the PR what would have to be redone and why that is acceptable.
+
+`docs/ROADMAP.md` holds only what is planned, with the decisions and findings a later change needs (numbers with their date, sources, terms). Keep it current in the same PR as the change:
+
+- **Shipped:** delete the item; how it works goes to ARCHITECTURE.md.
+- **Decided, found or postponed on the way:** add it. What is agreed for later in a conversation goes into the next PR, or into a docs PR if there is none.
+
 ## Writing
 
 - **Brief:** keep every text, on the website and in the repo, as short as it can be and still be clear. Say things once, leave out what the context already shows, and don't lengthen a text you edit without need. A link to another site names only its destination («sbb.ch», not «Auf sbb.ch»). Never shorten away a fact someone relies on: a limit, a retention time, a legal basis, a license, a safety note.
@@ -77,5 +86,5 @@ UtoTouren and Gipfelfenster (<https://github.com/weiligao/gipfelfenster>) share 
 - **Pages with shared wording:** the privacy, legal and MCP pages, and in the dictionaries the footer, the appearance switch and the error and not-found texts. Sections that both have keep the same title, order and wording; only what is particular to one site differs.
 - **The same in both:** `lefthook.yml`, `tsconfig.json`, `.github/dependabot.yml`, `.markdownlint-cli2.jsonc`, `.claude/hooks/fix-edited-file.mjs`, `.claude/hooks/verify-on-stop.mjs`, `.claude/hooks/guard-gh-api.mjs`, `scripts/check-mermaid.mjs`, `.github/workflows/claude.yml`, `.github/workflows/pr-title.yml`, `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/`.
 - **A few lines differ, the rest is shared:** `eslint.config.mjs`, `knip.json`, `.prettierignore`, `.dependency-cruiser.cjs`, `scripts/check-doc-paths.mjs`, `scripts/check-wording.mjs`, `.github/workflows/claude-code-review.yml`.
-- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. The same rule applies. `docs/ARCHITECTURE.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns.
+- **Docs with shared wording:** `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.claude/skills/verify-change/SKILL.md`, `.claude/skills/privacy-check/SKILL.md`. The same rule applies. `docs/ARCHITECTURE.md`, `docs/ROADMAP.md` and `README.md` are about one project each; sections that both have keep the same name, order and table columns. The introductions of `docs/ARCHITECTURE.md` and `docs/ROADMAP.md` have the same wording in [Pica](https://github.com/weiligao/pica) too.
 - **Same purpose, written per repo:** the CI and release workflows, `/api/health` with `health.yml`.
