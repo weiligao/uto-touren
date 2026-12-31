@@ -49,7 +49,9 @@ describe("checkRateLimit", () => {
   it("blocks when any requested limit is exceeded and reports retry time", async () => {
     vi.spyOn(Date, "now").mockReturnValue(1_000_000);
     limit.mockImplementation(async (prefix: string) =>
-      prefix === "ratelimit:mcp-details" ? { success: false, reset: 1_020_500 } : { success: true, reset: 0 },
+      prefix === "uto-touren:ratelimit:mcp-details"
+        ? { success: false, reset: 1_020_500 }
+        : { success: true, reset: 0 },
     );
     await expect(checkRateLimit(req({}), ["mcp", "mcpDetails"])).resolves.toEqual({ ok: false, retryAfterSeconds: 21 });
   });

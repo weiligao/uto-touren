@@ -66,8 +66,8 @@ for (const t of SEEDED_TOURS) {
   byYear.set(year, [...(byYear.get(year) ?? []), t]);
 }
 
-/** The cache stores each year's tours as JSON under the year as key (src/server/tours.ts). */
-const seed = new Map([...byYear].map(([year, tours]) => [year, JSON.stringify(tours)]));
+/** The cache stores each year's tours as JSON under its key in src/server/keys.ts. */
+const seed = new Map([...byYear].map(([year, tours]) => [`uto-touren:${year}`, JSON.stringify(tours)]));
 
 /** Serve a fake Upstash REST API on a port (see e2e/fake-upstash.ts). */
 function serveFakeUpstash(port, fake) {

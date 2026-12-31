@@ -28,7 +28,9 @@ describe("favorites", () => {
     await expect(addFavorite("u1", "3")).resolves.toBe("added");
     await expect(addFavorite("u1", "20")).resolves.toBe("added");
     await expect(getFavorites("u1")).resolves.toEqual(["20", "3"]);
-    const ttl = fake.handle("/", JSON.stringify(["ttl", "user:u1:favorites"]), false).json as { result: number };
+    const ttl = fake.handle("/", JSON.stringify(["ttl", "uto-touren:user:u1:favorites"]), false).json as {
+      result: number;
+    };
     expect(ttl.result).toBe(USER_TTL_SECONDS);
 
     await removeFavorite("u1", "20");
@@ -38,7 +40,11 @@ describe("favorites", () => {
   it("keeps an account under the limit", async () => {
     fake.handle(
       "/",
-      JSON.stringify(["sadd", "user:u1:favorites", ...Array.from({ length: MAX_FAVORITES }, (_, i) => String(i))]),
+      JSON.stringify([
+        "sadd",
+        "uto-touren:user:u1:favorites",
+        ...Array.from({ length: MAX_FAVORITES }, (_, i) => String(i)),
+      ]),
       false,
     );
     await expect(addFavorite("u1", "99999")).resolves.toBe("too_many");

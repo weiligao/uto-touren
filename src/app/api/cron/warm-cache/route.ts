@@ -1,4 +1,6 @@
 import { HISTORICAL_YEARS_COUNT, YEARS, getRegularUpdateScrapeTasks } from "@/lib/constants";
+import { FULL_SCRAPE_COMPLETE_KEY, FULL_SCRAPE_COMPLETE_TIMESTAMP_KEY, scrapedYearKey, toursKey } from "@/server/keys";
+import { moveTourCache } from "@/server/old-keys";
 import { redis } from "@/server/redis";
 import { NextResponse } from "next/server";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -17,20 +19,12 @@ function isAuthorized(header: string | null, secret: string): boolean {
   return timingSafeEqual(digest(header ?? ""), digest(`Bearer ${secret}`));
 }
 
-const FULL_SCRAPE_COMPLETE_KEY = "full_scrape_complete";
-const FULL_SCRAPE_COMPLETE_TIMESTAMP_KEY = "full_scrape_complete_at";
-const SCRAPED_YEAR_KEY_PREFIX = "scraped_year:";
-
 // Leave headroom under maxDuration so a long-running year can finish, Redis
 // writes complete, and we still return a response before Vercel kills the function.
 // Busy recent years can take 40-60s, so reserve at least that much.
 const TIME_BUDGET_MS = 240_000;
 
 type ScrapeMode = "full-historical" | "regular-update";
-
-function scrapedYearKey(year: string): string {
-  return `${SCRAPED_YEAR_KEY_PREFIX}${year}`;
-}
 
 /**
  * Read all per-year backfill markers in a single Redis round-trip.
@@ -76,7 +70,7 @@ async function previousYearTask(): Promise<{ year: string } | null> {
     return null;
   }
   try {
-    return (await redis.ttl(year)) === -1 ? null : { year };
+    return (await redis.ttl(toursKey(year))) === -1 ? null : { year };
   } catch {
     return null;
   }
@@ -215,6 +209,16 @@ export async function GET(request: Request) {
     // eslint-disable-next-line no-console
     console.error("Failed to parse request URL");
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  if (redis) {
+    try {
+      await moveTourCache(redis);
+    } catch (err) {
+      // Going on would look like an empty cache and scrape every year again.
+      // eslint-disable-next-line no-console
+      console.error("Moving the tour cache failed", { error: err instanceof Error ? err.message : String(err) });
+      return NextResponse.json({ error: "Cache unavailable" }, { status: 500 });
+    }
   }
   const statusOnly = url.searchParams.get("status") === "check";
 

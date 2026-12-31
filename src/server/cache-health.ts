@@ -8,6 +8,8 @@
 
 import "server-only";
 import { getRegularUpdateScrapeTasks } from "@/lib/constants";
+import { toursKey } from "@/server/keys";
+import { oldName } from "@/server/old-keys";
 import { redis } from "@/server/redis";
 import { CACHE_REVALIDATE_SECONDS } from "@/server/sac-fetch";
 
@@ -66,7 +68,12 @@ export async function checkCacheHealth(): Promise<CacheHealth | null> {
   const now = new Date();
   const nextYear = String(now.getFullYear() + 1);
   const years = getRegularUpdateScrapeTasks().map((task) => task.year);
-  const ttls = await Promise.all(years.map((year) => client.ttl(year)));
+  const ttls = await Promise.all(
+    years.map(async (year) => {
+      const ttl = await client.ttl(toursKey(year));
+      return ttl === -2 ? client.ttl(oldName(toursKey(year))) : ttl;
+    }),
+  );
   const results = years.map((year, i) => freshness(year, ttls[i] ?? -2, year === nextYear && isStartOfYear(now)));
   return { ok: results.every((r) => r.ok), maxAgeHours: MAX_CACHE_AGE_HOURS, years: results };
 }
