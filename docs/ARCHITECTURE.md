@@ -210,8 +210,8 @@ Values live in Vercel and GitHub, never in the repo. The app starts without any;
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Vercel | For sign-in with Google: OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
 | `SCRAPE_DISABLED` | Optional | `1` turns off every request to sac-uto.ch (scraping and tour details), e.g. for local development without Redis |
 | `NEXT_PUBLIC_APP_URL` | Optional | Canonical URL for OG metadata (defaults to `https://uto-touren.vercel.app`) |
-| `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub | Deployments from GitHub Actions, the same for every environment. `VERCEL_ORG_ID` is the team ID (`team_…`); with the user ID, Vercel answers "Project not found" |
-| `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub | The GitHub App for release-please, so the release PR's checks run without approval |
+| `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub: the token in the environments `Production` and `Preview` | Deployments from GitHub Actions. `VERCEL_ORG_ID` is the team ID (`team_…`); with the user ID, Vercel answers "Project not found" |
+| `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub: the key in the environment `Release` | The GitHub App for release-please, so the release PR's checks run without approval |
 
 In Vercel, the Upstash store `upstash-kv` is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv --project uto-touren --environment production --environment preview`.
 
@@ -222,4 +222,5 @@ Without Upstash env vars the app falls back to an in-process cache that is lost 
 GitHub Actions deploys with the Vercel CLI, not Vercel's Git integration: a PR gets a preview once the owner approves it (`ci.yml`, `deploy-preview`), and production is deployed when release-please creates a release and the checks on `main` pass (`release.yml`).
 
 - **Approval:** the GitHub environments `Production` and `Preview` require the owner's approval, so a release waits until they approve its deployment in the workflow run. Previews need it because all projects in the Vercel team share the Hobby plan's limit of 100 deployments a day. A preview that waits for approval doesn't block merging.
+- **Secrets:** `Production` and `Release`, which needs no approval, only accept the branch `main`. A secret that deploys or reaches production is stored in one of them, never for the whole repository: a workflow changed on any branch could read it there.
 - **Access:** only production (`uto-touren.vercel.app`) is public. Every other deployment sits behind Vercel Authentication, so only the owner can open it.
