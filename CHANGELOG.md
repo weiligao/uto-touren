@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.9](https://github.com/weiligao/uto-touren/compare/v1.32.8...v1.32.9) (2027-01-01)
+
+
+### Bug Fixes
+
+* use less casual wording ([#385](https://github.com/weiligao/uto-touren/issues/385)) ([0b29bbd](https://github.com/weiligao/uto-touren/commit/0b29bbd0ecf097dbec0e37b05e9470c03c77c118))
+
 ## [1.32.8](https://github.com/weiligao/uto-touren/compare/v1.32.7...v1.32.8) (2026-12-31)
 
 
