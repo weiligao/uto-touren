@@ -204,8 +204,8 @@ Values live in Vercel and GitHub, never in the repo. The app starts without any;
 
 | Variable | Where | Description |
 |---|---|---|
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel: set by the Upstash integration | Redis: REST address and read-write token, for the cache that outlasts a cold start, accounts and rate limits |
-| `KV_REST_API_READ_ONLY_TOKEN` | Vercel: set by the Upstash integration. `.env.local`: by hand | Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Vercel: set by the Upstash integration, for production; for previews only the address, by hand | Redis: REST address and read-write token, for the cache that outlasts a cold start, accounts and rate limits |
+| `KV_REST_API_READ_ONLY_TOKEN` | Vercel for previews and `.env.local`: by hand. The Upstash integration also sets it for production, which doesn't use it | Used instead of `KV_REST_API_TOKEN` under `npm run dev` and in preview deployments, so local development and PR previews can't write to production Redis |
 | `CRON_SECRET` | Vercel | Bearer token for the cron endpoint, which is disabled in production without it |
 | `AUTH_SECRET` | Vercel | For sign-in: key for the HMAC of Google account IDs. Generate it with `openssl rand -base64 32`. Changing it disconnects every linked Google account |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Vercel | For sign-in with Google: OAuth client (type "Web application") from the Google Cloud Console, with the redirect URI `https://uto-touren.vercel.app/api/auth/google/callback` and only the `openid` scope |
@@ -214,7 +214,7 @@ Values live in Vercel and GitHub, never in the repo. The app starts without any;
 | `VERCEL_TOKEN` (secret), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` (variables) | GitHub: the token in the environments `Production` and `Preview` | Deployments from GitHub Actions. `VERCEL_ORG_ID` is the team ID (`team_…`); with the user ID, Vercel answers "Project not found" |
 | `RELEASE_APP_PRIVATE_KEY` (secret), `RELEASE_APP_ID` (variable) | GitHub: the key in the environment `Release` | The GitHub App for release-please, so the release PR's checks run without approval |
 
-In Vercel, the Upstash store `upstash-kv` is connected to Production and Preview only, through the Marketplace integration, which manages and rotates the variables. Development is left out on purpose: Vercel can't keep variables Secret there, and `vercel env pull` would bring the read-write token to a laptop. The dashboard only offers "All environments" or "Production only", so set or restore this with the CLI: `vercel storage connect upstash-kv --project uto-touren --environment production --environment preview`.
+In Vercel, the Upstash store `upstash-kv` is connected to Production only, through the Marketplace integration, which manages and rotates the variables. Previews have only the address and the read-only token, set by hand, so code in a pull request never sees the read-write token. When the read-only token is rotated, replace it there too: with a wrong one, previews load no tours; without one, they would scrape sac-uto.ch. Development is left out on purpose: `vercel env pull` would bring the read-write token to a laptop. The integration also adds `KV_URL` and `REDIS_URL` for Production; the app doesn't use them.
 
 Without Upstash env vars the app falls back to an in-process cache that is lost on each cold start, and signing in fails. Under the read-only token (`npm run dev`, previews) signing in fails too, because sessions can't be stored; the browser tests cover sign-in against a writable fake Redis instead. Passkeys are bound to the host they were created on (`uto-touren.vercel.app`): a passkey made on a preview deployment doesn't work in production, and moving to a custom domain would need new passkeys.
 
