@@ -41,7 +41,7 @@ git clone https://github.com/weiligao/uto-touren.git
 cd uto-touren
 nvm use              # or any version manager that reads .nvmrc
 npm install
-npm run dev          # http://localhost:3000
+npm run dev:sample   # http://localhost:3000, with made-up tours
 ```
 
 `npm install` also installs git hooks ([lefthook](https://lefthook.dev), configured in `lefthook.yml`): lint, format, type check, architecture rules and the docs checks on commit, tests on push. Skip them once with `--no-verify`, or turn them off on your machine with `LEFTHOOK=0`.
@@ -53,6 +53,7 @@ Coding agents: see [AGENTS.md](AGENTS.md).
 | Command | Description |
 |---|---|
 | `npm run dev` | Start development server |
+| `npm run dev:sample` | Development server with the made-up tours of the browser tests, in an in-memory stand-in for Redis |
 | `npm run build` | Production build |
 | `npm run check` | Run the npm checks CI runs before its build, and list the ones that failed |
 | `npm run lint` | Run ESLint |
@@ -75,12 +76,14 @@ Before opening a PR, run `npm run check`, and `npm run build` when you touched p
 
 ### Tour data for local development
 
-The dev server needs no configuration to start, but without one of the setups below it has no cache, and the first page load after each start scrapes sac-uto.ch live. Pick one:
+`npm run dev:sample` needs no configuration: it shows made-up tours, sends no requests to sac-uto.ch and ignores the Redis values in `.env.local`. Signing in with a passkey works; accounts and favorites are gone when it stops. Tour details don't load.
+
+For real tours, use `npm run dev`. Without one of the setups below it has no cache, and the first page load after each start scrapes sac-uto.ch live:
 
 | Setup in `.env.local` | Tour data | Requests to sac-uto.ch | For |
 |---|---|---|---|
 | **Read-only Redis** (recommended) | Real data from the production cache | None | Maintainers (needs access to the Upstash database) |
-| `SCRAPE_DISABLED=1` | None: tour lists don't load | None | Everyone else, for layout and text changes (the browser tests in `e2e/` use fixture data) |
+| `SCRAPE_DISABLED=1` | None: tour lists don't load | None | Seeing the pages without tours |
 | Nothing | Scraped live on every dev-server restart | Tens per year shown | Avoid |
 
 **Read-only Redis:**

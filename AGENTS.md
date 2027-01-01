@@ -8,7 +8,7 @@ Read the section of [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) before changing
 
 The scripts are in `package.json`. What they don't tell you:
 
-- **Run the app:** `npm run dev` (<http://localhost:3000>) starts without configuration, but then scrapes sac-uto.ch. First set the read-only Redis token or `SCRAPE_DISABLED=1` in `.env.local` (CONTRIBUTING.md, "Tour data for local development").
+- **Run the app:** `npm run dev:sample` (<http://localhost:3000>) serves made-up tours from memory. `npm run dev` starts without configuration, but then scrapes sac-uto.ch. First set the read-only Redis token or `SCRAPE_DISABLED=1` in `.env.local` (CONTRIBUTING.md, "Tour data for local development").
 - **One test file:** `npx vitest run path/to/file.test.ts`.
 - **Markdown:** `npm run lint:md -- --fix` fixes what markdownlint can; Prettier doesn't format Markdown.
 - **Browser tests:** `npm run test:e2e` needs, once, `npx playwright install chromium`; Claude Code's cloud sessions skip the install and use their own Chromium (`playwright.config.ts`).
