@@ -67,7 +67,7 @@ test("adds a passkey on another device, and keeps the last sign-in method", asyn
   // This device already has one.
   await page.getByRole("button", { name: "Passkey auf diesem Gerät hinzufügen" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Auf diesem Gerät ist schon ein Passkey für dein Konto.",
+    "Auf diesem Gerät gibt es bereits einen Passkey für dein Konto.",
   );
 
   // Another device: the first authenticator is gone, a new one answers.
@@ -101,7 +101,7 @@ test("deletes the account after confirming, so its passkey no longer signs in", 
   await page.goto("/login");
   await page.getByRole("button", { name: "Mit Passkey anmelden" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Die Anmeldung hat nicht geklappt. Versuche es noch einmal.",
+    "Die Anmeldung hat nicht funktioniert. Versuche es noch einmal.",
   );
 });
 
@@ -129,7 +129,7 @@ test("a Google callback that doesn't match the flow ends on the sign-in page wit
   await page.goto("/api/auth/google/callback?code=x&state=forged");
   await expect(page).toHaveURL("/login?error=google");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal.",
+    "Die Anmeldung mit Google hat nicht funktioniert. Versuche es noch einmal.",
   );
 });
 
@@ -141,10 +141,10 @@ test("says so when linking Google to a signed-in account fails", async ({ page }
   await page.goto("/api/auth/google/callback?code=x&state=forged");
   await expect(page).toHaveURL("/login?error=google");
   await expect(page.getByText("Du bist angemeldet.")).toBeVisible();
-  await expect(alert).toHaveText("Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal.");
+  await expect(alert).toHaveText("Die Anmeldung mit Google hat nicht funktioniert. Versuche es noch einmal.");
 
   await page.goto("/login?error=google_in_use");
-  await expect(alert).toContainText("Dieses Google-Konto gehört schon zu einem anderen UtoTouren-Konto.");
+  await expect(alert).toContainText("Dieses Google-Konto gehört bereits zu einem anderen UtoTouren-Konto.");
 });
 
 test("refuses account changes sent from another site", async ({ request }) => {

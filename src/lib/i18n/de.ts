@@ -149,11 +149,11 @@ export const de = {
     noPasskeySupport: "Dieser Browser unterstützt keine Passkeys. Du kannst dich mit Google anmelden.",
     working: "Einen Moment…",
     canceled: "Abgebrochen. Versuche es noch einmal, wenn du möchtest.",
-    failed: "Die Anmeldung hat nicht geklappt. Versuche es noch einmal.",
+    failed: "Die Anmeldung hat nicht funktioniert. Versuche es noch einmal.",
     tooMany: "Zu viele Versuche. Warte eine Minute und versuche es dann noch einmal.",
-    googleFailed: "Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal.",
+    googleFailed: "Die Anmeldung mit Google hat nicht funktioniert. Versuche es noch einmal.",
     googleInUse:
-      "Dieses Google-Konto gehört schon zu einem anderen UtoTouren-Konto. Melde dich ab und mit Google an, um jenes Konto zu nutzen.",
+      "Dieses Google-Konto gehört bereits zu einem anderen UtoTouren-Konto. Melde dich ab und mit Google an, um jenes Konto zu nutzen.",
     signedIn: "Du bist angemeldet.",
     toAccount: "Zum Konto",
   },
@@ -184,10 +184,10 @@ export const de = {
     deleteConfirmButton: "Endgültig löschen",
     cancel: "Abbrechen",
     passkeyAdded: "Passkey hinzugefügt.",
-    passkeyExists: "Auf diesem Gerät ist schon ein Passkey für dein Konto.",
+    passkeyExists: "Auf diesem Gerät gibt es bereits einen Passkey für dein Konto.",
     passkeyRemoved: "Passkey entfernt.",
     googleUnlinked: "Google getrennt.",
-    failed: "Das hat nicht geklappt. Versuche es noch einmal.",
+    failed: "Das hat nicht funktioniert. Versuche es noch einmal.",
   },
 
   home: {
@@ -335,7 +335,7 @@ export const de = {
   },
 
   serverError: {
-    title: "Etwas ist schiefgelaufen",
+    title: "Es ist ein Fehler aufgetreten",
     text: "Die Seite konnte nicht geladen werden.",
     retry: "Nochmals versuchen",
   },
