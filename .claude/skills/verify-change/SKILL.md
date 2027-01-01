@@ -47,12 +47,12 @@ When the change is visible on a page, take screenshots and look at them yourself
 
 **What a PR's screenshots may show**, however they are uploaded. Every image in a PR is public, and deleting it may not remove every copy. Upload only what this list allows:
 
-- **Source:** the app running locally on sample data, never production, a preview or real data.
+- **Source:** the app running locally on sample data, never production, a preview or a real account. Confirm that it runs on sample data before taking a screenshot.
+- **Pages:** any, signed in or not, as long as all data on the page is sample data and any account is made up.
 - **Area:** only the page itself: no browser window, desktop, terminal or log.
-- **Never:** sign-in, account or admin pages, keys, or personal data, even blacked out.
+- **Never:** real personal data, or working secrets such as keys, sign-in links or one-time codes, even on a test page or blacked out.
 - **Check:** open every image before uploading it. If in doubt, leave it out and say in the PR that it is missing.
-- **Sample data here:** the browser tests' sample tours. `npm run dev` shows real tours with their leaders' names.
-- **Pages here, signed out:** the tour list and calendar, the tour type pages, the MCP, privacy and legal pages, the error and not-found pages. Ask the user before adding one.
+- **Sample data here:** the browser tests' sample tours and test accounts. `npm run dev` shows real tours with their leaders' names.
 
 **In a cloud session** they can't be uploaded: show them in the conversation and write in the PR description, under "Screenshots": "Missing: cloud sessions can't upload images."
 
