@@ -124,6 +124,7 @@ Two switches decide it. **Read-only mode** is automatic: with `KV_REST_API_READ_
 |---|---|---|---|---|---|
 | Production | Read-write token | No | Not set | Nightly cron job; a visitor's request for an uncached year (behind a lock) | Yes |
 | Preview | Read-only token | Yes | Not set | No | Yes |
+| `npm run dev:sample` | Of an in-memory stand-in | No, made-up tours | `1` | No | No |
 | `npm run dev` with the read-only token | Read-only token | Yes | Not set | No | Yes |
 | `npm run dev` with `SCRAPE_DISABLED=1` | None | No | `1` | No | No |
 | `npm run dev` with nothing set (avoid) | None | No | Not set | Yes, on every restart | Yes |

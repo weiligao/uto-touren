@@ -60,7 +60,7 @@ Requires Node.js 26 (see `.nvmrc`).
 
 ```bash
 npm install
-npm run dev          # http://localhost:3000
+npm run dev:sample   # http://localhost:3000, with made-up tours
 ```
 
 Everything else (tour data for local development without scraping sac-uto.ch, all npm scripts, tests, code style, the PR process) is in [CONTRIBUTING.md](CONTRIBUTING.md).

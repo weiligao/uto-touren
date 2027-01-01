@@ -52,7 +52,7 @@ When the change is visible on a page, take screenshots and look at them yourself
 - **Area:** only the page itself: no browser window, desktop, terminal or log.
 - **Never:** real personal data, or working secrets such as keys, sign-in links or one-time codes, even on a test page or blacked out.
 - **Check:** open every image before uploading it. If in doubt, leave it out and say in the PR that it is missing.
-- **Sample data here:** the browser tests' sample tours and test accounts. `npm run dev` shows real tours with their leaders' names.
+- **Sample data here:** the browser tests' sample tours and test accounts, also in `npm run dev:sample`. `npm run dev` shows real tours with their leaders' names.
 
 **In a cloud session** they can't be uploaded: show them in the conversation and write in the PR description, under "Screenshots": "Missing: cloud sessions can't upload images."
 
