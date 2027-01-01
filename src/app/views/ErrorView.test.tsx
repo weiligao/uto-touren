@@ -24,7 +24,7 @@ describe("error pages", () => {
   it("explain in their language, without the error's details, and retry on click", async () => {
     const retry = vi.fn();
     const { container, unmount } = await render(<GermanError {...props(retry)} />);
-    expect(container.querySelector("h1")?.textContent).toBe("Etwas ist schiefgelaufen");
+    expect(container.querySelector("h1")?.textContent).toBe("Es ist ein Fehler aufgetreten");
     expect(container.textContent).not.toContain("ECONNREFUSED");
     expect(container.querySelector('a[href="/"]')).not.toBeNull();
     await act(async () => {
