@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.32.11](https://github.com/weiligao/uto-touren/compare/v1.32.10...v1.32.11) (2027-01-02)
+
+
+### Bug Fixes
+
+* call tour types the same everywhere ([#398](https://github.com/weiligao/uto-touren/issues/398)) ([7397d7d](https://github.com/weiligao/uto-touren/commit/7397d7d5e9c9b10a877eefe4b5545e3dae3d0902))
+
 ## [1.32.10](https://github.com/weiligao/uto-touren/compare/v1.32.9...v1.32.10) (2027-01-02)
 
 
