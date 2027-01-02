@@ -194,7 +194,7 @@ export const de = {
     loadFailedAll: "Die Touren konnten nicht geladen werden.",
     loadFailedYears: (years: string): string =>
       `Touren für ${years} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`,
-    retry: "Erneut versuchen",
+    retry: "Noch einmal versuchen",
     loading: "Touren werden geladen…",
     loadingMore: "Weitere Touren werden geladen…",
     viewTabs: "Ansicht wählen",
@@ -337,7 +337,7 @@ export const de = {
   serverError: {
     title: "Es ist ein Fehler aufgetreten",
     text: "Die Seite konnte nicht geladen werden.",
-    retry: "Nochmals versuchen",
+    retry: "Noch einmal versuchen",
   },
 
   notFound: {

@@ -199,9 +199,9 @@ export const en: Messages = {
     noPasskeySupport: "This browser doesn't support passkeys. You can sign in with Google.",
     working: "One moment…",
     canceled: "Canceled. Try again if you like.",
-    failed: "Signing in didn't work. Please try again.",
+    failed: "Signing in didn't work. Try again.",
     tooMany: "Too many attempts. Wait a minute, then try again.",
-    googleFailed: "Signing in with Google didn't work. Please try again.",
+    googleFailed: "Signing in with Google didn't work. Try again.",
     googleInUse:
       "This Google account already belongs to another UtoTouren account. Sign out and sign in with Google to use that account.",
     signedIn: "You're signed in.",
@@ -237,7 +237,7 @@ export const en: Messages = {
     passkeyExists: "This device already has a passkey for your account.",
     passkeyRemoved: "Passkey removed.",
     googleUnlinked: "Google unlinked.",
-    failed: "That didn't work. Please try again.",
+    failed: "That didn't work. Try again.",
   },
 
   home: {
@@ -260,8 +260,8 @@ export const en: Messages = {
     loadingShort: "Loading…",
     shownLong: (visible, total) => `${visible} of ${total} tours shown`,
     shownShort: (visible, total) => `${visible} / ${total} tours`,
-    advanced: "More filters",
-    advancedActive: (n) => (n === 1 ? "1 more filter active" : `${n} more filters active`),
+    advanced: "Advanced filters",
+    advancedActive: (n) => (n === 1 ? "1 advanced filter active" : `${n} advanced filters active`),
     showPast: "Show past tours",
   },
 
@@ -319,7 +319,7 @@ export const en: Messages = {
     signInToSee: { link: "Sign in", after: " to see your favorites." },
     closeNotice: "Close notice",
     loading: "Loading favorites…",
-    saveFailed: "The favorite couldn't be saved. Please try again.",
+    saveFailed: "The favorite couldn't be saved. Try again.",
     filterLabel: "Favorites",
     filterReset: "Reset favorites filter",
     onlyFavorites: (n) => `Favorites only (${n})`,
@@ -377,7 +377,7 @@ export const en: Messages = {
   },
 
   serverError: {
-    title: "Something went wrong",
+    title: "An error occurred",
     text: "The page couldn't be loaded.",
     retry: "Try again",
   },

@@ -38,7 +38,7 @@ test.describe("home page data loading", () => {
     await expect(resultCount(page)).toBeVisible();
 
     tourApi.failYears([]);
-    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+    await page.getByRole("button", { name: "Noch einmal versuchen" }).click();
     await expect(notice).toBeHidden();
   });
 
