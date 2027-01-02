@@ -10,7 +10,7 @@ test.describe("English site", () => {
     await expect(englishCount(page)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.lang)).toBe("en-US");
     await expect(page.getByRole("tab", { name: "Table" })).toBeVisible();
-    await expect(page.getByRole("group", { name: "Type" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Tour type" })).toBeVisible();
     // Tour titles come from SAC and stay German.
     await expect(page.getByRole("link", { name: /^Testtour / }).first()).toBeVisible();
   });

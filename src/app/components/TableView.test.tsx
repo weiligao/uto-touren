@@ -99,7 +99,7 @@ describe("TableView type column", () => {
     render(<TableView tours={tours("Hochtour", 3)} totalCount={3} />);
 
     const { headers, cells } = layout();
-    expect(headers).toContain("Typ");
+    expect(headers).toContain("Tourenart");
     expect(cells).toBe(headers.length + 1); // + the phone-only expand cell
   });
 
@@ -107,8 +107,8 @@ describe("TableView type column", () => {
     const { container } = render(<TableView tours={tours("Hochtour", 3)} totalCount={3} showType={false} />);
 
     const { headers, cells } = layout();
-    expect(headers).not.toContain("Typ");
+    expect(headers).not.toContain("Tourenart");
     expect(cells).toBe(headers.length + 1);
-    expect([...container.querySelectorAll("dt")].map((dt) => dt.textContent)).not.toContain("Typ");
+    expect([...container.querySelectorAll("dt")].map((dt) => dt.textContent)).not.toContain("Tourenart");
   });
 });

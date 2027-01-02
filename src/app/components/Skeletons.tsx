@@ -10,7 +10,7 @@ function Bone({ className = "", tone = "bg-rock-200" }: { className?: string; to
   return <span className={`block animate-pulse rounded ${tone} ${className}`} />;
 }
 
-/** Chips per row, like the "Typ" and "Wochentag" rows shown before "Erweiterte Filter". */
+/** Chips per row, like the "Tourenart" and "Wochentag" rows shown before "Erweiterte Filter". */
 const FILTER_ROWS = [4, 7] as const;
 /** Rows per date group, so the skeleton has the table's rhythm of group headers and tours. */
 const DATE_GROUPS = [2, 3, 1, 2] as const;
