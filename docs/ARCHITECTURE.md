@@ -7,6 +7,7 @@ How UtoTouren works today. What comes next is in [ROADMAP.md](ROADMAP.md), the r
 - **sac-uto.ch is contacted as little as possible.** Tour lists come from the cache; only the nightly job and a visitor's request for an uncached year (behind a lock) scrape. Tests and builds never send requests to it.
 - **Past tours don't change, so they are cached for good;** the current and next year are refreshed nightly.
 - **Only production is public.** Previews and the dev server use a read-only Redis token, so they can't write to production data.
+- **Simple:** the simplest solution that does the job and is easy to maintain. More complexity needs a benefit that is worth its cost.
 
 ## Stack
 
@@ -35,6 +36,16 @@ Enforced by dependency-cruiser (`.dependency-cruiser.cjs`):
   - `views/HomeView.tsx`: home page (server, `force-dynamic`). Renders the upcoming tours of the current and next year. `HomeClient.tsx` owns filter state, syncs it to the URL, and loads only the years the view needs from `/api/scrape` via `useTourData.ts` (a failed year doesn't hide the others).
   - `api/scrape/` (`GET /api/scrape?year=YYYY`), `api/tour-detail/`, `api/mcp/` (public MCP endpoint, cache-only for tour lists), `api/cron/warm-cache/` (nightly job, schedule in `vercel.json`, auth via `CRON_SECRET`; backfills 2013 → next year once, then refreshes the current and next year, plus the previous year until it is stored without expiry). `api/health/` (age of the cached current and next year; 503 after 48 hours, polled daily by `.github/workflows/health.yml`). `api/auth/` (passkey and Google sign-in, sign-out) and `api/account/` (read and delete the account or one sign-in method). `api/favorites/` (the signed-in account's favorites; the browser's `useFavorites.ts` loads them once `useAccount.ts` reports a session).
   - `components/`: UI (table, calendar, filters, export menu). `/privacy` and `/legal` are static pages in German only, with an English note; `/mcp` is static and exists in both languages (`/en/mcp`).
+
+## Design
+
+The rules are in [AGENTS.md](../AGENTS.md), "Design". The shared parts, in `src/app/components/` unless another folder is named:
+
+- **Colors:** `src/app/globals.css`, each for light and dark. ESLint refuses Tailwind's own colors.
+- **Buttons and boxes:** `styles.ts`: `primaryButton`, `secondaryButton`, `dangerButton` for what takes something away, `finalDangerButton` for the last click before it, `errorBox`, `noteBox`.
+- **Pages:** `BrandHeader` and `Footer` around each, `src/app/views/ErrorView.tsx` and `NotFoundView.tsx` for errors.
+- **Filters:** `filters/FilterRow.tsx`, and `filters/SearchableFilterRow.tsx` for a list that grows; the chips' looks are in `filters/chips.ts`. Each has a dot that resets it, which keeps its place while it is hidden.
+- **Signs beside a tour:** `StatusMark` shows a status by shape and words, `TourTooltip` a tour's details in the calendar.
 
 ## Request flow
 

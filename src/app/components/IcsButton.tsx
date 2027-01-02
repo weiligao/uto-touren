@@ -351,7 +351,7 @@ export function CalendarExportButtons({
                 >
                   <svg
                     aria-hidden="true"
-                    className="h-3.5 w-3.5 shrink-0 text-orange-500"
+                    className="h-3.5 w-3.5 shrink-0 text-glacier-500"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

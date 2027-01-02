@@ -71,7 +71,8 @@ Everything else (tour data for local development without scraping sac-uto.ch, al
 
 Every document with its topics. A change that touches a topic updates that document in the same pull request; the others needn't be read for it.
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, design, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
+- [docs/GLOSSARY.md](docs/GLOSSARY.md): one name per thing, in each language and in the code
 - [docs/ROADMAP.md](docs/ROADMAP.md): what comes next
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
 - [SECURITY.md](SECURITY.md): reporting a vulnerability, and what is reachable from outside
