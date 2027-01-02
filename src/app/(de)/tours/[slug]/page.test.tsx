@@ -94,8 +94,8 @@ describe("tour type page", () => {
       year === "2026" ? [tour("2026-08-01", "Sk", "Ski"), tour("2026-08-02", "JS", "Jugend-Ski")] : [],
     );
 
-    expect(await render("ski-tours")).not.toMatch(/<th[^>]*>Typ<\/th>/);
-    expect(await render("youth-tours")).toMatch(/<th[^>]*>Typ<\/th>/);
+    expect(await render("ski-tours")).not.toMatch(/<th[^>]*>Tourenart<\/th>/);
+    expect(await render("youth-tours")).toMatch(/<th[^>]*>Tourenart<\/th>/);
   });
 
   it("shows an empty state that links to past tours when nothing is cached", async () => {

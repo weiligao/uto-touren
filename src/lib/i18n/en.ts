@@ -103,7 +103,7 @@ export const en: Messages = {
     previewAlt: "Tour type of SAC Section Uto on UtoTouren",
     siteTitle: "UtoTouren – Tour program of SAC Section Uto",
     siteDescription:
-      "Tour program of SAC Section Uto: search tours and courses, filter by year, type and group, and export them to Google Calendar or as an .ics file.",
+      "Tour program of SAC Section Uto: search tours and courses, filter by year, tour type and group, and export them to Google Calendar or as an .ics file.",
     shareDescription:
       "Tour program of SAC Section Uto: search and filter tours and courses, and export them to Google Calendar or as .ics.",
     appDescription:
@@ -267,7 +267,7 @@ export const en: Messages = {
 
   filters: {
     status: { label: "Status", reset: "Reset status filter" },
-    type: { label: "Type", reset: "Reset type filter" },
+    type: { label: "Tour type", reset: "Reset tour type filter" },
     eventType: { label: "Event", reset: "Reset event filter" },
     weekday: { label: "Weekday", reset: "Reset weekday filter" },
     year: { label: "Year", reset: "Reset year filter" },
@@ -293,7 +293,7 @@ export const en: Messages = {
     label: "Tour list",
     columns: {
       status: "Status",
-      type: "Type",
+      type: "Tour type",
       eventType: "Event",
       duration: "Duration",
       difficulty: "Difficulty",

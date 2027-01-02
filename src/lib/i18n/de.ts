@@ -42,7 +42,7 @@ export const de = {
     previewAlt: "Tourenart der SAC-Sektion Uto auf UtoTouren",
     siteTitle: "UtoTouren – Tourenprogramm der SAC-Sektion Uto",
     siteDescription:
-      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, nach Jahr, Typ und Gruppe filtern und in Google Kalender oder als .ics-Datei exportieren.",
+      "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, nach Jahr, Tourenart und Gruppe filtern und in Google Kalender oder als .ics-Datei exportieren.",
     shareDescription:
       "Tourenprogramm der SAC-Sektion Uto: Touren und Kurse suchen, filtern und in Google Kalender oder als .ics exportieren.",
     appDescription:
@@ -218,7 +218,7 @@ export const de = {
 
   filters: {
     status: { label: "Status", reset: "Status-Filter zurücksetzen" },
-    type: { label: "Typ", reset: "Typ-Filter zurücksetzen" },
+    type: { label: "Tourenart", reset: "Tourenart-Filter zurücksetzen" },
     eventType: { label: "Anlass", reset: "Anlass-Filter zurücksetzen" },
     weekday: { label: "Wochentag", reset: "Wochentag-Filter zurücksetzen" },
     year: { label: "Jahr", reset: "Jahr-Filter zurücksetzen" },
@@ -244,7 +244,7 @@ export const de = {
     label: "Tourenliste",
     columns: {
       status: "Status",
-      type: "Typ",
+      type: "Tourenart",
       eventType: "Anlass",
       duration: "Dauer",
       difficulty: "Schwierigkeit",

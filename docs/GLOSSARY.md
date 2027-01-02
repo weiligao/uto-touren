@@ -13,7 +13,7 @@ The club's own words (tour types, groups, statuses, difficulty grades) come from
 | Term | What it means | German | In the code | Not |
 |---|---|---|---|---|
 | Tour | One entry of the club's listing, also a course | Tour | | Trip |
-| Tour type | Hike, ski tour and so on | Tourenart, in the filter Typ | `tourType` | Tourentyp* |
+| Tour type | Hike, ski tour and so on | Tourenart | `tourType` | Tourentyp* |
 | Event | What kind of entry it is, such as a tour or a course | Anlass | `eventType` | Veranstaltung* |
 | Group | The part of the club a tour is for | Gruppe | | |
 | Leader | Who leads the tour | Leiter/in | | Guide, Tourenleiter* |
