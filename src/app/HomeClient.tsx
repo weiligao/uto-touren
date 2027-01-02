@@ -15,6 +15,7 @@ import type { Tour } from "@/lib/types";
 import dynamic from "next/dynamic";
 import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { secondaryButton } from "@/app/components/styles";
 
 // Dynamically import CalendarView with SSR disabled to avoid hydration issues with FullCalendar
 const CalendarView = dynamic(
@@ -139,19 +140,13 @@ export default function HomeClient({ initialTours, totalTourCount }: HomeClientP
           <div
             role={nothingLoaded ? "alert" : "status"}
             className={`rounded-lg border p-4 mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between ${
-              nothingLoaded
-                ? "bg-alert-error-bg border-alert-error-border"
-                : "bg-alert-warn-bg border-alert-warn-border"
+              nothingLoaded ? "border-alert bg-surface" : "border-alert-warn-border bg-alert-warn-bg"
             }`}
           >
-            <p className={`text-sm font-medium ${nothingLoaded ? "text-alert-error-text" : "text-alert-warn-text"}`}>
+            <p className={`text-sm font-medium ${nothingLoaded ? "text-alert" : "text-alert-warn-text"}`}>
               {nothingLoaded ? m.home.loadFailedAll : m.home.loadFailedYears(failedYears.join(", "))}
             </p>
-            <button
-              type="button"
-              onClick={retry}
-              className="self-start sm:self-auto shrink-0 rounded-md border border-rock-300 bg-surface px-3 py-1.5 text-sm font-medium text-rock-700 hover:bg-rock-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-glacier-500"
-            >
+            <button type="button" onClick={retry} className={`${secondaryButton} shrink-0 self-start sm:self-auto`}>
               {m.home.retry}
             </button>
           </div>

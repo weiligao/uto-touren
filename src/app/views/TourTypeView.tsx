@@ -11,6 +11,7 @@ import { getUpcomingCachedTours } from "@/server/upcoming-tours";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { primaryButton } from "@/app/components/styles";
 
 /** The tour type page for a slug; a 404 for unknown slugs. */
 function tourTypePageFor(slug: string): TourTypePage {
@@ -64,10 +65,7 @@ export async function TourTypeView({ locale, slug }: { locale: Locale; slug: str
         <p className="mt-1 mb-6 text-rock-700 max-w-[90ch]">{intro}</p>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <h2 className="text-lg font-semibold text-rock-800">{m.tourTypePage.count(tours.length)}</h2>
-          <Link
-            href={appLink}
-            className="inline-block self-start rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
-          >
+          <Link href={appLink} className={`${primaryButton} self-start`}>
             {m.tourTypePage.openInFinder}
           </Link>
         </div>

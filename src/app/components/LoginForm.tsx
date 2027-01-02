@@ -1,6 +1,6 @@
 "use client";
 
-import { primaryButton, secondaryButton, errorBox, noteBox } from "@/app/views/auth-styles";
+import { primaryButton, secondaryButton, errorBox, noteBox } from "./styles";
 import { reloadAccount, useAccount } from "@/app/useAccount";
 import { localePath } from "@/lib/i18n";
 import { safeNextPath } from "@/lib/next-path";
