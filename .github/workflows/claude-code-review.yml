@@ -41,36 +41,45 @@ jobs:
             PR NUMBER: ${{ github.event.pull_request.number }}
 
             Review this pull request. The PR branch is checked out in the working
-            directory. Read AGENTS.md first: it holds the project's rules. The
-            design is in docs/ARCHITECTURE.md, open work and its acceptance
-            criteria in docs/ROADMAP.md.
+            directory. Read AGENTS.md first: it holds the project's rules, and every
+            one of them counts here. Read the sections of docs/ARCHITECTURE.md and
+            docs/ROADMAP.md that the change is about, not the whole files.
 
             Look for real problems only: bugs, missed edge cases, security issues,
-            broken project rules, missing tests for changed behavior. Skip style
-            nitpicks that lint and format already enforce, and don't praise.
+            broken project rules. Skip what lint, format and the type check already
+            enforce, and don't praise. CI runs the checks and tests: don't run them,
+            and don't mention that you didn't.
 
-            Report only problems that can happen in production. AGENTS.md, "Deployment,
-            and what it rules out", says which cases the setup makes impossible: PR
-            previews and `npm run dev` are reachable only by the owner, so don't report
-            what only affects them. Do report code that is more complex than the real
-            cases need, such as guards and fallbacks for cases that can't happen.
+            Look closely at what CI can't check:
+            - Tests that prove nothing: would they still pass if the behavior they
+              cover were broken? Is changed behavior without a test?
+            - Security: the questions in .claude/skills/verify-change/SKILL.md,
+              section "Security".
+            - Private facts: anything about the owner, their family or a real person in
+              code, tests, docs, commit messages or the PR's description. In a comment,
+              name the place and don't repeat the fact.
+            - Docs: what does the change make wrong or incomplete in the documents the
+              README lists?
+            - Consistency: does a page look or work differently from the rest of the
+              app, or use another word than docs/GLOSSARY.md and the other texts? Do
+              all languages say the same?
+            - Use: as far as the code shows it, would a first-time user understand each
+              text, know what a button does before pressing it, and know what to do
+              after an error or on an empty page? These are suggestions: say so, and
+              don't guess how a page looks.
+            - Simplicity: code that is more complex than the real cases need, such as
+              guards and fallbacks for cases that can't happen.
+            - Easy to change: does the change repeat code or a rule that exists
+              elsewhere, rely on how another part works inside, or have to be edited
+              again with every small change around it? Name the existing code.
+            - Costs: does it add requests, database work or text for Claude to read
+              that isn't needed?
+            - In this app: can a visitor make the app send more requests to sac-uto.ch,
+              or does a test or build send any? Does a change to the data collected or
+              sent miss the privacy page?
 
-            Check these project rules in particular:
-            - Nothing may send requests to sac-uto.ch from tests or builds. Any new code
-              path that can scrape must read the cache first and be rate limited or
-              locked if visitors can trigger it.
-            - Files in src/server/ start with `import "server-only";`. Browser code
-              (src/app/components/, HomeClient.tsx, use*.ts hooks) never imports
-              src/server/. src/lib/ only imports src/lib/.
-            - A `catch` that doesn't rethrow, in code that can run while a page
-              renders, calls `unstable_rethrow(err)` first.
-            - Changes to data that is collected, stored, logged or sent to a third
-              party update src/app/privacy/page.tsx in the same PR.
-            - UI text is Swiss Standard German: "ss", never "ß". Code, comments and
-              API/MCP descriptions are English.
-            - Bug fixes come with a test that fails without the fix. Tests are
-              deterministic (fake timers, mocked fetch and Redis).
-            - UI changes meet WCAG 2.2 AA and work at phone width.
+            Of bugs, report only those that can happen in production. PR previews and
+            `npm run dev` are reachable only by the owner (AGENTS.md, "Deployment").
 
             This PR may have been reviewed before, on an earlier push. Each inline
             comment becomes a review thread that must be resolved before merging, so
