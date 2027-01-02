@@ -69,10 +69,14 @@ Everything else (tour data for local development without scraping sac-uto.ch, al
 
 ## Documentation
 
+Every document with its topics. A change that touches a topic updates that document in the same pull request; the others needn't be read for it.
+
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, request flow, the nightly job and its health check, caching, when sac-uto.ch is contacted, API endpoints with the MCP endpoint, environment variables and deployment
 - [docs/ROADMAP.md](docs/ROADMAP.md): what comes next
 - [CONTRIBUTING.md](CONTRIBUTING.md): setup, tour data for local development, scripts, pull requests
-- [AGENTS.md](AGENTS.md): guidance for coding agents
+- [SECURITY.md](SECURITY.md): reporting a vulnerability, and what is reachable from outside
+- [AGENTS.md](AGENTS.md): rules for coding agents; [CLAUDE.md](CLAUDE.md) adds what is special in Claude Code, `.claude/skills/` the steps for recurring tasks
+- **On the website:** the privacy page (data collected, stored or sent), the legal page (sources and terms) and the MCP page (tools of the MCP endpoint)
 
 ## License
 
