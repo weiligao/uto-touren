@@ -285,7 +285,7 @@ export const de = {
   },
 
   calendar: {
-    regionLabel: "Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste",
+    regionLabel: "Tourenkalender, navigierbar mit Pfeiltasten oder Wischgeste",
     openTour: (title: string, status: string): string => `Tour öffnen: ${title} (${status})`,
   },
 
@@ -296,7 +296,7 @@ export const de = {
     loadingTitle: "Wird geladen…",
     buttonLabel: (button: string, title: string): string => `${button}: Export für ${title}`,
     buttonLoadingLabel: (button: string): string => `${button}: wird geladen…`,
-    detailsLoading: "Tour-Details werden geladen…",
+    detailsLoading: "Tourendetails werden geladen…",
     googleTour: "Google Kalender: Tour",
     googleRegistration: "Google Kalender: Anmeldung",
     downloadIcs: "Als .ics herunterladen",
