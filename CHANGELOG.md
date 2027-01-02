@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.32.10](https://github.com/weiligao/uto-touren/compare/v1.32.9...v1.32.10) (2027-01-02)
+
+
+### Bug Fixes
+
+* use the same buttons on every page ([#396](https://github.com/weiligao/uto-touren/issues/396)) ([82bffb8](https://github.com/weiligao/uto-touren/commit/82bffb83bee352253f6a4ab9d0c9ec8990ca3f0c))
+* use the same words everywhere and check punctuation ([#394](https://github.com/weiligao/uto-touren/issues/394)) ([a129d77](https://github.com/weiligao/uto-touren/commit/a129d77774fff2a50dd58c1a900c742cb86bbd6d))
+
 ## [1.32.9](https://github.com/weiligao/uto-touren/compare/v1.32.8...v1.32.9) (2027-01-01)
 
 
