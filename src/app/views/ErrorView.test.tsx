@@ -36,7 +36,7 @@ describe("error pages", () => {
 
   it("in English, link to the English home page", async () => {
     const { container, unmount } = await render(<EnglishError {...props(() => {})} />);
-    expect(container.querySelector("h1")?.textContent).toBe("Something went wrong");
+    expect(container.querySelector("h1")?.textContent).toBe("An error occurred");
     expect(container.querySelector("button")?.textContent).toBe("Try again");
     expect(container.querySelector('a[href="/en"]')).not.toBeNull();
     await unmount();

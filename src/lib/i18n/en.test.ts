@@ -56,7 +56,7 @@ describe("English messages", () => {
     expect(en.data.duration(2)).toBe("2 days");
     expect(en.tourTypePage.count(1)).toBe("1 upcoming tour");
     expect(en.tourTypePage.count(4)).toBe("4 upcoming tours");
-    expect(en.results.advancedActive(1)).toBe("1 more filter active");
+    expect(en.results.advancedActive(1)).toBe("1 advanced filter active");
     expect(en.results.shownLong(3, 9)).toBe("3 of 9 tours shown");
   });
 

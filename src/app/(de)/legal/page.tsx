@@ -48,7 +48,7 @@ export default function LegalPage() {
           <section>
             <h2 className="text-base font-semibold text-rock-900 mb-2">Datenquelle und Genauigkeit</h2>
             <p>
-              Die Tourdaten stammen von{" "}
+              Die Tourendaten stammen von{" "}
               <ExternalLink href="https://www.sac-uto.ch" locale="de">
                 sac-uto.ch
               </ExternalLink>

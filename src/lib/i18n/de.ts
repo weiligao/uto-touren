@@ -194,7 +194,7 @@ export const de = {
     loadFailedAll: "Die Touren konnten nicht geladen werden.",
     loadFailedYears: (years: string): string =>
       `Touren für ${years} konnten nicht geladen werden. Die übrigen Touren werden angezeigt.`,
-    retry: "Erneut versuchen",
+    retry: "Noch einmal versuchen",
     loading: "Touren werden geladen…",
     loadingMore: "Weitere Touren werden geladen…",
     viewTabs: "Ansicht wählen",
@@ -285,7 +285,7 @@ export const de = {
   },
 
   calendar: {
-    regionLabel: "Tourkalender, navigierbar mit Pfeil-Tasten oder Wischgeste",
+    regionLabel: "Tourenkalender, navigierbar mit Pfeiltasten oder Wischgeste",
     openTour: (title: string, status: string): string => `Tour öffnen: ${title} (${status})`,
   },
 
@@ -296,7 +296,7 @@ export const de = {
     loadingTitle: "Wird geladen…",
     buttonLabel: (button: string, title: string): string => `${button}: Export für ${title}`,
     buttonLoadingLabel: (button: string): string => `${button}: wird geladen…`,
-    detailsLoading: "Tour-Details werden geladen…",
+    detailsLoading: "Tourendetails werden geladen…",
     googleTour: "Google Kalender: Tour",
     googleRegistration: "Google Kalender: Anmeldung",
     downloadIcs: "Als .ics herunterladen",
@@ -337,7 +337,7 @@ export const de = {
   serverError: {
     title: "Es ist ein Fehler aufgetreten",
     text: "Die Seite konnte nicht geladen werden.",
-    retry: "Nochmals versuchen",
+    retry: "Noch einmal versuchen",
   },
 
   notFound: {

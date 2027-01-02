@@ -60,14 +60,15 @@ Before a change with large architectural impact (the schema, access, an interfac
 - **German** (UI text): Swiss Standard German: "ss", never "ß"; Swiss usage (Velo, parkieren, Billett); quotation marks «…»; the visitor is "du", never "Sie", also on the privacy and legal pages.
 - **Plain language** (UI text): somebody new to the SAC and to mountain tours must understand every text. Short sentences, one thought each. Use the everyday word, and explain a technical term where it appears.
 - **Same words** (UI text): one thing has one name in each language, on every page, button and message, and the same one in Gipfelfenster for what both have. Before you choose a word, search the dictionary for the one in use: «Versuche es noch einmal», not in other places «erneut» or «nochmals».
+- **Correct** (UI text): no mistakes in spelling or grammar, in any language. Read each text once more in its language before you finish; a check can't judge grammar.
 - **Tone** (UI text): simple and matter-of-fact, neither chatty nor formal. Everyday words in full sentences; buttons and labels may be shorter. No colloquial words, spoken short forms or jokes:
   - «Das hat nicht funktioniert», not «Das hat nicht geklappt»
   - «{name} hat keinen Zugang mehr», not «{name} ist nicht mehr dabei»
   - «Sende ihn nur Personen, die …», not «Schick ihn nur Leuten, die …»
-- **Capital letters** (UI text): a text that stands on its own starts with one, also a label or a single word in a table: «Leicht», not «leicht». Web addresses, numbers and units stay as they are.
+- **Capital letters** (UI text): a text that stands on its own starts with one, also a label or a single word in a table: «Leicht», not «leicht». In English, only the first word: “Hidden tours”, not “Hidden Tours”. Web addresses, numbers and units stay as they are.
 - **English** (code, identifiers, comments, docs, commit messages, API and MCP descriptions, `en.ts`): American English. Identifiers, dictionary keys and URL parameters are English and ASCII only, even for Swiss concepts, and so are URL slugs (`hiking_trail`, not `wanderweg`). Only values that must match SAC's data or a published API stay as they are (tour type codes, group names such as `Jugend`, `full_or_cancelled`). Docs name UI elements in English, not in their German wording.
 - **Labeled bullets:** an item that starts with a label has it in bold with a colon (`- **Label:** text`), in docs and on the content pages.
-- **Check:** `npm run lint:wording` catches British spellings, and "ß", "Sie" and "Ihr" in German UI text.
+- **Check:** `npm run lint:wording` catches British spellings, and "ß", "Sie" and "Ihr" in German UI text. It also catches wrong quotation marks and three dots instead of "…". Capital letters, spelling and grammar are checked by reading.
 
 ## Code
 
