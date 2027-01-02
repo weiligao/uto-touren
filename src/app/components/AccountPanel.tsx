@@ -1,6 +1,6 @@
 "use client";
 
-import { dangerButton, errorBox, noteBox, primaryButton, secondaryButton } from "@/app/views/auth-styles";
+import { dangerButton, errorBox, finalDangerButton, noteBox, primaryButton, secondaryButton } from "./styles";
 import { reloadAccount, useAccount } from "@/app/useAccount";
 import { localePath } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
@@ -187,7 +187,7 @@ export function AccountPanel() {
             <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                className={dangerButton}
+                className={finalDangerButton}
                 disabled={busy}
                 onClick={() => void leave("/api/account", "DELETE")}
               >

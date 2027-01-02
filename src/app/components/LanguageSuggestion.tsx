@@ -5,6 +5,7 @@ import { preferredSiteLanguage } from "@/lib/i18n/browser-language";
 import { hasChosenLanguage, rememberLanguageChoice, useSwitchLanguage } from "./LanguageSwitch";
 import { useLocale } from "./LocaleProvider";
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { primaryButton } from "./styles";
 
 // The browser's preferred site language, or null once the visitor has dismissed the bar
 // (or used the language switch). Read from the browser only; the server renders
@@ -84,12 +85,7 @@ export function LanguageSuggestion({ href }: { href: string }) {
     >
       <p className="flex-1 min-w-[12rem]">{t.text}</p>
       <div className="flex items-center gap-2">
-        <a
-          href={href}
-          hrefLang={other}
-          onClick={switchLanguage}
-          className="rounded-md bg-accent px-3 py-1.5 font-medium text-white hover:bg-accent-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-glacier-600"
-        >
+        <a href={href} hrefLang={other} onClick={switchLanguage} className={primaryButton}>
           {t.switch}
         </a>
         <button

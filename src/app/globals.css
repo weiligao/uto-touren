@@ -55,9 +55,8 @@
 
   --color-status-open: light-dark(#15803d, #4ade80);
   --color-status-full: light-dark(#b91c1c, #f87171);
-  --color-alert-error-bg: light-dark(#fef2f2, #3b1418);
-  --color-alert-error-border: light-dark(#fecaca, #7f1d1d);
-  --color-alert-error-text: light-dark(#991b1b, #fecaca);
+  /* What went wrong or takes something away. Never the color alone. */
+  --color-alert: light-dark(#a3301c, #f3a08f);
   --color-alert-warn-bg: light-dark(#fffbeb, #33270c);
   --color-alert-warn-border: light-dark(#fde68a, #78350f);
   --color-alert-warn-text: light-dark(#78350f, #fde68a);
